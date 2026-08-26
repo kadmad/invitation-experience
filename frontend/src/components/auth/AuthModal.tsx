@@ -109,7 +109,7 @@ export default function AuthModal() {
               setAcceptedTerms(e.target.checked);
               setError("");
             }}
-            className="mt-0.5 w-4 h-4 shrink-0 rounded accent-brand-500 cursor-pointer"
+            className="mt-0.5 w-4 h-4 shrink-0 rounded accent-[#E9A63C] cursor-pointer"
           />
           <span className="text-xs text-ink-muted leading-relaxed">
             I agree to the{" "}
@@ -118,7 +118,7 @@ export default function AuthModal() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-brand-500 hover:underline font-medium"
+              className="text-ember-300 hover:underline font-medium"
             >
               Terms &amp; Conditions
             </Link>
@@ -128,7 +128,7 @@ export default function AuthModal() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-brand-500 hover:underline font-medium"
+              className="text-ember-300 hover:underline font-medium"
             >
               Privacy Policy
             </Link>{" "}
@@ -138,7 +138,7 @@ export default function AuthModal() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-brand-500 hover:underline font-medium"
+              className="text-ember-300 hover:underline font-medium"
             >
               Refund Policy
             </Link>
@@ -161,7 +161,7 @@ export default function AuthModal() {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="input-field"
           />
           <input
             type="password"
@@ -169,7 +169,7 @@ export default function AuthModal() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="input-field"
           />
           <button
             type="submit"

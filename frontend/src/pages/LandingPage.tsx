@@ -1,195 +1,70 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { listTemplates } from "@/api/templates";
-import { API_URL } from "@/api/client";
-import { useSeo } from "@/lib/seo";
-import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, SITE_TAGLINE } from "@/lib/site";
+import { listCategories } from "@/api/categories";
 import { getTemplateVideoSrc } from "@/lib/templateVideo";
-import { DUMMY_TEMPLATES } from "@/lib/dummyTemplates";
-import PageTransition from "@/components/common/PageTransition";
-import Reveal from "@/components/common/Reveal";
-import Sparkles from "@/components/common/Sparkles";
-import TemplateCarousel from "@/components/common/TemplateCarousel";
-import type { Template } from "@/types";
+import { useSeo } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import FilmTile from "@/components/cinema/FilmTile";
+import type { Category, Template } from "@/types";
 
-const BASE_URL = API_URL;
-
-function thumbUrl(slug: string) {
-  // The hero mockups never render wider than ~192px — ?size=sm serves a
-  // 520px-wide variant instead of the 720px browse-grid/og:image master.
-  return `${BASE_URL}/templates/${slug}/thumbnail?size=sm`;
-}
-
-/**
- * A framed phone mockup that autoplays the template's actual rendered
- * preview video (muted, looping), falling back to the static thumbnail
- * until the video is fetched/ready or if the template has no video.
- */
-function PhoneMockup({
-  template,
-  className = "",
-  tilt = 0,
-  priority = false,
-}: {
-  template: Template;
-  className?: string;
-  tilt?: number;
-  /** Set on the single above-the-fold hero mockup so its image loads eagerly
-   *  at high priority — it's the LCP element. */
-  priority?: boolean;
-}) {
-  const [videoSrc, setVideoSrc] = useState<string | null>(null);
-  const [videoReady, setVideoReady] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!template.has_video) return;
-    let cancelled = false;
-    getTemplateVideoSrc(template.id)
-      .then((cached) => {
-        // No admin-reviewed preview yet means `url` is the raw source
-        // upload — arbitrary size, not safe to autoplay on the homepage.
-        // Stay on the static thumbnail for this template instead.
-        if (!cancelled && cached.hasPreview) setVideoSrc(cached.url);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [template.id, template.has_video]);
-
-  // Only play while actually in view — autoplaying every mockup at once on
-  // load gets silently throttled by the browser, so several never start.
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const video = videoRef.current;
-        if (!video) return;
-        if (entry.isIntersecting) video.play().catch(() => {});
-        else video.pause();
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [videoSrc]);
-
-  return (
-    <div
-      ref={containerRef}
-      className={`relative w-40 sm:w-48 aspect-[9/16] rounded-[1.75rem] border-[6px] border-[#2A2420] bg-[#2A2420] shadow-xl overflow-hidden shrink-0 ${className}`}
-      style={{ transform: tilt ? `rotate(${tilt}deg)` : undefined }}
-    >
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-4 bg-[#2A2420] rounded-b-xl z-10" />
-
-      {template.thumbnail_key ? (
-        <img
-          src={thumbUrl(template.slug)}
-          alt={`${template.name} — Indian wedding invitation video template preview`}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
-            videoReady ? "opacity-0" : "opacity-100"
-          }`}
-          /* Above-the-fold hero art is the LCP element — lazy-loading it
-             deferred the largest paint. The first mockup loads eagerly at
-             high priority; the rest stay lazy. */
-          loading={priority ? "eager" : "lazy"}
-          {...(priority ? { fetchpriority: "high" } : {})}
-        />
-      ) : (
-        <div
-          className={`absolute inset-0 w-full h-full bg-gradient-to-b from-[#F3E8D3] to-[#E4D2AE] transition-opacity duration-300 ${
-            videoReady ? "opacity-0" : "opacity-100"
-          }`}
-        />
-      )}
-
-      {videoSrc && (
-        <video
-          ref={videoRef}
-          src={videoSrc}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          disablePictureInPicture
-          onContextMenu={(e) => e.preventDefault()}
-          onCanPlay={() => setVideoReady(true)}
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-        />
-      )}
-    </div>
-  );
-}
-
-const steps = [
+/** Landing FAQ. Kept next to the JSX that renders it so the visible copy and
+ *  the FAQPage structured data can never drift apart — mismatched answers are
+ *  a structured-data penalty, not a cosmetic bug. */
+const FAQS = [
   {
-    title: "Step 1: Browse & Select",
-    desc: "Choose from our curated library of stunning preset templates for weddings, engagements, birthdays and more.",
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-      </svg>
-    ),
+    q: "How long does it take to get my video?",
+    a: "Most films are delivered within minutes of payment. You get a link on WhatsApp the moment the render finishes, and it also waits for you under Orders.",
   },
   {
-    title: "Step 2: Personalize in Minutes",
-    desc: "Just enter your names, dates and venue. Layout, fonts, colors and animations are already done for you.",
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-      </svg>
-    ),
+    q: "Can I write in Hindi or Gujarati?",
+    a: "Yes. Type the names the way they sound in English and they are converted to Hindi or Gujarati as you type. Every word offers alternatives, so you can pick the exact spelling you want.",
   },
   {
-    title: "Step 3: Download & Share",
-    desc: "Get your HD invitation video and matching PDF card, and share the link on WhatsApp in seconds.",
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-      </svg>
-    ),
+    q: "What do I actually receive?",
+    a: "A full-HD MP4 you can send on WhatsApp or post anywhere, plus a matching PDF card for printing when the template includes one.",
+  },
+  {
+    q: "Can I see it before I pay?",
+    a: "The studio plays your real film with your real words in it, before any payment. You can also share that preview with family for approval — only the video is shared, never your account.",
+  },
+  {
+    q: "Can I change something after ordering?",
+    a: "Yes, until the render is picked up. Open the order and edit the words; anything already rendered can be re-rendered by our team.",
   },
 ];
 
-/** Landing-page FAQ. Kept beside the JSX that renders it so the visible copy
- *  and the FAQPage structured data can never drift apart — Google penalises
- *  schema that doesn't match on-page text. */
-const FAQS = [
+const STEPS = [
   {
-    q: "How long does it take to make a video invitation?",
-    a: "Most people finish in under five minutes. Pick a template, type in your names, date and venue, and the preview updates instantly. Rendering the final HD video usually takes a few minutes more.",
+    n: "01",
+    title: "Pick the film",
+    body: "Every template in the gallery is a finished film, made by designers. Choose the one that feels like your day.",
   },
   {
-    q: "Can I create invitations in Hindi or Gujarati?",
-    a: "Yes. Type in English and it transliterates into Hindi or Gujarati automatically, or type directly in the script you want. Every template supports English, Hindi and Gujarati fonts.",
+    n: "02",
+    title: "Type on the frame",
+    body: "No forms. Click any words on the video itself and type over them — the film updates as you type, in English, Hindi or Gujarati.",
   },
   {
-    q: "What occasions do the templates cover?",
-    a: "Weddings and engagements, plus birthdays, housewarmings, baby showers and other celebrations. New designs are added regularly.",
-  },
-  {
-    q: "What do I get after paying?",
-    a: "An HD MP4 video invitation you can share on WhatsApp or Instagram, and where the template supports it, a matching PDF card for printing.",
-  },
-  {
-    q: "Do I need any design skills?",
-    a: "None. Every template is designed and animated already — you only fill in your details. Nothing to drag, align or export.",
+    n: "03",
+    title: "Take it home",
+    body: "Pay once and the full-quality film lands on your phone in minutes, with a printable card to match.",
   },
 ];
 
 export default function LandingPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     listTemplates().then(setTemplates).catch(() => setTemplates([]));
+    listCategories().then(setCategories).catch(() => setCategories([]));
   }, []);
 
   useSeo({
-    title: `${SITE_NAME} — Video Invitation Maker, Designed & Delivered in Minutes`,
-    description: SITE_DESCRIPTION,
+    title: `${SITE_NAME} — Video invitations you edit on the film itself`,
+    description:
+      "Choose a designed invitation film, click the words on the video and type your own names, date and venue in English, Hindi or Gujarati. Full-HD video and a printable card in minutes.",
     path: "/",
     jsonLd: {
       "@context": "https://schema.org",
@@ -206,206 +81,214 @@ export default function LandingPage() {
           "@type": "WebSite",
           name: SITE_NAME,
           url: SITE_URL,
-          description: SITE_DESCRIPTION,
-          publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-          potentialAction: {
-            "@type": "SearchAction",
-            target: `${SITE_URL}/templates?search={search_term_string}`,
-            "query-input": "required name=search_term_string",
-          },
         },
       ],
     },
   });
 
-  const heroTemplates = templates.slice(0, 3);
-  const showcaseTemplates = templates.length > 0 ? templates.slice(0, 6) : DUMMY_TEMPLATES;
+  const featured = useMemo(() => templates[0] ?? null, [templates]);
 
   return (
-    <PageTransition>
-      <div className="space-y-16 sm:space-y-24 pb-8">
-        {/* ── Hero ── */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F6EFE1] via-[#F1E4CC] to-[#E9D6B0] px-6 py-14 sm:px-12 sm:py-20">
-          <Sparkles />
-          <div className="relative grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight text-[#2A2420]">
-                Your Perfect{" "}
-                <span className="bg-gradient-to-r from-[#B98D4C] via-[#F3D9A0] to-[#8B6F47] bg-clip-text text-transparent bg-[length:200%_100%] motion-reduce:animate-none animate-shimmer-slow">
-                  Digital Invitation.
-                </span>{" "}
-                Designed, Animated, and Delivered in Minutes.
-              </h1>
-              <p className="mt-5 text-base sm:text-lg text-[#6B6055] max-w-xl">
-                Skip the design hassle. Choose your style, add your details, and let our
-                templates create the magic — {SITE_TAGLINE.toLowerCase()}.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link
-                  to="/templates"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#2A2420] text-[#F6EFE1] px-7 py-3.5 text-sm sm:text-base font-semibold hover:bg-[#3A322B] transition-colors shadow-lg shadow-[#2A2420]/20"
-                >
-                  Start Designing Now
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                  </svg>
-                </Link>
-                <span className="text-xs text-[#8B7E6E]">No design skills needed</span>
-              </div>
-            </div>
+    <>
+      <Hero featured={featured} />
 
-            {heroTemplates.length > 0 && (
-              <div className="hidden lg:flex justify-center items-center gap-4 min-h-[22rem]">
-                {heroTemplates[1] && <PhoneMockup template={heroTemplates[1]} tilt={-8} className="mt-8" />}
-                {heroTemplates[0] && <PhoneMockup template={heroTemplates[0]} className="z-10 scale-110" priority />}
-                {heroTemplates[2] && <PhoneMockup template={heroTemplates[2]} tilt={8} className="mt-8" />}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ── Steps ── */}
-        <section>
-          <Reveal>
-            <h2 className="text-2xl sm:text-3xl font-bold text-center text-ink">
-              Effortless Creation, Preset Elegance
+      {/* ── Now showing ───────────────────────────────────────────────────
+          A horizontal rail rather than a grid: the landing page is a trailer
+          for the gallery, not the gallery itself. */}
+      <section className="border-t border-cinema-hair py-16 sm:py-24">
+        <div className="mx-auto flex max-w-[1600px] items-end justify-between px-5 sm:px-8">
+          <div>
+            <p className="cine-label">Now showing</p>
+            <h2 className="cine-display mt-3 text-[40px] text-cinema-bone sm:text-[56px]">
+              Films for every occasion
             </h2>
-            <p className="text-center text-ink-muted mt-2 max-w-2xl mx-auto">
-              Three simple steps between you and a beautiful invitation your guests will remember.
-            </p>
-          </Reveal>
-          <div className="mt-10 grid sm:grid-cols-3 gap-8">
-            {steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 120}>
-                <div className="text-center">
-                  <div className="mx-auto w-16 h-16 rounded-2xl bg-[#F6EFE1] text-[#B98D4C] flex items-center justify-center mb-4">
-                    {s.icon}
-                  </div>
-                  <h3 className="font-semibold text-ink">{s.title}</h3>
-                  <p className="text-sm text-ink-muted mt-2 max-w-xs mx-auto">{s.desc}</p>
-                </div>
-              </Reveal>
+          </div>
+          <Link to="/templates" className="cine-label hidden shrink-0 pb-3 hover:text-cinema-bone sm:block">
+            All films →
+          </Link>
+        </div>
+
+        <div className="mt-10 flex gap-4 overflow-x-auto px-5 pb-4 sm:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {templates.length === 0
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="skeleton h-[420px] w-[236px] shrink-0" />
+              ))
+            : templates.slice(0, 10).map((t, i) => (
+                <FilmTile key={t.id} template={t} index={i} className="w-[236px] shrink-0 sm:w-[280px]" />
+              ))}
+        </div>
+
+        <div className="mx-auto mt-8 max-w-[1600px] px-5 sm:hidden sm:px-8">
+          <Link to="/templates" className="btn-brand-outline inline-block">
+            All films
+          </Link>
+        </div>
+      </section>
+
+      {/* ── How it plays ─────────────────────────────────────────────────── */}
+      <section className="border-t border-cinema-hair py-16 sm:py-24">
+        <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
+          <p className="cine-label">How it plays</p>
+          <div className="mt-10 grid gap-px border border-cinema-hair bg-cinema-hair sm:grid-cols-3">
+            {STEPS.map((s) => (
+              <div key={s.n} className="bg-cinema-pit p-8 sm:p-10">
+                <span className="cine-display text-[56px] leading-none text-cinema-hair">{s.n}</span>
+                <h3 className="cine-display mt-6 text-[28px] text-cinema-bone">{s.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-cinema-smoke">{s.body}</p>
+              </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ── Live preview mockup ── */}
-        {templates[0] && (
-          <Reveal>
-            <section className="rounded-3xl bg-[#2A2420] px-6 py-14 sm:px-12 sm:py-16">
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="flex justify-center">
-                  <PhoneMockup template={templates[0]} className="scale-125" />
-                </div>
-                <div className="text-center lg:text-left">
-                  <p className="text-xs font-semibold tracking-wider text-[#C9A15E] uppercase mb-2">Live Preview</p>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#F6EFE1]">
-                    Watch your invitation come to life
-                  </h2>
-                  <p className="mt-4 text-[#C9BEAA] max-w-md mx-auto lg:mx-0">
-                    Every template comes with its own preset animation — names, dates and details
-                    gracefully reveal themselves on screen, exactly how your guests will see it.
-                  </p>
+      {/* ── Occasions ────────────────────────────────────────────────────── */}
+      {categories.length > 0 && (
+        <section className="border-t border-cinema-hair py-16 sm:py-24">
+          <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
+            <p className="cine-label">Occasions</p>
+            <ul className="mt-8">
+              {categories.map((c) => (
+                <li key={c.id}>
                   <Link
-                    to="/templates"
-                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F6EFE1] text-[#2A2420] px-6 py-3 text-sm font-semibold hover:bg-surface transition-colors"
+                    to={`/templates?category=${c.slug}`}
+                    className="group flex items-baseline justify-between gap-6 border-b border-cinema-hair py-6 transition-colors hover:border-ember-400/50"
                   >
-                    Try a Template
+                    <span className="cine-display text-[32px] text-cinema-bone transition-colors group-hover:text-ember-300 sm:text-[44px]">
+                      {c.name}
+                    </span>
+                    <span className="cine-label shrink-0 transition-colors group-hover:text-ember-300">View →</span>
                   </Link>
-                </div>
-              </div>
-            </section>
-          </Reveal>
-        )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
-        {/* ── Template showcase ── */}
-        {showcaseTemplates.length > 0 && (
-          <section>
-            <Reveal>
-              <h2 className="text-2xl sm:text-3xl font-bold text-center text-ink">
-                Handpicked Invitation Templates
-              </h2>
-              <p className="text-center text-ink-muted mt-2 max-w-2xl mx-auto">
-                Each one fully animated, ready to personalize with your own names, dates and venue.
-              </p>
-            </Reveal>
-            {/* Mobile: same centered snap-carousel as the full templates
-                page — active card plays video, neighbors are faded static
-                thumbnails. Desktop/tablet keeps the phone-mockup row. */}
-            <div className="mt-10 -mx-4 sm:hidden">
-              <TemplateCarousel templates={showcaseTemplates} />
-            </div>
-            <Reveal delay={150} className="hidden sm:flex mt-10 flex-wrap justify-center gap-6 sm:gap-8">
-              {showcaseTemplates.map((t) => (
-                <Link key={t.id} to={`/editor/${t.slug}`} className="group flex flex-col items-center">
-                  <PhoneMockup template={t} className="transition-transform group-hover:-translate-y-1" />
-                  <span className="mt-3 text-sm font-medium text-ink group-hover:text-[#B98D4C] transition-colors">
-                    {t.name}
+      {/* ── What you get ─────────────────────────────────────────────────── */}
+      <section className="border-t border-cinema-hair py-16 sm:py-24">
+        <div className="mx-auto grid max-w-[1600px] gap-10 px-5 sm:px-8 lg:grid-cols-2">
+          <h2 className="cine-display text-[40px] leading-[0.95] text-cinema-bone sm:text-[64px]">
+            One price.
+            <br />
+            The whole reel.
+          </h2>
+          <ul className="space-y-px self-end">
+            {[
+              ["Full-HD MP4", "1080p, ready for WhatsApp, Instagram or a projector at the venue."],
+              ["Printable card", "A matching PDF card is generated alongside the film where the template has one."],
+              ["Three scripts", "English, Hindi and Gujarati, with per-word control over the spelling."],
+              ["Your own music", "Swap in a track from your phone and choose the second it starts from."],
+            ].map(([title, body]) => (
+              <li key={title} className="border-b border-cinema-hair py-5">
+                <p className="text-[15px] font-medium text-cinema-bone">{title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-cinema-smoke">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── FAQ ──────────────────────────────────────────────────────────── */}
+      <section className="border-t border-cinema-hair py-16 sm:py-24">
+        <div className="mx-auto max-w-[900px] px-5 sm:px-8">
+          <p className="cine-label">Questions</p>
+          <div className="mt-8">
+            {FAQS.map((faq) => (
+              <details key={faq.q} className="group border-b border-cinema-hair py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
+                  <h3 className="text-[17px] text-cinema-bone">{faq.q}</h3>
+                  <span className="shrink-0 text-cinema-smoke transition-transform duration-300 group-open:rotate-45">
+                    +
                   </span>
-                </Link>
-              ))}
-            </Reveal>
-            <div className="text-center mt-10">
-              <Link
-                to="/templates"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-[#2A2420] text-[#2A2420] px-6 py-3 text-sm font-semibold hover:bg-[#2A2420] hover:text-[#F6EFE1] transition-colors"
-              >
-                Browse All Templates
-              </Link>
-            </div>
-          </section>
-        )}
+                </summary>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-cinema-smoke">{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
 
-        {/* ── FAQ ──
-            Visible copy is driven by the same FAQS array as the FAQPage
-            JSON-LD above, so the structured data always matches what a user
-            actually sees on the page. */}
-        <Reveal>
-          <section className="rounded-3xl bg-surface px-6 py-12 sm:px-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink text-center">
-              Frequently asked questions
-            </h2>
-            <div className="mt-8 max-w-3xl mx-auto divide-y divide-edge">
-              {FAQS.map((faq) => (
-                <details key={faq.q} className="group py-4">
-                  <summary className="flex cursor-pointer items-center justify-between gap-4 text-left font-medium text-ink list-none">
-                    <h3 className="text-base font-medium">{faq.q}</h3>
-                    <svg
-                      className="w-5 h-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </summary>
-                  <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">{faq.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        </Reveal>
+/** Full-bleed opening frame. The featured template's own preview render plays
+ *  behind the title when one exists; otherwise the section stays on black and
+ *  the type carries it alone (never the raw source upload — see FilmTile). */
+function Hero({ featured }: { featured: Template | null }) {
+  const [src, setSrc] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-        {/* ── Final CTA ── */}
-        <Reveal>
-          <section className="rounded-3xl bg-gradient-to-br from-[#E9D6B0] to-[#F6EFE1] px-6 py-14 sm:px-12 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#2A2420]">
-              Ready to create your perfect invite?
-            </h2>
-            <p className="mt-3 text-[#6B6055] max-w-xl mx-auto">
-              Digital invitations, made easy — in English, Hindi or Gujarati.
-            </p>
-            <Link
-              to="/templates"
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#2A2420] text-[#F6EFE1] px-8 py-3.5 text-sm sm:text-base font-semibold hover:bg-[#3A322B] transition-colors shadow-lg shadow-[#2A2420]/20"
-            >
-              Start Designing Now
+  useEffect(() => {
+    if (!featured) return;
+    let cancelled = false;
+    getTemplateVideoSrc(featured.id)
+      .then((v) => {
+        if (!cancelled && v.hasPreview) setSrc(v.url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [featured]);
+
+  return (
+    <section className="vignette relative flex min-h-[92svh] items-end overflow-hidden">
+      {src && (
+        <video
+          ref={videoRef}
+          src={src}
+          muted
+          loop
+          playsInline
+          autoPlay
+          onPlaying={() => setPlaying(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${
+            playing ? "opacity-45" : "opacity-0"
+          }`}
+        />
+      )}
+
+      <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 pb-16 pt-32 sm:px-8 sm:pb-24">
+        <p className="cine-label animate-curtain-up">{SITE_NAME} presents</p>
+
+        <h1 className="cine-display mt-6 max-w-[16ch] text-[clamp(3rem,11vw,9rem)] text-cinema-bone">
+          <span className="block animate-curtain-up" style={{ animationDelay: "80ms" }}>
+            Your invitation,
+          </span>
+          <span className="block animate-curtain-up italic text-ember-300" style={{ animationDelay: "160ms" }}>
+            shot like a film.
+          </span>
+        </h1>
+
+        <p
+          className="mt-8 max-w-xl animate-curtain-up text-base leading-relaxed text-cinema-smoke sm:text-lg"
+          style={{ animationDelay: "240ms" }}
+        >
+          Pick a designed film, then click the words on the video and type your own.
+          No forms, no waiting to see it — the film changes as you type.
+        </p>
+
+        <div
+          className="mt-10 flex flex-wrap items-center gap-4 animate-curtain-up"
+          style={{ animationDelay: "320ms" }}
+        >
+          <Link to="/templates" className="btn-ember">
+            Browse the gallery
+          </Link>
+          {featured && (
+            <Link to={`/editor/${featured.slug}`} className="btn-brand-outline">
+              Try {featured.name}
             </Link>
-          </section>
-        </Reveal>
+          )}
+        </div>
       </div>
-    </PageTransition>
+
+      {/* Scroll cue: a single hairline that breathes. */}
+      <div className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 sm:block">
+        <div className="h-12 w-px animate-ember-pulse bg-gradient-to-b from-transparent to-ember-400" />
+      </div>
+    </section>
   );
 }

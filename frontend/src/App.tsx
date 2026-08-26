@@ -12,13 +12,13 @@ import { usePageViews } from "@/lib/analytics";
 // first paint. Everything else is split out.
 //
 // Two of these dominated the old single 967 kB bundle and were being shipped
-// to every anonymous visitor: EditorPage (pulls @remotion/player plus the
+// to every anonymous visitor: the studio (pulls @remotion/player plus the
 // whole composition tree) and the /admin/* subtree (pulls react-moveable,
 // which only admins can ever reach).
 import LandingPage from "@/pages/LandingPage";
 
-const TemplateBrowsePage = lazy(() => import("@/pages/TemplateBrowsePage"));
-const EditorPage = lazy(() => import("@/pages/EditorPage"));
+const GalleryPage = lazy(() => import("@/pages/GalleryPage"));
+const StudioPage = lazy(() => import("@/pages/StudioPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const RenderStatusPage = lazy(() => import("@/pages/RenderStatusPage"));
 const WatchPage = lazy(() => import("@/pages/WatchPage"));
@@ -44,7 +44,7 @@ const AdminAnalyticsPage = lazy(() => import("@/pages/admin/AdminAnalyticsPage")
 /** Shown while a route chunk is fetched. Deliberately minimal — matching the
  *  page background avoids a flash of contrasting colour on slow connections. */
 function RouteFallback() {
-  return <div className="py-20 text-center text-ink-muted">Loading...</div>;
+  return <div className="py-24 text-center text-[11px] uppercase tracking-[0.18em] text-ink-muted">Loading</div>;
 }
 
 /** Gates customer-facing pages behind login. Instead of bouncing an
@@ -117,8 +117,12 @@ export default function App() {
         <Route element={<CustomerLayout />}>
           {/* Public routes */}
           <Route path="/" element={<LandingPage />} />
-          <Route path="/templates" element={<TemplateBrowsePage />} />
-          <Route path="/editor/:slug" element={<EditorPage />} />
+          <Route path="/templates" element={<GalleryPage />} />
+          {/* The studio keeps the /editor/:slug URL even though the page is
+              a different thing now: sitemap.py submits that path as each
+              template's indexable page, and ops/Caddyfile routes link-preview
+              bots on it to the backend's server-rendered card. */}
+          <Route path="/editor/:slug" element={<StudioPage />} />
           <Route path="/watch/:id" element={<WatchPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

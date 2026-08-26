@@ -40,7 +40,7 @@ export default function WatchPage() {
       <div className="max-w-lg mx-auto mt-8">
         <div className="card p-6 text-center">
           {render.template_name && (
-            <p className="text-sm font-medium text-brand-500 mb-3">{render.template_name}</p>
+            <p className="text-sm font-medium text-ember-300 mb-3">{render.template_name}</p>
           )}
           <video
             src={render.video_url}

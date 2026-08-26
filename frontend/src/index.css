@@ -334,3 +334,215 @@
   50% { width: 80%; }
   100% { width: 30%; }
 }
+
+/* ==========================================================================
+   Cinema — the customer-facing look.
+
+   Everything here is scoped under `.theme-cinema`, which PageLayout puts on
+   the customer tree only. The admin console is a top-level sibling route
+   (see App.tsx) and therefore never inherits any of it — that is deliberate:
+   the console must stay a pixel-for-pixel match with the invitation-video
+   repo so fixes stay portable, while the storefront diverges freely.
+
+   The theme works by re-pointing the same semantic variables the components
+   already use (--c-page, --c-surface, --c-ink, ...) rather than by rewriting
+   every className. Pages that were already tokenised (orders, profile,
+   invoice, render status, legal) therefore turn dark for free.
+   ========================================================================== */
+
+.theme-cinema {
+  --c-page: 8 8 11;            /* cinema.pit */
+  --c-surface: 14 14 19;       /* cinema.shell */
+  --c-surface-alt: 21 21 28;   /* cinema.slab */
+  --c-ink: 243 240 234;        /* cinema.bone */
+  --c-ink-muted: 139 139 150;  /* cinema.smoke */
+  --c-edge: 34 34 43;          /* cinema.hair */
+  color-scheme: dark;
+}
+
+/* The viewport ground behind the app, so overscroll/rubber-band on iOS shows
+   black rather than the admin theme's near-white. Set by PageLayout while a
+   customer route is mounted, removed on unmount. */
+html.cinema-root,
+html.cinema-root body {
+  background-color: #050506;
+}
+
+@layer components {
+  /* --- surfaces -------------------------------------------------------- */
+  /* Sharp corners and hairlines instead of the rounded, shadowed cards of
+     the admin theme. Depth comes from the border and a faint inner light,
+     not from drop shadows, which read as grey haze on a black ground. */
+  .theme-cinema .card {
+    @apply bg-cinema-shell rounded-none border border-cinema-hair shadow-none
+           hover:shadow-none hover:translate-y-0 transition-colors duration-300;
+  }
+
+  .theme-cinema .cine-panel {
+    @apply border border-cinema-hair bg-cinema-shell/80 backdrop-blur-xl;
+  }
+
+  /* Frosted slab used for anything floating over video. */
+  .theme-cinema .cine-glass {
+    @apply border border-white/10 bg-black/60 backdrop-blur-xl;
+  }
+
+  /* --- type ------------------------------------------------------------ */
+  .theme-cinema .cine-display {
+    @apply font-display font-normal tracking-[-0.01em] leading-[0.95];
+  }
+
+  /* Small all-caps label. The one piece of chrome typography in the theme —
+     used for section eyebrows, nav items and button text. */
+  .theme-cinema .cine-label {
+    @apply font-sans text-[11px] uppercase tracking-micro text-cinema-smoke;
+  }
+
+  .theme-cinema .cine-rule {
+    @apply h-px w-full bg-cinema-hair;
+  }
+
+  /* --- buttons --------------------------------------------------------- */
+  /* btn-brand is the customer CTA everywhere in the existing pages, so
+     re-skinning it here converts every one of them at once. */
+  .theme-cinema .btn-brand {
+    @apply bg-cinema-bone text-cinema-void rounded-none shadow-none
+           font-sans text-[12px] font-semibold uppercase tracking-micro
+           px-6 py-3
+           hover:bg-white hover:shadow-[0_0_28px_-6px_rgba(243,240,234,0.55)]
+           active:bg-cinema-bone/90
+           disabled:opacity-40 disabled:hover:shadow-none
+           transition-all duration-300;
+  }
+
+  .theme-cinema .btn-brand-outline {
+    @apply bg-transparent text-cinema-bone rounded-none ring-0
+           border border-cinema-bone/35
+           font-sans text-[12px] font-semibold uppercase tracking-micro
+           px-6 py-3
+           hover:border-cinema-bone hover:bg-cinema-bone/5 hover:text-cinema-bone
+           transition-all duration-300;
+  }
+
+  .theme-cinema .btn-ember {
+    @apply bg-ember-400 text-cinema-void rounded-none
+           font-sans text-[12px] font-semibold uppercase tracking-micro
+           px-6 py-3
+           hover:bg-ember-300 hover:shadow-[0_0_32px_-8px_rgba(233,166,60,0.7)]
+           disabled:opacity-40 disabled:hover:shadow-none
+           transition-all duration-300;
+  }
+
+  .theme-cinema .btn-primary,
+  .theme-cinema .btn-accent {
+    @apply bg-cinema-bone text-cinema-void bg-none rounded-none shadow-none
+           font-sans text-[12px] font-semibold uppercase tracking-micro
+           hover:bg-white hover:bg-none hover:shadow-none
+           transition-all duration-300;
+  }
+
+  .theme-cinema .btn-secondary {
+    @apply bg-transparent text-cinema-bone rounded-none ring-0
+           border border-cinema-hair
+           font-sans text-[12px] font-semibold uppercase tracking-micro
+           hover:bg-cinema-slab hover:ring-0
+           transition-all duration-300;
+  }
+
+  /* Ghost button for low-priority actions on video. */
+  .theme-cinema .btn-ghost {
+    @apply rounded-none border border-white/15 bg-black/40 backdrop-blur
+           text-cinema-bone font-sans text-[11px] uppercase tracking-micro
+           px-4 py-2 hover:border-white/40 hover:bg-black/60
+           transition-all duration-200;
+  }
+
+  /* --- inputs ---------------------------------------------------------- */
+  /* Underline fields, not boxes — closer to a title card than a form. */
+  .theme-cinema .input-field {
+    @apply w-full rounded-none ring-0 border-0 border-b border-cinema-hair
+           bg-transparent px-0 py-2.5 text-[15px] text-cinema-bone
+           placeholder:text-cinema-smoke/60
+           focus:ring-0 focus:border-ember-400 focus:outline-none
+           transition-colors duration-200;
+  }
+
+  .theme-cinema input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .theme-cinema select,
+  .theme-cinema textarea {
+    @apply ring-0 focus:ring-0;
+  }
+
+  .theme-cinema .skeleton {
+    @apply bg-gradient-to-r from-cinema-slab via-cinema-hair to-cinema-slab rounded-none;
+  }
+}
+
+/* Height budget for the studio's film frame. On a phone the transport sits
+   below the film and the order bar is pinned to the viewport, so the frame has
+   to give up height for both; on a desktop the rail sits beside it and the
+   frame can take the room. */
+.theme-cinema .studio-frame {
+  --stage-h: min(56svh, 900px);
+}
+
+@media (min-width: 640px) {
+  .theme-cinema .studio-frame {
+    --stage-h: min(64svh, 900px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .theme-cinema .studio-frame {
+    --stage-h: min(72svh, 900px);
+  }
+}
+
+/* --- film grain -------------------------------------------------------- */
+/* A single tiled SVG noise layer, animated in steps so it flickers like
+   projected film rather than sliding smoothly. pointer-events:none and
+   fixed, so it sits over the whole storefront without ever intercepting a
+   click. Respects prefers-reduced-motion by freezing (not hiding — the
+   texture is part of the look, only the flicker is motion). */
+.theme-cinema .film-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainShift 700ms steps(1) infinite;
+}
+
+/* Vignette: darkens the frame edges so content in the middle reads as lit. */
+.theme-cinema .vignette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-cinema .film-grain {
+    animation: none;
+  }
+  .theme-cinema .animate-curtain-up,
+  .theme-cinema .animate-mask-reveal,
+  .theme-cinema .animate-marquee {
+    animation: none !important;
+    opacity: 1;
+    clip-path: none;
+    transform: none;
+  }
+}
+
+/* Scrollbar, dark. Chrome/Safari only; Firefox uses scrollbar-color. */
+.theme-cinema ::-webkit-scrollbar { width: 10px; height: 10px; }
+.theme-cinema ::-webkit-scrollbar-track { background: #08080B; }
+.theme-cinema ::-webkit-scrollbar-thumb { background: #22222B; border: 2px solid #08080B; }
+.theme-cinema ::-webkit-scrollbar-thumb:hover { background: #33333F; }
+.theme-cinema { scrollbar-color: #22222B #08080B; }
+
+/* Text selection picks up the accent instead of the browser blue. */
+.theme-cinema ::selection { background: rgba(233, 166, 60, 0.28); color: #F3F0EA; }

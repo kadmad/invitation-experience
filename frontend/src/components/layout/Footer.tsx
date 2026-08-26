@@ -1,17 +1,23 @@
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
-import { LEGAL_ADDRESS, SITE_NAME, SITE_TAGLINE, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/site";
+import {
+  LEGAL_ADDRESS,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+} from "@/lib/site";
 
-const publicProductLinks = [{ to: "/templates", label: "Browse templates" }];
+const publicProductLinks = [{ to: "/templates", label: "Gallery" }];
 const authedProductLinks = [
-  { to: "/my-customizations", label: "My drafts" },
-  { to: "/my-orders", label: "My orders" },
+  { to: "/my-customizations", label: "Drafts" },
+  { to: "/my-orders", label: "Orders" },
 ];
 
 const legalLinks = [
-  { to: "/terms", label: "Terms & Conditions" },
-  { to: "/privacy", label: "Privacy Policy" },
-  { to: "/refund", label: "Refund & Cancellation" },
+  { to: "/terms", label: "Terms" },
+  { to: "/privacy", label: "Privacy" },
+  { to: "/refund", label: "Refunds" },
 ];
 
 export default function Footer() {
@@ -19,80 +25,82 @@ export default function Footer() {
   const productLinks = user ? [...publicProductLinks, ...authedProductLinks] : publicProductLinks;
 
   return (
-    <footer className="border-t border-edge bg-surface mt-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-24 border-t border-cinema-hair bg-cinema-void">
+      {/* End card: the closing frame of the page, oversized on purpose so the
+          site ends on a title rather than trailing off into small print. */}
+      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-16 sm:px-8">
+        <Link to="/templates" className="group block">
+          <p className="cine-label mb-4">The next one is yours</p>
+          <h2 className="cine-display text-[13vw] leading-[0.85] text-cinema-bone transition-colors duration-500 group-hover:text-ember-300 sm:text-[9vw]">
+            Start a film
+          </h2>
+        </Link>
+
+        <div className="mt-16 grid gap-10 border-t border-cinema-hair pt-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Link to="/" className="inline-block">
-              <img src="/logo.png" alt={SITE_NAME} className="h-28 sm:h-40 w-auto" />
-            </Link>
-            <p className="text-sm text-ink-muted mt-2 max-w-xs">{SITE_TAGLINE}</p>
+            <p className="cine-display text-xl text-cinema-bone">{SITE_NAME}</p>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-cinema-smoke">{SITE_TAGLINE}</p>
           </div>
 
-          <div>
-            <h2 className="text-sm font-semibold text-ink mb-3">Product</h2>
-            <ul className="space-y-2 text-sm">
-              {productLinks.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-ink-muted hover:text-brand-500 transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterColumn title="Product">
+            {productLinks.map((l) => (
+              <FooterLink key={l.to} to={l.to} label={l.label} />
+            ))}
+          </FooterColumn>
 
-          <div>
-            <h2 className="text-sm font-semibold text-ink mb-3">Legal</h2>
-            <ul className="space-y-2 text-sm">
-              {legalLinks.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-ink-muted hover:text-brand-500 transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterColumn title="Legal">
+            {legalLinks.map((l) => (
+              <FooterLink key={l.to} to={l.to} label={l.label} />
+            ))}
+          </FooterColumn>
 
-          <div>
-            <h2 className="text-sm font-semibold text-ink mb-3">Contact</h2>
-            <ul className="space-y-2 text-sm text-ink-muted">
-              <li>
-                <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-brand-500 transition-colors">
-                  {SUPPORT_EMAIL}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}
-                  className="hover:text-brand-500 transition-colors"
-                >
-                  {SUPPORT_PHONE}
-                </a>
-              </li>
-              <li className="max-w-[220px]">{LEGAL_ADDRESS}</li>
-            </ul>
-          </div>
+          <FooterColumn title="Contact">
+            <li>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="text-cinema-smoke transition-colors hover:text-cinema-bone"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}
+                className="text-cinema-smoke transition-colors hover:text-cinema-bone"
+              >
+                {SUPPORT_PHONE}
+              </a>
+            </li>
+            <li className="max-w-xs leading-relaxed text-cinema-smoke/70">{LEGAL_ADDRESS}</li>
+          </FooterColumn>
         </div>
 
-        <div className="border-t border-edge mt-8 pt-6 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-xs text-ink-muted">
+        <div className="mt-12 flex flex-col gap-2 border-t border-cinema-hair pt-6 text-[11px] uppercase tracking-micro text-cinema-smoke sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
+            © {new Date().getFullYear()} {SITE_NAME}
           </p>
-          <p className="flex gap-4">
-            <Link to="/terms" className="hover:text-brand-500 transition-colors">
-              Terms
-            </Link>
-            <Link to="/privacy" className="hover:text-brand-500 transition-colors">
-              Privacy
-            </Link>
-            <Link to="/refund" className="hover:text-brand-500 transition-colors">
-              Refunds
-            </Link>
-          </p>
+          <p>Made for Indian celebrations</p>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h2 className="cine-label mb-4">{title}</h2>
+      <ul className="space-y-2.5 text-sm">{children}</ul>
+    </div>
+  );
+}
+
+function FooterLink({ to, label }: { to: string; label: string }) {
+  return (
+    <li>
+      <Link to={to} className="text-cinema-smoke transition-colors hover:text-cinema-bone">
+        {label}
+      </Link>
+    </li>
   );
 }

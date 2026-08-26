@@ -56,7 +56,7 @@ function ProfileForm() {
           required
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="input-field"
         />
       </div>
 
@@ -67,7 +67,7 @@ function ProfileForm() {
             type="text"
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="input-field"
           />
         </div>
         <div>
@@ -76,7 +76,7 @@ function ProfileForm() {
             type="text"
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
-            className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="input-field"
           />
         </div>
       </div>
@@ -150,7 +150,7 @@ function SecurityForm() {
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="input-field"
           />
         </div>
       )}
@@ -162,7 +162,7 @@ function SecurityForm() {
           required
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="input-field"
         />
         <p className="text-xs text-ink-muted mt-1">At least 8 characters, letters and numbers only.</p>
       </div>
@@ -174,7 +174,7 @@ function SecurityForm() {
           required
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          className="w-full border border-edge rounded-xl py-2.5 px-3.5 text-sm text-ink bg-surface focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="input-field"
         />
       </div>
 
