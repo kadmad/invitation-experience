@@ -25,21 +25,21 @@ export default function Footer() {
   const productLinks = user ? [...publicProductLinks, ...authedProductLinks] : publicProductLinks;
 
   return (
-    <footer className="mt-24 border-t border-cinema-hair bg-cinema-void">
+    <footer className="mt-24 border-t border-ivory-line bg-ivory-page">
       {/* End card: the closing frame of the page, oversized on purpose so the
           site ends on a title rather than trailing off into small print. */}
       <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-16 sm:px-8">
         <Link to="/templates" className="group block">
-          <p className="cine-label mb-4">The next one is yours</p>
-          <h2 className="cine-display text-[13vw] leading-[0.85] text-cinema-bone transition-colors duration-500 group-hover:text-ember-300 sm:text-[9vw]">
+          <p className="inv-label mb-4">The next one is yours</p>
+          <h2 className="inv-display text-[13vw] leading-[0.85] text-ivory-ink transition-colors duration-500 group-hover:text-gold-600 sm:text-[9vw]">
             Start a film
           </h2>
         </Link>
 
-        <div className="mt-16 grid gap-10 border-t border-cinema-hair pt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-16 grid gap-10 border-t border-ivory-line pt-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="cine-display text-xl text-cinema-bone">{SITE_NAME}</p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-cinema-smoke">{SITE_TAGLINE}</p>
+            <p className="inv-display text-xl text-ivory-ink">{SITE_NAME}</p>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-ivory-muted">{SITE_TAGLINE}</p>
           </div>
 
           <FooterColumn title="Product">
@@ -58,7 +58,7 @@ export default function Footer() {
             <li>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="text-cinema-smoke transition-colors hover:text-cinema-bone"
+                className="text-ivory-muted transition-colors hover:text-ivory-ink"
               >
                 {SUPPORT_EMAIL}
               </a>
@@ -66,16 +66,16 @@ export default function Footer() {
             <li>
               <a
                 href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}
-                className="text-cinema-smoke transition-colors hover:text-cinema-bone"
+                className="text-ivory-muted transition-colors hover:text-ivory-ink"
               >
                 {SUPPORT_PHONE}
               </a>
             </li>
-            <li className="max-w-xs leading-relaxed text-cinema-smoke/70">{LEGAL_ADDRESS}</li>
+            <li className="max-w-xs leading-relaxed text-ivory-muted/70">{LEGAL_ADDRESS}</li>
           </FooterColumn>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-cinema-hair pt-6 text-[11px] uppercase tracking-micro text-cinema-smoke sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-ivory-line pt-6 text-[11px] uppercase tracking-micro text-ivory-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {SITE_NAME}
           </p>
@@ -89,7 +89,7 @@ export default function Footer() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="cine-label mb-4">{title}</h2>
+      <h2 className="inv-label mb-4">{title}</h2>
       <ul className="space-y-2.5 text-sm">{children}</ul>
     </div>
   );
@@ -98,7 +98,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function FooterLink({ to, label }: { to: string; label: string }) {
   return (
     <li>
-      <Link to={to} className="text-cinema-smoke transition-colors hover:text-cinema-bone">
+      <Link to={to} className="text-ivory-muted transition-colors hover:text-ivory-ink">
         {label}
       </Link>
     </li>

@@ -23,13 +23,13 @@ export default function Filmstrip({ templates, currentId, onPick }: Props) {
   if (others.length === 0) return null;
 
   return (
-    <section className="mt-12 border-t border-cinema-hair pt-6">
+    <section className="mt-12 border-t border-ivory-line pt-6">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="cine-label text-cinema-bone">Try the same words in another film</h2>
+        <h2 className="inv-label text-ivory-ink">Try the same words in another film</h2>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="cine-label hover:text-cinema-bone"
+          className="inv-label hover:text-ivory-ink"
         >
           {open ? "Hide" : "Show"}
         </button>
@@ -42,7 +42,7 @@ export default function Filmstrip({ templates, currentId, onPick }: Props) {
               key={t.id}
               type="button"
               onClick={() => onPick(t)}
-              className="group relative w-[104px] shrink-0 border border-cinema-hair transition-colors hover:border-ember-400 sm:w-[128px]"
+              className="group relative w-[104px] shrink-0 border border-ivory-line transition-colors hover:border-gold-400 sm:w-[128px]"
               style={{ aspectRatio: `${t.width} / ${t.height}` }}
               title={t.name}
             >
@@ -54,11 +54,11 @@ export default function Filmstrip({ templates, currentId, onPick }: Props) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="flex h-full items-center justify-center px-2 text-center text-[11px] text-cinema-smoke">
+                <span className="flex h-full items-center justify-center px-2 text-center text-[11px] text-ivory-muted">
                   {t.name}
                 </span>
               )}
-              <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/90 to-transparent px-2 py-1.5 text-left text-[11px] text-cinema-bone">
+              <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/90 to-transparent px-2 py-1.5 text-left text-[11px] text-white">
                 {t.name}
               </span>
             </button>

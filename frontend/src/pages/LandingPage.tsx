@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { listTemplates } from "@/api/templates";
+import { API_URL } from "@/api/client";
 import { listCategories } from "@/api/categories";
 import { getTemplateVideoSrc } from "@/lib/templateVideo";
 import { useSeo } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import FilmTile from "@/components/cinema/FilmTile";
+import FilmTile from "@/components/storefront/FilmTile";
 import type { Category, Template } from "@/types";
 
 /** Landing FAQ. Kept next to the JSX that renders it so the visible copy and
@@ -95,15 +96,15 @@ export default function LandingPage() {
       {/* ── Now showing ───────────────────────────────────────────────────
           A horizontal rail rather than a grid: the landing page is a trailer
           for the gallery, not the gallery itself. */}
-      <section className="border-t border-cinema-hair py-16 sm:py-24">
+      <section className="border-t border-ivory-line py-16 sm:py-20">
         <div className="mx-auto flex max-w-[1600px] items-end justify-between px-5 sm:px-8">
           <div>
-            <p className="cine-label">Now showing</p>
-            <h2 className="cine-display mt-3 text-[40px] text-cinema-bone sm:text-[56px]">
+            <p className="inv-label">Now showing</p>
+            <h2 className="inv-display mt-3 text-[40px] text-ivory-ink sm:text-[56px]">
               Films for every occasion
             </h2>
           </div>
-          <Link to="/templates" className="cine-label hidden shrink-0 pb-3 hover:text-cinema-bone sm:block">
+          <Link to="/templates" className="inv-label hidden shrink-0 pb-3 hover:text-ivory-ink sm:block">
             All films →
           </Link>
         </div>
@@ -126,15 +127,15 @@ export default function LandingPage() {
       </section>
 
       {/* ── How it plays ─────────────────────────────────────────────────── */}
-      <section className="border-t border-cinema-hair py-16 sm:py-24">
+      <section className="border-t border-ivory-line py-16 sm:py-20">
         <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
-          <p className="cine-label">How it plays</p>
-          <div className="mt-10 grid gap-px border border-cinema-hair bg-cinema-hair sm:grid-cols-3">
+          <p className="inv-label">How it plays</p>
+          <div className="mt-10 grid gap-px border border-ivory-line bg-ivory-line sm:grid-cols-3">
             {STEPS.map((s) => (
-              <div key={s.n} className="bg-cinema-pit p-8 sm:p-10">
-                <span className="cine-display text-[56px] leading-none text-cinema-hair">{s.n}</span>
-                <h3 className="cine-display mt-6 text-[28px] text-cinema-bone">{s.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-cinema-smoke">{s.body}</p>
+              <div key={s.n} className="bg-ivory-surface p-8 sm:p-10">
+                <span className="inv-display text-[56px] leading-none text-gold-300">{s.n}</span>
+                <h3 className="inv-display mt-6 text-[28px] text-ivory-ink">{s.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-ivory-muted">{s.body}</p>
               </div>
             ))}
           </div>
@@ -143,20 +144,20 @@ export default function LandingPage() {
 
       {/* ── Occasions ────────────────────────────────────────────────────── */}
       {categories.length > 0 && (
-        <section className="border-t border-cinema-hair py-16 sm:py-24">
+        <section className="border-t border-ivory-line py-16 sm:py-20">
           <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
-            <p className="cine-label">Occasions</p>
+            <p className="inv-label">Occasions</p>
             <ul className="mt-8">
               {categories.map((c) => (
                 <li key={c.id}>
                   <Link
                     to={`/templates?category=${c.slug}`}
-                    className="group flex items-baseline justify-between gap-6 border-b border-cinema-hair py-6 transition-colors hover:border-ember-400/50"
+                    className="group flex items-baseline justify-between gap-6 border-b border-ivory-line py-6 transition-colors hover:border-gold-400/50"
                   >
-                    <span className="cine-display text-[32px] text-cinema-bone transition-colors group-hover:text-ember-300 sm:text-[44px]">
+                    <span className="inv-display text-[32px] text-ivory-ink transition-colors group-hover:text-gold-600 sm:text-[44px]">
                       {c.name}
                     </span>
-                    <span className="cine-label shrink-0 transition-colors group-hover:text-ember-300">View →</span>
+                    <span className="inv-label shrink-0 transition-colors group-hover:text-gold-600">View →</span>
                   </Link>
                 </li>
               ))}
@@ -166,9 +167,9 @@ export default function LandingPage() {
       )}
 
       {/* ── What you get ─────────────────────────────────────────────────── */}
-      <section className="border-t border-cinema-hair py-16 sm:py-24">
+      <section className="border-t border-ivory-line py-16 sm:py-20">
         <div className="mx-auto grid max-w-[1600px] gap-10 px-5 sm:px-8 lg:grid-cols-2">
-          <h2 className="cine-display text-[40px] leading-[0.95] text-cinema-bone sm:text-[64px]">
+          <h2 className="inv-display text-[40px] leading-[0.95] text-ivory-ink sm:text-[64px]">
             One price.
             <br />
             The whole reel.
@@ -180,9 +181,9 @@ export default function LandingPage() {
               ["Three scripts", "English, Hindi and Gujarati, with per-word control over the spelling."],
               ["Your own music", "Swap in a track from your phone and choose the second it starts from."],
             ].map(([title, body]) => (
-              <li key={title} className="border-b border-cinema-hair py-5">
-                <p className="text-[15px] font-medium text-cinema-bone">{title}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-cinema-smoke">{body}</p>
+              <li key={title} className="border-b border-ivory-line py-5">
+                <p className="text-[15px] font-medium text-ivory-ink">{title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ivory-muted">{body}</p>
               </li>
             ))}
           </ul>
@@ -190,19 +191,19 @@ export default function LandingPage() {
       </section>
 
       {/* ── FAQ ──────────────────────────────────────────────────────────── */}
-      <section className="border-t border-cinema-hair py-16 sm:py-24">
+      <section className="border-t border-ivory-line py-16 sm:py-20">
         <div className="mx-auto max-w-[900px] px-5 sm:px-8">
-          <p className="cine-label">Questions</p>
+          <p className="inv-label">Questions</p>
           <div className="mt-8">
             {FAQS.map((faq) => (
-              <details key={faq.q} className="group border-b border-cinema-hair py-5">
+              <details key={faq.q} className="group border-b border-ivory-line py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
-                  <h3 className="text-[17px] text-cinema-bone">{faq.q}</h3>
-                  <span className="shrink-0 text-cinema-smoke transition-transform duration-300 group-open:rotate-45">
+                  <h3 className="text-[17px] text-ivory-ink">{faq.q}</h3>
+                  <span className="shrink-0 text-ivory-muted transition-transform duration-300 group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-cinema-smoke">{faq.a}</p>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory-muted">{faq.a}</p>
               </details>
             ))}
           </div>
@@ -212,13 +213,13 @@ export default function LandingPage() {
   );
 }
 
-/** Full-bleed opening frame. The featured template's own preview render plays
- *  behind the title when one exists; otherwise the section stays on black and
- *  the type carries it alone (never the raw source upload — see FilmTile). */
+/** The opening spread: type set on cream on the left, the featured film
+ *  playing inside a gold-framed card on the right — a card lying on paper,
+ *  which is the whole product in one image. The film is only ever the
+ *  reviewed preview render, never the raw source upload (see FilmTile). */
 function Hero({ featured }: { featured: Template | null }) {
   const [src, setSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (!featured) return;
@@ -234,60 +235,101 @@ function Hero({ featured }: { featured: Template | null }) {
   }, [featured]);
 
   return (
-    <section className="vignette relative flex min-h-[92svh] items-end overflow-hidden">
-      {src && (
-        <video
-          ref={videoRef}
-          src={src}
-          muted
-          loop
-          playsInline
-          autoPlay
-          onPlaying={() => setPlaying(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${
-            playing ? "opacity-45" : "opacity-0"
-          }`}
-        />
-      )}
+    <section className="relative overflow-hidden">
+      {/* Warm bloom behind the card, so the cream page has some depth without
+          resorting to a border or a box. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-10%] top-[-10%] h-[60vw] w-[60vw] rounded-full opacity-60 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(237,212,156,0.55) 0%, rgba(251,247,240,0) 70%)" }}
+      />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1600px] px-5 pb-16 pt-32 sm:px-8 sm:pb-24">
-        <p className="cine-label animate-curtain-up">{SITE_NAME} presents</p>
+      <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24">
+        <div>
+          <p className="inv-label animate-curtain-up">Invitations for every celebration</p>
 
-        <h1 className="cine-display mt-6 max-w-[16ch] text-[clamp(3rem,11vw,9rem)] text-cinema-bone">
-          <span className="block animate-curtain-up" style={{ animationDelay: "80ms" }}>
-            Your invitation,
-          </span>
-          <span className="block animate-curtain-up italic text-ember-300" style={{ animationDelay: "160ms" }}>
-            shot like a film.
-          </span>
-        </h1>
+          <h1 className="inv-display mt-5 text-[clamp(2.8rem,7vw,5.5rem)]">
+            <span className="block animate-curtain-up" style={{ animationDelay: "80ms" }}>
+              Your names,
+            </span>
+            <span
+              className="block animate-curtain-up italic text-gold-600"
+              style={{ animationDelay: "160ms" }}
+            >
+              on a film worth sharing.
+            </span>
+          </h1>
 
-        <p
-          className="mt-8 max-w-xl animate-curtain-up text-base leading-relaxed text-cinema-smoke sm:text-lg"
-          style={{ animationDelay: "240ms" }}
-        >
-          Pick a designed film, then click the words on the video and type your own.
-          No forms, no waiting to see it — the film changes as you type.
-        </p>
+          <p
+            className="mt-6 max-w-xl animate-curtain-up text-[15px] leading-relaxed text-ivory-muted sm:text-base"
+            style={{ animationDelay: "240ms" }}
+          >
+            Choose a designed invitation, then tap the words on the video and type your own —
+            in English, Hindi or Gujarati. It updates as you type, so what you see is exactly
+            what arrives.
+          </p>
 
-        <div
-          className="mt-10 flex flex-wrap items-center gap-4 animate-curtain-up"
-          style={{ animationDelay: "320ms" }}
-        >
-          <Link to="/templates" className="btn-ember">
-            Browse the gallery
-          </Link>
-          {featured && (
-            <Link to={`/editor/${featured.slug}`} className="btn-brand-outline">
-              Try {featured.name}
+          <div
+            className="mt-9 flex animate-curtain-up flex-wrap items-center gap-3"
+            style={{ animationDelay: "320ms" }}
+          >
+            <Link to="/templates" className="btn-gold">
+              See all designs
             </Link>
-          )}
-        </div>
-      </div>
+            {featured && (
+              <Link to={`/editor/${featured.slug}`} className="btn-brand-outline">
+                Try {featured.name}
+              </Link>
+            )}
+          </div>
 
-      {/* Scroll cue: a single hairline that breathes. */}
-      <div className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 sm:block">
-        <div className="h-12 w-px animate-ember-pulse bg-gradient-to-b from-transparent to-ember-400" />
+          <div
+            className="mt-10 flex animate-curtain-up flex-wrap items-center gap-x-8 gap-y-3 text-[11px] uppercase tracking-micro text-ivory-muted"
+            style={{ animationDelay: "400ms" }}
+          >
+            <span>Full-HD video</span>
+            <span>Printable card</span>
+            <span>Delivered in minutes</span>
+          </div>
+        </div>
+
+        {/* The card itself. */}
+        <div className="animate-curtain-up" style={{ animationDelay: "200ms" }}>
+          <div className="mx-auto w-full max-w-[360px] rounded-[20px] bg-ivory-surface p-3 shadow-[0_30px_70px_-30px_rgba(42,36,32,0.45)] ring-1 ring-gold-200">
+            <div
+              className="relative overflow-hidden rounded-2xl bg-ivory-veil"
+              style={{ aspectRatio: featured ? `${featured.width} / ${featured.height}` : "9 / 16" }}
+            >
+              {featured?.thumbnail_key && (
+                <img
+                  src={`${API_URL}/templates/${featured.slug}/thumbnail`}
+                  alt={`${featured.name} invitation`}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                    playing ? "opacity-0" : "opacity-100"
+                  }`}
+                />
+              )}
+              {src && (
+                <video
+                  src={src}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  onPlaying={() => setPlaying(true)}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                    playing ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              )}
+            </div>
+            {featured && (
+              <p className="py-3 text-center text-[11px] uppercase tracking-micro text-ivory-muted">
+                {featured.name}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

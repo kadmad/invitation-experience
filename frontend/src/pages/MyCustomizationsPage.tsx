@@ -53,7 +53,7 @@ export default function MyCustomizationsPage() {
           <p>No saved customizations yet.</p>
           <Link
             to="/templates"
-            className="text-ember-300 hover:underline mt-2 inline-block"
+            className="text-gold-600 hover:underline mt-2 inline-block"
           >
             Browse templates to get started
           </Link>

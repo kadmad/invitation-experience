@@ -54,8 +54,8 @@ export default function Navbar() {
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     [
-      "cine-label transition-colors duration-200 hover:text-cinema-bone",
-      isActive ? "text-cinema-bone" : "text-cinema-smoke",
+      "inv-label transition-colors duration-200 hover:text-ivory-ink",
+      isActive ? "text-ivory-ink" : "text-ivory-muted",
     ].join(" ");
 
   return (
@@ -64,8 +64,8 @@ export default function Navbar() {
         className={[
           "sticky top-0 z-50 transition-colors duration-500",
           solid
-            ? "border-b border-cinema-hair bg-cinema-pit/85 backdrop-blur-xl"
-            : "border-b border-transparent bg-transparent",
+            ? "border-b border-ivory-line bg-ivory-page/90 shadow-[0_1px_0_rgba(231,220,201,0.6)] backdrop-blur-xl"
+            : "border-b border-transparent bg-ivory-page",
         ].join(" ")}
       >
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
@@ -73,10 +73,10 @@ export default function Navbar() {
               logo: the identity is still a placeholder, and swapping a string
               in lib/site.ts is the whole job when the real one lands. */}
           <Link to="/" className="group flex items-baseline gap-2.5">
-            <span className="cine-display text-[22px] text-cinema-bone sm:text-[26px]">
+            <span className="inv-display text-[22px] text-ivory-ink sm:text-[26px]">
               {SITE_NAME}
             </span>
-            <span className="hidden h-1.5 w-1.5 rounded-full bg-ember-400 transition-opacity duration-300 group-hover:opacity-100 sm:block sm:opacity-40" />
+            <span className="hidden h-1.5 w-1.5 rounded-full bg-gold-400 transition-opacity duration-300 group-hover:opacity-100 sm:block sm:opacity-40" />
           </Link>
 
           <div className="hidden items-center gap-8 md:flex">
@@ -97,7 +97,7 @@ export default function Navbar() {
                 >
                   <Avatar user={user} />
                   <svg
-                    className={`h-3 w-3 text-cinema-smoke transition-transform duration-200 ${profileMenuOpen ? "rotate-180" : ""}`}
+                    className={`h-3 w-3 text-ivory-muted transition-transform duration-200 ${profileMenuOpen ? "rotate-180" : ""}`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -109,13 +109,13 @@ export default function Navbar() {
                 {profileMenuOpen && (
                   <div
                     role="menu"
-                    className="cine-panel absolute right-0 top-full z-50 mt-3 w-48 py-1"
+                    className="inv-panel absolute right-0 top-full z-50 mt-3 w-48 py-1"
                   >
                     <Link
                       to="/profile"
                       role="menuitem"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="block px-4 py-2.5 text-sm text-cinema-bone transition-colors hover:bg-cinema-slab"
+                      className="block px-4 py-2.5 text-sm text-ivory-ink transition-colors hover:bg-ivory-veil"
                     >
                       Profile
                     </Link>
@@ -125,7 +125,7 @@ export default function Navbar() {
                         setProfileMenuOpen(false);
                         logout();
                       }}
-                      className="w-full px-4 py-2.5 text-left text-sm text-rose-400 transition-colors hover:bg-cinema-slab"
+                      className="w-full px-4 py-2.5 text-left text-sm text-rose-400 transition-colors hover:bg-ivory-veil"
                     >
                       Sign out
                     </button>
@@ -133,12 +133,12 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <button onClick={() => openAuthModal()} className="cine-label hover:text-cinema-bone">
+              <button onClick={() => openAuthModal()} className="inv-label hover:text-ivory-ink">
                 Sign in
               </button>
             )}
 
-            <Link to="/templates" className="btn-ember">
+            <Link to="/templates" className="btn-gold">
               Start a film
             </Link>
           </div>
@@ -148,7 +148,7 @@ export default function Navbar() {
             <button
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="-mr-1 p-1.5 text-cinema-bone"
+              className="-mr-1 p-1.5 text-ivory-ink"
             >
               {/* Two rules, not three — quieter than a standard hamburger and
                   in keeping with the hairline language everywhere else. */}
@@ -171,12 +171,12 @@ function Avatar({ user }: { user: { avatar_url?: string | null; full_name?: stri
         src={user.avatar_url}
         alt={user.full_name || "Account"}
         referrerPolicy="no-referrer"
-        className="h-8 w-8 rounded-full object-cover ring-1 ring-cinema-hair"
+        className="h-8 w-8 rounded-full object-cover ring-1 ring-ivory-line"
       />
     );
   }
   return (
-    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cinema-slab text-xs font-semibold text-ember-300 ring-1 ring-cinema-hair">
+    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-ivory-veil text-xs font-semibold text-gold-600 ring-1 ring-ivory-line">
       {user.first_name?.charAt(0)?.toUpperCase() || user.full_name?.charAt(0)?.toUpperCase() || "U"}
     </div>
   );

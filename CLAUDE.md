@@ -34,47 +34,70 @@ Branding is still `invitation-video`'s ("Bring My Matter", `bringmymatter.com`
 in `src/lib/site.ts`, `index.html`, `public/llms.txt`, `public/robots.txt`) and
 is a deliberate placeholder until the new identity lands.
 
-### The customer product: "cinema" + the studio
+### The customer product: the studio
 
 The storefront has been rebuilt and no longer resembles invitation-video's.
 
-**Look** — a dark, film-forward theme living entirely under one class,
-`.theme-cinema`, which `PageLayout` puts on the customer tree and nothing else.
-It works by re-pointing the same semantic CSS variables the components already
-use (`--c-page`, `--c-surface`, `--c-ink`, `--c-edge`…), so pages that were
-already tokenised turned dark without being rewritten. The admin console is a
-top-level sibling route, never renders inside that subtree, and therefore keeps
-invitation-video's light palette — **that isolation is the reason admin fixes
-stay portable, so never restyle a shared class outside the `.theme-cinema`
-scope.** New tokens: `cinema.*` (grounds/ink) and `ember.*` (the one accent),
-plus `font-display` (Instrument Serif) and the `cine-*` component classes.
+**Look** — warm ivory paper, gold leaf and an engraved garamond, scoped
+entirely to one class, `.theme-invite`, which `PageLayout` puts on the customer
+tree and nothing else. It works by re-pointing the same semantic CSS variables
+the components already use (`--c-page`, `--c-surface`, `--c-ink`, `--c-edge`…),
+so pages that were already tokenised picked it up without being rewritten. The
+admin console is a top-level sibling route, never renders inside that subtree,
+and therefore keeps invitation-video's light SaaS palette — **that isolation is
+why admin fixes stay portable, so never restyle a shared class outside the
+`.theme-invite` scope.** Tokens: `ivory.*` (grounds/ink), `gold.*` (the accent),
+`jade.*` (used sparingly), `font-display` (Cormorant Garamond) and the `inv-*`
+component classes.
 
-**Flow** — browse-then-fill-a-form is gone. `/editor/:slug` is now the studio
-(`pages/StudioPage.tsx`): the film plays full size and the customer clicks the
-words *in the frame* to change them.
+**Flow** — there is no form. `/editor/:slug` is the studio
+(`pages/StudioPage.tsx`): the film fills the page and the customer taps the
+words *in the frame* to change them. The old side column of inputs is gone on
+purpose; the canvas took its width.
 
-- `components/studio/StudioStage.tsx` — the Player plus a hit target per text
-  block, positioned from the block's own normalised coordinates.
-  `blockGeometry.ts` mirrors `AnimatedTextBlock`'s placement maths to put them
-  there; if that composition's positioning changes, this follows.
-- A block that is nothing but one tag (`"{bride_name}"`) is edited inline on
-  the frame; a block mixing static text with tags opens a small anchored card,
-  one labelled field per tag; a block with no tags at all writes a whole-line
-  override — which enters advanced mode and therefore **must seed every other
-  block first**, or the render arrives with one line filled and the rest blank.
-- `LineRail.tsx` is the film's script, doubling as the advanced (rich-text)
-  editor; `ExtrasPanel.tsx` holds music/photos/venue/share; `CheckoutSheet.tsx`
-  replaces the confirm dialog; `Filmstrip.tsx` switches films and carries the
-  typed words across via the store's prefill.
+- `components/studio/StudioStage.tsx` — the Player, a hit target per on-screen
+  text block, and the transport. `blockGeometry.ts` mirrors
+  `AnimatedTextBlock`'s placement maths to position them; if that composition's
+  positioning changes, this follows.
+- `OnFrameEditor.tsx` is the editing surface, drawn at the block's own position
+  **in the block's own typography** — family, size, colour, alignment, tracking
+  and weight, read off the same props fed to the Player, so the field cannot
+  drift from the text under it. Its fallback chain must match
+  `AnimatedTextBlock`'s (down to `sans-serif`) or the two disagree on screen.
+  The field carries a scrim chosen from the *opposite* end of the text colour's
+  luminance, because a block colour picked for artwork is often unreadable as
+  an input.
+- Three shapes: a block that is only one tag edits inline; a block mixing
+  static text with tags gets one labelled on-frame field per tag; a tagless
+  block writes a whole-line override — which enters advanced mode and therefore
+  **must seed every other block first**, or the render arrives with one line
+  filled and the rest blank.
+- Regional films keep the Latin the customer typed in the field while the frame
+  behind shows the converted script, with Google Input Tools' per-word
+  alternatives docked under it.
+- `ExtrasPanel.tsx` (music/photos/venue/share) is collapsed by default,
+  `CheckoutSheet.tsx` replaces the confirm dialog, `Filmstrip.tsx` switches
+  films and carries the typed words across via the store's prefill.
 - `useFilmPreview.ts` holds the preview brain lifted from the old
   `PreviewPlayer` — video token refresh, font loading, transliteration of
   static block content and the `format_ranges` remap. It builds the same
   `inputProps` shape the worker builds. Change it only in step with the worker.
 
-Two behaviours that look like bugs and are not: the studio seeks to the first
-line's moment on arrival (frame 0 is usually an empty plate, leaving nothing to
-click), and a seek on a paused Remotion Player emits `seeked`, not
-`frameupdate` — the stage listens for both or the playhead state never moves.
+Behaviours that look like bugs and are not:
+
+- the studio seeks to the first line on arrival (frame 0 is usually an empty
+  plate, leaving nothing to tap);
+- a seek on a paused Remotion Player emits `seeked`, not `frameupdate` — the
+  stage listens for both or the playhead state never moves;
+- the transport's scrub bar skips `setPointerCapture` when the gesture starts
+  on a line mark, because capturing retargets the click at the bar and the mark
+  never fires;
+- the transport draws one mark per distinct start time, since lines that share
+  a moment stacked on the same pixel and swallowed each other's clicks;
+- the on-frame editor's controls are pinned to the foot of the frame rather
+  than under the field, where they covered the next line's hit target;
+- `--stage-h` (index.css) caps the film's height per breakpoint so the
+  transport and the render button stay above the fold.
 
 **Image blocks are not rendered.** Nothing in `backend/app/workers` reads
 `image_blocks`, so a customer's uploaded photo never reaches the MP4. The

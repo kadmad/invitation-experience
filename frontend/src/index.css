@@ -336,200 +336,194 @@
 }
 
 /* ==========================================================================
-   Cinema — the customer-facing look.
+   Storefront theme — warm ivory paper, gold leaf, engraved type.
 
-   Everything here is scoped under `.theme-cinema`, which PageLayout puts on
-   the customer tree only. The admin console is a top-level sibling route
-   (see App.tsx) and therefore never inherits any of it — that is deliberate:
-   the console must stay a pixel-for-pixel match with the invitation-video
-   repo so fixes stay portable, while the storefront diverges freely.
+   Everything here is scoped under `.theme-invite`, which PageLayout puts on
+   the customer tree and nothing else. The admin console is a top-level sibling
+   route (see App.tsx) and never inherits any of it — that is deliberate: the
+   console must stay a pixel-for-pixel match with the invitation-video repo so
+   fixes stay portable, while the storefront diverges freely.
 
-   The theme works by re-pointing the same semantic variables the components
-   already use (--c-page, --c-surface, --c-ink, ...) rather than by rewriting
-   every className. Pages that were already tokenised (orders, profile,
-   invoice, render status, legal) therefore turn dark for free.
+   The theme re-points the same semantic variables the components already use
+   (--c-page, --c-surface, --c-ink, ...) rather than rewriting every className,
+   so pages that were already tokenised (orders, profile, invoice, render
+   status, legal) pick it up for free.
    ========================================================================== */
 
-.theme-cinema {
-  --c-page: 8 8 11;            /* cinema.pit */
-  --c-surface: 14 14 19;       /* cinema.shell */
-  --c-surface-alt: 21 21 28;   /* cinema.slab */
-  --c-ink: 243 240 234;        /* cinema.bone */
-  --c-ink-muted: 139 139 150;  /* cinema.smoke */
-  --c-edge: 34 34 43;          /* cinema.hair */
-  color-scheme: dark;
+.theme-invite {
+  --c-page: 251 247 240;       /* ivory.page */
+  --c-surface: 255 255 255;    /* ivory.surface */
+  --c-surface-alt: 245 238 226; /* ivory.veil */
+  --c-ink: 42 36 32;           /* ivory.ink */
+  --c-ink-muted: 140 128 113;  /* ivory.muted */
+  --c-edge: 231 220 201;       /* ivory.line */
 }
 
-/* The viewport ground behind the app, so overscroll/rubber-band on iOS shows
-   black rather than the admin theme's near-white. Set by PageLayout while a
-   customer route is mounted, removed on unmount. */
-html.cinema-root,
-html.cinema-root body {
-  background-color: #050506;
+/* The ground behind the app, so iOS rubber-band overscroll shows warm cream
+   rather than the browser's default white. Set by PageLayout while a customer
+   route is mounted, removed on unmount so /admin keeps its own ground. */
+html.invite-root,
+html.invite-root body {
+  background-color: #FBF7F0;
 }
 
 @layer components {
   /* --- surfaces -------------------------------------------------------- */
-  /* Sharp corners and hairlines instead of the rounded, shadowed cards of
-     the admin theme. Depth comes from the border and a faint inner light,
-     not from drop shadows, which read as grey haze on a black ground. */
-  .theme-cinema .card {
-    @apply bg-cinema-shell rounded-none border border-cinema-hair shadow-none
-           hover:shadow-none hover:translate-y-0 transition-colors duration-300;
+  .theme-invite .card {
+    @apply bg-ivory-surface rounded-2xl border border-ivory-line
+           shadow-[0_1px_2px_rgba(42,36,32,0.04)]
+           hover:shadow-[0_8px_28px_-12px_rgba(42,36,32,0.18)] hover:-translate-y-0.5
+           transition-all duration-300;
   }
 
-  .theme-cinema .cine-panel {
-    @apply border border-cinema-hair bg-cinema-shell/80 backdrop-blur-xl;
+  .theme-invite .inv-panel {
+    @apply rounded-2xl border border-ivory-line bg-ivory-surface;
   }
 
-  /* Frosted slab used for anything floating over video. */
-  .theme-cinema .cine-glass {
-    @apply border border-white/10 bg-black/60 backdrop-blur-xl;
+  /* Frosted plate for anything floating over video. */
+  .theme-invite .inv-glass {
+    @apply rounded-xl border border-white/60 bg-white/85 shadow-lg backdrop-blur-md;
+  }
+
+  /* A gold hairline frame with mitred corners — the stationery border motif,
+     used around the film and around feature panels. */
+  .theme-invite .inv-frame {
+    @apply relative border border-gold-200;
+  }
+  .theme-invite .inv-frame::before,
+  .theme-invite .inv-frame::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: theme('colors.gold.400');
+    pointer-events: none;
+  }
+  .theme-invite .inv-frame::before {
+    top: -1px; left: -1px;
+    border-top-width: 2px; border-left-width: 2px;
+  }
+  .theme-invite .inv-frame::after {
+    bottom: -1px; right: -1px;
+    border-bottom-width: 2px; border-right-width: 2px;
   }
 
   /* --- type ------------------------------------------------------------ */
-  .theme-cinema .cine-display {
-    @apply font-display font-normal tracking-[-0.01em] leading-[0.95];
+  .theme-invite .inv-display {
+    @apply font-display font-medium leading-[1.05] tracking-[0.005em] text-ivory-ink;
   }
 
-  /* Small all-caps label. The one piece of chrome typography in the theme —
-     used for section eyebrows, nav items and button text. */
-  .theme-cinema .cine-label {
-    @apply font-sans text-[11px] uppercase tracking-micro text-cinema-smoke;
+  /* Small letterspaced caps: section eyebrows, nav, button text. */
+  .theme-invite .inv-label {
+    @apply font-sans text-[11px] uppercase tracking-micro text-ivory-muted;
   }
 
-  .theme-cinema .cine-rule {
-    @apply h-px w-full bg-cinema-hair;
+  /* Centred label with a gold rule running out either side. */
+  .theme-invite .inv-rule-label {
+    @apply flex items-center gap-4 text-ivory-muted;
+  }
+  .theme-invite .inv-rule-label::before,
+  .theme-invite .inv-rule-label::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(to right, transparent, theme('colors.gold.200'), transparent);
   }
 
   /* --- buttons --------------------------------------------------------- */
-  /* btn-brand is the customer CTA everywhere in the existing pages, so
-     re-skinning it here converts every one of them at once. */
-  .theme-cinema .btn-brand {
-    @apply bg-cinema-bone text-cinema-void rounded-none shadow-none
-           font-sans text-[12px] font-semibold uppercase tracking-micro
-           px-6 py-3
-           hover:bg-white hover:shadow-[0_0_28px_-6px_rgba(243,240,234,0.55)]
-           active:bg-cinema-bone/90
+  /* btn-brand is the customer CTA across the existing pages, so re-skinning
+     it here converts all of them at once. */
+  .theme-invite .btn-brand {
+    @apply rounded-full bg-ivory-ink px-7 py-3 text-[12px] font-semibold uppercase
+           tracking-micro text-ivory-page shadow-sm
+           hover:bg-[#3A322B] hover:shadow-md
+           active:bg-[#4A3B26]
+           disabled:opacity-40 disabled:hover:shadow-sm
+           transition-all duration-300;
+  }
+
+  .theme-invite .btn-brand-outline {
+    @apply rounded-full border border-ivory-ink/25 bg-transparent px-7 py-3
+           text-[12px] font-semibold uppercase tracking-micro text-ivory-ink ring-0
+           hover:border-ivory-ink hover:bg-ivory-ink hover:text-ivory-page
+           transition-all duration-300;
+  }
+
+  /* The gold action. Reserved for the single primary step on a screen. */
+  .theme-invite .btn-gold {
+    @apply rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-7 py-3
+           text-[12px] font-semibold uppercase tracking-micro text-ivory-ink
+           shadow-[0_2px_10px_-2px_rgba(185,134,44,0.5)]
+           hover:from-gold-200 hover:to-gold-400 hover:shadow-[0_6px_20px_-4px_rgba(185,134,44,0.6)]
            disabled:opacity-40 disabled:hover:shadow-none
            transition-all duration-300;
   }
 
-  .theme-cinema .btn-brand-outline {
-    @apply bg-transparent text-cinema-bone rounded-none ring-0
-           border border-cinema-bone/35
-           font-sans text-[12px] font-semibold uppercase tracking-micro
-           px-6 py-3
-           hover:border-cinema-bone hover:bg-cinema-bone/5 hover:text-cinema-bone
+  .theme-invite .btn-primary,
+  .theme-invite .btn-accent {
+    @apply rounded-full bg-ivory-ink bg-none text-ivory-page shadow-sm
+           text-[12px] font-semibold uppercase tracking-micro
+           hover:bg-[#3A322B] hover:bg-none hover:shadow-md
            transition-all duration-300;
   }
 
-  .theme-cinema .btn-ember {
-    @apply bg-ember-400 text-cinema-void rounded-none
-           font-sans text-[12px] font-semibold uppercase tracking-micro
-           px-6 py-3
-           hover:bg-ember-300 hover:shadow-[0_0_32px_-8px_rgba(233,166,60,0.7)]
-           disabled:opacity-40 disabled:hover:shadow-none
+  .theme-invite .btn-secondary {
+    @apply rounded-full border border-ivory-line bg-ivory-surface text-ivory-ink ring-0
+           text-[12px] font-semibold uppercase tracking-micro
+           hover:bg-ivory-veil hover:ring-0
            transition-all duration-300;
   }
 
-  .theme-cinema .btn-primary,
-  .theme-cinema .btn-accent {
-    @apply bg-cinema-bone text-cinema-void bg-none rounded-none shadow-none
-           font-sans text-[12px] font-semibold uppercase tracking-micro
-           hover:bg-white hover:bg-none hover:shadow-none
-           transition-all duration-300;
-  }
-
-  .theme-cinema .btn-secondary {
-    @apply bg-transparent text-cinema-bone rounded-none ring-0
-           border border-cinema-hair
-           font-sans text-[12px] font-semibold uppercase tracking-micro
-           hover:bg-cinema-slab hover:ring-0
-           transition-all duration-300;
-  }
-
-  /* Ghost button for low-priority actions on video. */
-  .theme-cinema .btn-ghost {
-    @apply rounded-none border border-white/15 bg-black/40 backdrop-blur
-           text-cinema-bone font-sans text-[11px] uppercase tracking-micro
-           px-4 py-2 hover:border-white/40 hover:bg-black/60
-           transition-all duration-200;
+  /* Low-priority action sitting on top of video. */
+  .theme-invite .btn-ghost {
+    @apply rounded-full border border-white/70 bg-white/80 px-4 py-2
+           font-sans text-[11px] uppercase tracking-micro text-ivory-ink backdrop-blur
+           hover:bg-white transition-all duration-200;
   }
 
   /* --- inputs ---------------------------------------------------------- */
-  /* Underline fields, not boxes — closer to a title card than a form. */
-  .theme-cinema .input-field {
-    @apply w-full rounded-none ring-0 border-0 border-b border-cinema-hair
-           bg-transparent px-0 py-2.5 text-[15px] text-cinema-bone
-           placeholder:text-cinema-smoke/60
-           focus:ring-0 focus:border-ember-400 focus:outline-none
+  .theme-invite .input-field {
+    @apply w-full rounded-xl border border-ivory-line bg-ivory-surface px-4 py-2.5
+           text-[15px] text-ivory-ink ring-0
+           placeholder:text-ivory-muted/70
+           focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-200
            transition-colors duration-200;
   }
 
-  .theme-cinema input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  .theme-cinema select,
-  .theme-cinema textarea {
-    @apply ring-0 focus:ring-0;
-  }
-
-  .theme-cinema .skeleton {
-    @apply bg-gradient-to-r from-cinema-slab via-cinema-hair to-cinema-slab rounded-none;
+  .theme-invite .skeleton {
+    @apply rounded-xl bg-gradient-to-r from-ivory-veil via-ivory-line/60 to-ivory-veil;
   }
 }
 
-/* Height budget for the studio's film frame. On a phone the transport sits
-   below the film and the order bar is pinned to the viewport, so the frame has
-   to give up height for both; on a desktop the rail sits beside it and the
-   frame can take the room. */
-.theme-cinema .studio-frame {
-  --stage-h: min(56svh, 900px);
-}
-
-@media (min-width: 640px) {
-  .theme-cinema .studio-frame {
-    --stage-h: min(64svh, 900px);
-  }
-}
-
-@media (min-width: 1024px) {
-  .theme-cinema .studio-frame {
-    --stage-h: min(72svh, 900px);
-  }
-}
-
-/* --- film grain -------------------------------------------------------- */
-/* A single tiled SVG noise layer, animated in steps so it flickers like
-   projected film rather than sliding smoothly. pointer-events:none and
-   fixed, so it sits over the whole storefront without ever intercepting a
-   click. Respects prefers-reduced-motion by freezing (not hiding — the
-   texture is part of the look, only the flicker is motion). */
-.theme-cinema .film-grain {
-  position: fixed;
-  inset: -50%;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grainShift 700ms steps(1) infinite;
-}
-
-/* Vignette: darkens the frame edges so content in the middle reads as lit. */
-.theme-cinema .vignette::after {
+/* Vignette over hero video, so cream type stays readable on bright footage. */
+.theme-invite .vignette::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(0, 0, 0, 0.75) 100%);
+  background: linear-gradient(
+    to top,
+    rgba(42, 36, 32, 0.78) 0%,
+    rgba(42, 36, 32, 0.35) 45%,
+    rgba(42, 36, 32, 0.15) 100%
+  );
+}
+
+/* Faint paper tooth. Static (no flicker) and inert to pointer events. */
+.theme-invite .paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-cinema .film-grain {
-    animation: none;
-  }
-  .theme-cinema .animate-curtain-up,
-  .theme-cinema .animate-mask-reveal,
-  .theme-cinema .animate-marquee {
+  .theme-invite .animate-curtain-up,
+  .theme-invite .animate-mask-reveal,
+  .theme-invite .animate-marquee {
     animation: none !important;
     opacity: 1;
     clip-path: none;
@@ -537,12 +531,33 @@ html.cinema-root body {
   }
 }
 
-/* Scrollbar, dark. Chrome/Safari only; Firefox uses scrollbar-color. */
-.theme-cinema ::-webkit-scrollbar { width: 10px; height: 10px; }
-.theme-cinema ::-webkit-scrollbar-track { background: #08080B; }
-.theme-cinema ::-webkit-scrollbar-thumb { background: #22222B; border: 2px solid #08080B; }
-.theme-cinema ::-webkit-scrollbar-thumb:hover { background: #33333F; }
-.theme-cinema { scrollbar-color: #22222B #08080B; }
+/* Height budget for the studio's film frame. On a phone the transport sits
+   below the film and the render bar is pinned to the viewport, so the frame
+   gives up height for both; on a desktop it can take the room. */
+.theme-invite .studio-frame {
+  --stage-h: min(52svh, 620px);
+}
 
-/* Text selection picks up the accent instead of the browser blue. */
-.theme-cinema ::selection { background: rgba(233, 166, 60, 0.28); color: #F3F0EA; }
+@media (min-width: 640px) {
+  .theme-invite .studio-frame {
+    --stage-h: min(58svh, 700px);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Deliberately not larger: a 9:16 film at 70svh pushes the transport and the
+     render button off a laptop screen, and the customer then cannot tell the
+     page has controls at all. */
+  .theme-invite .studio-frame {
+    --stage-h: min(60svh, 720px);
+  }
+}
+
+/* Scrollbar, warm. Chrome/Safari; Firefox uses scrollbar-color. */
+.theme-invite ::-webkit-scrollbar { width: 10px; height: 10px; }
+.theme-invite ::-webkit-scrollbar-track { background: #F5EEE2; }
+.theme-invite ::-webkit-scrollbar-thumb { background: #E0D3BC; border: 2px solid #F5EEE2; border-radius: 9999px; }
+.theme-invite ::-webkit-scrollbar-thumb:hover { background: #D0BF9F; }
+.theme-invite { scrollbar-color: #E0D3BC #F5EEE2; }
+
+.theme-invite ::selection { background: rgba(208, 162, 68, 0.28); color: #2A2420; }

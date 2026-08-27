@@ -27,19 +27,19 @@ export default function TranslitWord({
   }, [open]);
 
   if (word.candidates.length <= 1) {
-    return <span className="text-ember-300 text-xs font-medium">{current}</span>;
+    return <span className="text-xs font-medium text-ivory-ink">{current}</span>;
   }
 
   return (
     <div className="relative inline-block" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className="border border-ember-400/40 bg-ember-400/10 px-1.5 py-0.5 text-xs font-medium text-ember-200 transition-colors hover:bg-ember-400/20"
+        className="rounded-full border border-gold-300 bg-gold-50 px-2 py-0.5 text-xs font-medium text-gold-700 transition-colors hover:bg-gold-100"
       >
         {current} ▾
       </button>
       {open && (
-        <div className="cine-glass absolute z-20 mt-1 min-w-[90px] p-1">
+        <div className="absolute z-20 mt-1 min-w-[96px] rounded-lg border border-ivory-line bg-ivory-surface p-1 shadow-lg">
           {word.candidates.map((c, i) => (
             <button
               key={i}
@@ -49,8 +49,8 @@ export default function TranslitWord({
               }}
               className={`block w-full px-2 py-1 text-left text-xs transition-colors ${
                 i === selectedIndex
-                  ? "bg-ember-400/15 font-semibold text-ember-200"
-                  : "text-cinema-bone hover:bg-white/10"
+                  ? "rounded bg-gold-50 font-semibold text-gold-700"
+                  : "rounded text-ivory-ink hover:bg-ivory-veil"
               }`}
             >
               {c}

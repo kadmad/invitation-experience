@@ -41,10 +41,10 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
   const items = NAV_LINKS.filter((l) => (!l.auth || user) && (!l.admin || user?.is_admin));
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-cinema-void md:hidden">
+    <div className="fixed inset-0 z-[70] flex flex-col bg-ivory-page md:hidden">
       <div className="flex items-center justify-between px-5 py-4">
-        <span className="cine-display text-[22px] text-cinema-bone">{SITE_NAME}</span>
-        <button onClick={onClose} aria-label="Close menu" className="relative h-6 w-6 text-cinema-bone">
+        <span className="inv-display text-[22px] text-ivory-ink">{SITE_NAME}</span>
+        <button onClick={onClose} aria-label="Close menu" className="relative h-6 w-6 text-ivory-ink">
           <span className="absolute left-0 top-1/2 block h-px w-6 rotate-45 bg-current" />
           <span className="absolute left-0 top-1/2 block h-px w-6 -rotate-45 bg-current" />
         </button>
@@ -59,8 +59,8 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
             style={{ animationDelay: `${i * 55}ms` }}
             className={({ isActive }) =>
               [
-                "cine-display animate-curtain-up border-b border-cinema-hair py-5 text-[40px] transition-colors",
-                isActive ? "text-ember-300" : "text-cinema-bone",
+                "inv-display animate-curtain-up border-b border-ivory-line py-5 text-[40px] transition-colors",
+                isActive ? "text-gold-600" : "text-ivory-ink",
               ].join(" ")
             }
           >
@@ -74,7 +74,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
               to="/profile"
               onClick={onClose}
               style={{ animationDelay: `${items.length * 55}ms` }}
-              className="cine-display animate-curtain-up border-b border-cinema-hair py-5 text-[40px] text-cinema-bone"
+              className="inv-display animate-curtain-up border-b border-ivory-line py-5 text-[40px] text-ivory-ink"
             >
               Profile
             </NavLink>
@@ -83,7 +83,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
                 onClose();
                 logout();
               }}
-              className="cine-label mt-8 self-start text-rose-400"
+              className="inv-label mt-8 self-start text-rose-400"
             >
               Sign out
             </button>
@@ -95,7 +95,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
               openAuthModal();
             }}
             style={{ animationDelay: `${items.length * 55}ms` }}
-            className="cine-display animate-curtain-up border-b border-cinema-hair py-5 text-left text-[40px] text-cinema-bone"
+            className="inv-display animate-curtain-up border-b border-ivory-line py-5 text-left text-[40px] text-ivory-ink"
           >
             Sign in
           </button>
@@ -108,7 +108,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
             onClose();
             navigate("/templates");
           }}
-          className="btn-ember w-full text-center"
+          className="btn-gold w-full text-center"
         >
           Start a film
         </button>

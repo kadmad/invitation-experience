@@ -16,9 +16,7 @@ import { loadRazorpayCheckout } from "@/lib/razorpay";
 import StudioStage from "@/components/studio/StudioStage";
 import Filmstrip from "@/components/studio/Filmstrip";
 import CheckoutSheet from "@/components/studio/CheckoutSheet";
-import LineRail from "@/components/studio/LineRail";
 import ExtrasPanel from "@/components/studio/ExtrasPanel";
-import { orderedBlocks, resolveBlockText } from "@/components/studio/blockGeometry";
 import type { Font, RenderJob, Template } from "@/types";
 
 /**
@@ -61,13 +59,9 @@ export default function StudioPage() {
     setPrefill,
     imageUploads,
     setImageUpload,
-    seekTo,
-    initAdvancedMode,
-    exitAdvancedMode,
-    setBlockOverride,
-    setBlockFormatOverride,
     setBlockFormatOverrides,
     setTransliteratedBlockOverrides,
+    initAdvancedMode,
     watermarkPreview: watermarkOptIn,
     setWatermarkPreview: setWatermarkOptIn,
     musicFile,
@@ -105,6 +99,11 @@ export default function StudioPage() {
   const [selectedBlockCandidateIndices, setSelectedBlockCandidateIndices] = useState<
     Record<string, number[]>
   >({});
+  // Extras (music/photos/venue/share) are closed by default so the film keeps
+  // the page; `watched` flips once the customer has seen it play through.
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const [watched, setWatched] = useState(false);
+  const markWatched = useCallback(() => setWatched(true), []);
 
   const musicLimitTimer = useRef<ReturnType<typeof setTimeout>>();
   const debounceTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -331,23 +330,6 @@ export default function StudioPage() {
     [transliterationCandidates, buildFromCandidates, setTransliteratedValues],
   );
 
-  const handleBlockCandidateSelect = useCallback(
-    (blockId: string, wordIdx: number, candidateIdx: number) => {
-      setSelectedBlockCandidateIndices((prev) => {
-        const indices = [...(prev[blockId] ?? [])];
-        indices[wordIdx] = candidateIdx;
-        const candidates = blockTransliterationCandidates[blockId];
-        if (candidates) {
-          const rebuilt = buildFromCandidates(candidates, indices);
-          const current = useEditorStore.getState().transliteratedBlockOverrides;
-          setTransliteratedBlockOverrides({ ...current, [blockId]: rebuilt });
-        }
-        return { ...prev, [blockId]: indices };
-      });
-    },
-    [blockTransliterationCandidates, buildFromCandidates, setTransliteratedBlockOverrides],
-  );
-
   // Admin-chosen spellings, merged across every block: {latin_word: chosen}.
   const adminTranslitOverrides = useMemo(() => {
     const merged: Record<string, string> = {};
@@ -571,21 +553,6 @@ export default function StudioPage() {
       setMusicLimitHit(false);
     }
   };
-
-  // ── line editing helpers ──────────────────────────────────────────────────
-  const lines = useMemo(() => orderedBlocks(template?.text_blocks ?? []), [template]);
-
-  const enterFineTune = useCallback(() => {
-    if (!template) return;
-    // Always re-expand from the CURRENT values: reusing stale overrides meant a
-    // value changed after a previous visit wouldn't show up on the way back in.
-    const expanded: Record<string, string> = {};
-    for (const block of template.text_blocks ?? []) {
-      if (!block.content) continue;
-      expanded[block.id] = resolveBlockText(block, effectiveValues);
-    }
-    initAdvancedMode(expanded);
-  }, [template, effectiveValues, initAdvancedMode]);
 
   // ── checkout ──────────────────────────────────────────────────────────────
   const handleOrderClick = () => {
@@ -848,7 +815,7 @@ export default function StudioPage() {
   if (!template) {
     return (
       <div className="flex min-h-[70svh] items-center justify-center">
-        <p className="cine-label animate-ember-pulse">Threading the reel</p>
+        <p className="inv-label animate-gold-pulse">Threading the reel</p>
       </div>
     );
   }
@@ -860,12 +827,12 @@ export default function StudioPage() {
   if (isPreviewOnly) {
     return (
       <div className="mx-auto flex max-w-[1600px] flex-col items-center px-5 pb-20 pt-24 sm:px-8">
-        <p className="cine-label">A preview of</p>
-        <h1 className="cine-display mt-2 mb-8 text-center text-[clamp(2rem,6vw,3.5rem)] text-cinema-bone">
+        <p className="inv-label">A preview of</p>
+        <h1 className="inv-display mt-2 mb-8 text-center text-[clamp(2rem,6vw,3.5rem)] text-ivory-ink">
           {template.name}
         </h1>
         <StudioStage selectedBlockId={null} onSelectBlock={() => {}} interactive={false} />
-        <button onClick={() => navigate(`/editor/${slug}`)} className="btn-ember mt-10">
+        <button onClick={() => navigate(`/editor/${slug}`)} className="btn-gold mt-10">
           Make this one mine
         </button>
       </div>
@@ -877,81 +844,51 @@ export default function StudioPage() {
   const finalPaise = watermarkOptIn ? Math.max(fullPaise - discountPaise, 0) : fullPaise;
 
   return (
-    <div className="mx-auto max-w-[1600px] px-4 pb-40 pt-6 sm:px-8 lg:pb-24">
+    <div className="mx-auto max-w-[1400px] px-4 pb-36 pt-6 sm:px-8 lg:pb-16">
       {editRenderError && (
-        <p className="mb-4 border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {editRenderError}
         </p>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
-        {/* ── the film ── */}
-        <div className="min-w-0">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="cine-label">{editingRender ? "Editing your order" : "Now editing"}</p>
-              <h1 className="cine-display mt-2 text-[clamp(1.8rem,4vw,2.75rem)] text-cinema-bone">
-                {template.name}
-              </h1>
-            </div>
-            <p className="cine-label hidden sm:block">Click any words on the film to change them</p>
-          </div>
+      {/* Kept deliberately short: every line here is height the film does not
+          get, and the film is the interface. */}
+      <header className="mb-3 text-center">
+        <h1 className="inv-display text-[clamp(1.5rem,3vw,2.1rem)]">
+          {editingRender ? `Editing — ${template.name}` : template.name}
+        </h1>
+        <p className="mt-1 text-[13px] text-ivory-muted">
+          Tap the words on the invitation to change them
+        </p>
+      </header>
 
-          <StudioStage selectedBlockId={selectedBlockId} onSelectBlock={setSelectedBlockId} />
-        </div>
+      {/* The film has the whole page. No side form: the only editing surface is
+          the frame itself, which is why the column that used to sit here is
+          gone and the canvas took the space. */}
+      <StudioStage
+        selectedBlockId={selectedBlockId}
+        onSelectBlock={setSelectedBlockId}
+        isRegionalFont={isRegionalFont}
+        candidates={transliterationCandidates}
+        candidateIndices={selectedCandidateIndices}
+        onCandidateSelect={handleCandidateSelect}
+        onWatchedToEnd={markWatched}
+      />
 
-        {/* ── the rail ── */}
-        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <LineRail
-            blocks={lines}
-            values={effectiveValues}
-            blockOverrides={blockOverrides}
-            selectedBlockId={selectedBlockId}
-            isRegionalFont={isRegionalFont}
-            transliterationCandidates={transliterationCandidates}
-            selectedCandidateIndices={selectedCandidateIndices}
-            onCandidateSelect={handleCandidateSelect}
-            blockTransliterationCandidates={blockTransliterationCandidates}
-            selectedBlockCandidateIndices={selectedBlockCandidateIndices}
-            onBlockCandidateSelect={handleBlockCandidateSelect}
-            editorMode={editorMode}
-            blockFormatOverrides={blockFormatOverrides}
-            onSelect={(block) => {
-              setSelectedBlockId(block.id);
-              seekTo(((block.start_time ?? 0) + (block.end_time ?? 0)) / 2);
-            }}
-            onOverrideChange={(blockId, content, ranges) => {
-              setBlockOverride(blockId, content);
-              // The editor reports "no formatting" as null; the store keeps an
-              // array per block, so an empty one clears it.
-              setBlockFormatOverride(blockId, ranges ?? []);
-            }}
-            onEnterFineTune={enterFineTune}
-            onExitFineTune={exitAdvancedMode}
-          />
+      {/* Everything that is not words on the frame lives behind one control,
+          closed by default. */}
+      <div className="mx-auto mt-6 w-full max-w-3xl">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setExtrasOpen((v) => !v)}
+            className="btn-brand-outline"
+            aria-expanded={extrasOpen}
+          >
+            {extrasOpen ? "Hide extras" : "Music, photos & sharing"}
+          </button>
 
-          <ExtrasPanel
-            hasLocationTag={hasLocationTag}
-            locationUrl={locationUrl}
-            onLocationUrlChange={setLocationUrl}
-            imageBlocks={uploadableImageBlocks}
-            imageUploads={imageUploads}
-            onImageUpload={handleImageUpload}
-            musicFile={musicFile}
-            musicError={musicError}
-            musicDurationSeconds={musicDurationSeconds}
-            musicStartSeconds={musicStartSeconds}
-            musicMaxStartSeconds={musicMaxStartSeconds}
-            musicLimitHit={musicLimitHit}
-            videoDurationSeconds={videoDurationSeconds}
-            onMusicFileSelect={handleMusicFileSelect}
-            onMusicSliderChange={handleMusicSliderChange}
-            onClearMusic={clearMusic}
-            previewLink={previewLink}
-          />
-
-          {/* Desktop action. The mobile equivalent is the pinned bar below. */}
-          <div className="mt-6 hidden lg:block">
+          <div className="hidden lg:block">
             <OrderButton
               editing={!!editingRender}
               submitting={submitting}
@@ -959,18 +896,51 @@ export default function StudioPage() {
               onClick={editingRender ? handleSaveRenderEdit : handleOrderClick}
             />
           </div>
-        </aside>
+        </div>
+
+        <p className="mt-3 text-center text-[11px] uppercase tracking-micro text-ivory-muted">
+          {watched ? (
+            <span className="text-gold-600">✦ You've watched it through — ready when you are</span>
+          ) : (
+            "Play it once end to end before you order"
+          )}
+        </p>
+
+        {/* Animated by grid-rows so opening it pushes the page rather than
+            jumping it. */}
+        <div
+          className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+            extrasOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <ExtrasPanel
+              hasLocationTag={hasLocationTag}
+              locationUrl={locationUrl}
+              onLocationUrlChange={setLocationUrl}
+              imageBlocks={uploadableImageBlocks}
+              imageUploads={imageUploads}
+              onImageUpload={handleImageUpload}
+              musicFile={musicFile}
+              musicError={musicError}
+              musicDurationSeconds={musicDurationSeconds}
+              musicStartSeconds={musicStartSeconds}
+              musicMaxStartSeconds={musicMaxStartSeconds}
+              musicLimitHit={musicLimitHit}
+              videoDurationSeconds={videoDurationSeconds}
+              onMusicFileSelect={handleMusicFileSelect}
+              onMusicSliderChange={handleMusicSliderChange}
+              onClearMusic={clearMusic}
+              previewLink={previewLink}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* ── other films ── */}
-      <Filmstrip
-        templates={others}
-        currentId={template.id}
-        onPick={switchTemplate}
-      />
+      <Filmstrip templates={others} currentId={template.id} onPick={switchTemplate} />
 
-      {/* Pinned action on phones, where the rail is far below the fold. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-cinema-hair bg-cinema-pit/95 p-4 backdrop-blur-xl lg:hidden">
+      {/* Pinned action on phones, where the button above is far down the page. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ivory-line bg-ivory-page/95 p-4 backdrop-blur-xl lg:hidden">
         <OrderButton
           editing={!!editingRender}
           submitting={submitting}
@@ -1005,6 +975,7 @@ export default function StudioPage() {
   );
 }
 
+
 function OrderButton({
   editing,
   submitting,
@@ -1017,7 +988,7 @@ function OrderButton({
   onClick: () => void;
 }) {
   return (
-    <button onClick={onClick} disabled={submitting} className="btn-ember w-full text-center">
+    <button onClick={onClick} disabled={submitting} className="btn-gold w-full text-center">
       {editing
         ? submitting
           ? "Saving…"

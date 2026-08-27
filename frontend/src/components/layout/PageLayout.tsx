@@ -14,7 +14,7 @@ const FULL_BLEED = [/^\/$/, /^\/editor\//, /^\/watch\//, /^\/templates$/];
  *  a top-level route (see App.tsx) so the console can use the full viewport —
  *  it must not be wrapped in this.
  *
- *  `theme-cinema` is applied here and nowhere else. That single class is what
+ *  `theme-invite` is applied here and nowhere else. That single class is what
  *  re-points the semantic colour variables (--c-page, --c-ink, ...) to the
  *  storefront's dark palette, so every already-tokenised customer page turns
  *  with it while the admin console — which never renders inside this subtree —
@@ -29,15 +29,16 @@ export default function PageLayout({ children }: { children: ReactNode }) {
   // while a customer route is mounted keeps that gutter black, and removing
   // it on unmount hands the light ground back to /admin.
   useEffect(() => {
-    document.documentElement.classList.add("cinema-root");
-    return () => document.documentElement.classList.remove("cinema-root");
+    document.documentElement.classList.add("invite-root");
+    return () => document.documentElement.classList.remove("invite-root");
   }, []);
 
   return (
-    <div className="theme-cinema min-h-screen bg-page text-ink antialiased">
-      {/* Projected-film texture over the entire storefront. Fixed, inert to
-          pointer events, and frozen under prefers-reduced-motion. */}
-      <div className="film-grain" aria-hidden="true" />
+    <div className="theme-invite min-h-screen bg-page text-ink antialiased">
+      {/* Faint paper tooth over the whole storefront: static, inert to
+          pointer events, and multiplied into the cream so the page reads as
+          stock rather than as a flat screen. */}
+      <div className="paper-grain" aria-hidden="true" />
 
       <Navbar />
 

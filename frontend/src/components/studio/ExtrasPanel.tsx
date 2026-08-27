@@ -47,18 +47,18 @@ export default function ExtrasPanel(p: Props) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <section className="cine-panel mt-6">
-      <div className="flex border-b border-cinema-hair">
+    <section className="inv-panel mt-6">
+      <div className="flex border-b border-ivory-line">
         {visible.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
             className={[
-              "cine-label flex-1 border-b-2 px-2 py-3 transition-colors",
+              "inv-label flex-1 border-b-2 px-2 py-3 transition-colors",
               tab === t.id
-                ? "border-ember-400 text-cinema-bone"
-                : "border-transparent hover:text-cinema-bone",
+                ? "border-gold-400 text-ivory-ink"
+                : "border-transparent hover:text-ivory-ink",
             ].join(" ")}
           >
             {t.label}
@@ -70,9 +70,9 @@ export default function ExtrasPanel(p: Props) {
         {tab === "music" && (
           <>
             {!p.musicFile ? (
-              <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-cinema-hair px-4 py-8 text-center transition-colors hover:border-ember-400/60">
-                <span className="text-sm text-cinema-bone">Use your own track</span>
-                <span className="mt-1 text-xs text-cinema-smoke">
+              <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-ivory-line px-4 py-8 text-center transition-colors hover:border-gold-400/60">
+                <span className="text-sm text-ivory-ink">Use your own track</span>
+                <span className="mt-1 text-xs text-ivory-muted">
                   Replaces the film's audio. Must be at least {formatMmSs(p.videoDurationSeconds)} long.
                 </span>
                 <input type="file" accept="audio/*" className="hidden" onChange={p.onMusicFileSelect} />
@@ -80,11 +80,11 @@ export default function ExtrasPanel(p: Props) {
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm text-cinema-bone">{p.musicFile.name}</span>
+                  <span className="truncate text-sm text-ivory-ink">{p.musicFile.name}</span>
                   <button
                     type="button"
                     onClick={p.onClearMusic}
-                    className="cine-label shrink-0 text-rose-400 hover:text-rose-300"
+                    className="inv-label shrink-0 text-rose-400 hover:text-rose-300"
                   >
                     Remove
                   </button>
@@ -127,13 +127,13 @@ export default function ExtrasPanel(p: Props) {
                       );
                     })()}
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-cinema-smoke">
+                      <p className="text-[11px] text-ivory-muted">
                         Plays {formatMmSs(p.musicStartSeconds)} –{" "}
                         {formatMmSs(p.musicStartSeconds + p.videoDurationSeconds)} of{" "}
                         {formatMmSs(p.musicDurationSeconds!)}
                       </p>
                       {p.musicLimitHit && (
-                        <p className="text-[11px] font-medium text-ember-300">Limit reached</p>
+                        <p className="text-[11px] font-medium text-gold-600">Limit reached</p>
                       )}
                     </div>
                   </>
@@ -148,15 +148,15 @@ export default function ExtrasPanel(p: Props) {
           <div className="space-y-4">
             {p.imageBlocks.map((block) => (
               <div key={block.id}>
-                <p className="cine-label mb-1.5">{block.label}</p>
+                <p className="inv-label mb-1.5">{block.label}</p>
                 {p.imageUploads[block.id] ? (
                   <div className="relative">
                     <img
                       src={p.imageUploads[block.id]}
                       alt={block.label}
-                      className="h-28 w-full border border-cinema-hair object-cover"
+                      className="h-28 w-full border border-ivory-line object-cover"
                     />
-                    <label className="absolute bottom-2 right-2 cursor-pointer border border-white/25 bg-black/70 px-2 py-1 text-[10px] uppercase tracking-micro text-cinema-bone backdrop-blur">
+                    <label className="absolute bottom-2 right-2 cursor-pointer rounded-full border border-white/70 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-ink shadow-sm backdrop-blur">
                       Replace
                       <input
                         type="file"
@@ -170,7 +170,7 @@ export default function ExtrasPanel(p: Props) {
                     </label>
                   </div>
                 ) : (
-                  <label className="flex cursor-pointer items-center justify-center border border-dashed border-cinema-hair px-4 py-6 text-xs text-cinema-smoke transition-colors hover:border-ember-400/60">
+                  <label className="flex cursor-pointer items-center justify-center border border-dashed border-ivory-line px-4 py-6 text-xs text-ivory-muted transition-colors hover:border-gold-400/60">
                     Upload {block.label}
                     <input
                       type="file"
@@ -190,7 +190,7 @@ export default function ExtrasPanel(p: Props) {
 
         {tab === "venue" && (
           <div>
-            <p className="cine-label mb-2">Google Maps link</p>
+            <p className="inv-label mb-2">Google Maps link</p>
             <input
               type="url"
               placeholder="Paste your venue's map link"
@@ -198,7 +198,7 @@ export default function ExtrasPanel(p: Props) {
               onChange={(e) => p.onLocationUrlChange(e.target.value)}
               className="input-field"
             />
-            <p className="mt-2 text-[11px] leading-relaxed text-cinema-smoke">
+            <p className="mt-2 text-[11px] leading-relaxed text-ivory-muted">
               Optional. Open Google Maps, find the venue, tap Share, and paste the link — it becomes
               the map on your printed card.
             </p>
@@ -207,7 +207,7 @@ export default function ExtrasPanel(p: Props) {
 
         {tab === "share" && (
           <div>
-            <p className="text-sm leading-relaxed text-cinema-smoke">
+            <p className="text-sm leading-relaxed text-ivory-muted">
               Send the film to family before you pay. Only the video is shared — none of your account
               details go with it.
             </p>
@@ -228,7 +228,7 @@ export default function ExtrasPanel(p: Props) {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2000);
               }}
-              className="cine-label mt-3 w-full py-2 text-center hover:text-cinema-bone"
+              className="inv-label mt-3 w-full py-2 text-center hover:text-ivory-ink"
             >
               {copied ? "Link copied" : "Copy link"}
             </button>

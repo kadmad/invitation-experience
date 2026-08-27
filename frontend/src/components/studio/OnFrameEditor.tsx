@@ -1,0 +1,239 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import TranslitWord, { type WordCandidates } from "@/components/common/TranslitWord";
+import { blockRect, blockTags, isPureTagBlock } from "./blockGeometry";
+import type { TextBlock } from "@/types";
+
+export interface FrameTypography {
+  /** Family name the composition is rendering this block with. */
+  fontFamily: string;
+  /** Font size in composition pixels (before the stage's display scale). */
+  fontSizePx: number;
+  color: string;
+  textAlign: "left" | "center" | "right";
+  letterSpacingPx: number;
+  fontWeight: string | undefined;
+}
+
+interface Props {
+  block: TextBlock;
+  /** The block's text as it currently reads on the film. */
+  text: string;
+  type: FrameTypography;
+  /** Composition px -> rendered px. */
+  scale: number;
+  tagValues: Record<string, string>;
+  /** Latin text the customer actually typed, per tag. In a regional-script
+   *  film this differs from what is on the frame, which is the converted
+   *  script — the field has to show what they typed, not the conversion. */
+  rawValues: Record<string, string>;
+  override?: string;
+  isRegionalFont: boolean;
+  candidates: Record<string, WordCandidates[]>;
+  candidateIndices: Record<string, number[]>;
+  onCandidateSelect: (tag: string, wordIdx: number, candidateIdx: number) => void;
+  onTagChange: (tag: string, value: string) => void;
+  onOverrideChange: (value: string) => void;
+  onClose: () => void;
+  onStep: (delta: number) => void;
+}
+
+/**
+ * Editing a line, on the line.
+ *
+ * The field is drawn at the block's own position and set in the block's own
+ * font, size, colour, alignment, tracking and weight — the values the admin
+ * chose for that block, read straight off the render props — so typing looks
+ * like typing on the finished film rather than filling in a form beside it.
+ *
+ * Three shapes, decided by what the block actually is:
+ *
+ *  - one tag and nothing else ("{bride_name}") — a single field lying exactly
+ *    over the words it replaces;
+ *  - static text mixed with tags ("together with {groom_name}") — the same
+ *    on-frame field per tag, stacked, because the customer owns only parts of
+ *    that sentence and needs to know which part;
+ *  - no tags at all — one field over the whole line, which writes a block
+ *    override.
+ *
+ * For Hindi/Gujarati films the field holds the Latin the customer types while
+ * the frame behind shows the converted script, and the per-word alternatives
+ * from Google Input Tools sit right under the field so a wrong spelling is
+ * fixed where it is seen.
+ */
+export default function OnFrameEditor({
+  block,
+  text,
+  type,
+  scale,
+  tagValues,
+  rawValues,
+  override,
+  isRegionalFont,
+  candidates,
+  candidateIndices,
+  onCandidateSelect,
+  onTagChange,
+  onOverrideChange,
+  onClose,
+  onStep,
+}: Props) {
+  const tags = useMemo(() => Array.from(new Set(blockTags(block))), [block]);
+  const rect = blockRect(block, text);
+  const firstRef = useRef<HTMLInputElement>(null);
+  const [focusedTag, setFocusedTag] = useState<string | null>(tags[0] ?? null);
+
+  useLayoutEffect(() => {
+    firstRef.current?.focus();
+    firstRef.current?.select();
+  }, [block.id]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        e.preventDefault();
+        onStep(e.shiftKey ? -1 : 1);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose, onStep]);
+
+  // Everything below is sized in rendered pixels: the composition's own metrics
+  // multiplied by the stage's display scale, so the field tracks the film at
+  // any player size.
+  const fontPx = Math.max(11, type.fontSizePx * scale);
+
+  // The block's colour was chosen to sit on that template's artwork, not on an
+  // input. Pale gold on cream — a very common invitation pairing — becomes
+  // unreadable the moment it is a text field, so the field carries a scrim
+  // taken from the opposite end of the text's own luminance.
+  const light = isLightColor(type.color);
+  const fieldStyle: React.CSSProperties = {
+    fontFamily: type.fontFamily,
+    fontSize: fontPx,
+    color: type.color,
+    textAlign: type.textAlign,
+    letterSpacing: type.letterSpacingPx ? `${type.letterSpacingPx * scale}px` : undefined,
+    fontWeight: type.fontWeight as React.CSSProperties["fontWeight"],
+    lineHeight: 1.25,
+    background: light ? "rgba(24,20,17,0.55)" : "rgba(255,255,255,0.72)",
+    textShadow: light ? "0 1px 2px rgba(0,0,0,0.45)" : "none",
+  };
+
+  const single = tags.length === 1 && isPureTagBlock(block) && override === undefined;
+  const activeTag = focusedTag ?? tags[0] ?? null;
+  const activeCandidates = activeTag ? candidates[activeTag] : undefined;
+
+  return (
+    <>
+    <div
+      className="absolute z-30"
+      style={{
+        left: `${rect.left * 100}%`,
+        top: `${rect.top * 100}%`,
+        width: `${rect.width * 100}%`,
+      }}
+    >
+      {tags.length > 0 ? (
+        <div className={single ? "" : "space-y-1"}>
+          {tags.map((tag, i) => (
+            <div key={tag} className="relative">
+              {!single && (
+                <span className="pointer-events-none absolute -top-3.5 left-0 rounded-sm bg-ivory-ink/85 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-micro text-ivory-page">
+                  {block.tag_config?.[tag]?.label ?? tag.replace(/_/g, " ")}
+                </span>
+              )}
+              <input
+                ref={i === 0 ? firstRef : undefined}
+                value={rawValues[tag] ?? ""}
+                placeholder={block.tag_config?.[tag]?.placeholder ?? tag.replace(/_/g, " ")}
+                minLength={block.tag_config?.[tag]?.min_chars}
+                maxLength={block.tag_config?.[tag]?.max_chars}
+                onChange={(e) => onTagChange(tag, e.target.value)}
+                onFocus={() => setFocusedTag(tag)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") onClose();
+                }}
+                style={fieldStyle}
+                className="w-full rounded-[4px] border-0 px-2 py-0.5 outline-none ring-2 ring-gold-400 backdrop-blur-[3px] placeholder:opacity-50 focus:ring-gold-500"
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <textarea
+          ref={firstRef as unknown as React.RefObject<HTMLTextAreaElement>}
+          value={override ?? text}
+          rows={Math.min(3, (override ?? text).split("\n").length)}
+          onChange={(e) => onOverrideChange(e.target.value)}
+          style={fieldStyle}
+          className="w-full resize-none rounded-[4px] border-0 px-2 py-0.5 outline-none ring-2 ring-gold-400 backdrop-blur-[3px] focus:ring-gold-500"
+        />
+      )}
+
+    </div>
+
+    {/* Controls live in a strip at the foot of the frame, not under the field.
+        Hanging them off the field put them on top of whatever line came next
+        and swallowed the clicks meant for it — and their position jumped
+        around with every block. */}
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex flex-col items-center gap-1.5 p-3">
+      {/* Spelling alternatives for the field being typed into — beside the
+          words rather than in a side panel, so the choice is made where the
+          word is read. */}
+      {isRegionalFont && activeTag && activeCandidates && activeCandidates.length > 0 && (
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full bg-white/95 px-3 py-1.5 shadow-md backdrop-blur">
+          <span className="text-[9px] uppercase tracking-micro text-ivory-muted">Spelling</span>
+          {activeCandidates.map((wc, wordIdx) => (
+            <TranslitWord
+              key={wordIdx}
+              word={wc}
+              selectedIndex={candidateIndices[activeTag]?.[wordIdx] ?? 0}
+              onSelect={(idx) => onCandidateSelect(activeTag, wordIdx, idx)}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Move through the film's lines without leaving the frame. */}
+      <div className="pointer-events-auto flex items-center justify-center gap-1">
+        <button
+          type="button"
+          onClick={() => onStep(-1)}
+          className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-ink shadow-sm backdrop-blur hover:bg-white"
+        >
+          Prev
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full bg-ivory-ink/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-page shadow-sm backdrop-blur hover:bg-ivory-ink"
+        >
+          Done
+        </button>
+        <button
+          type="button"
+          onClick={() => onStep(1)}
+          className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-ink shadow-sm backdrop-blur hover:bg-white"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+    </>
+  );
+}
+
+/** Rough perceptual luminance of a hex colour, used only to decide whether a
+ *  field needs a dark or a light scrim behind it. */
+function isLightColor(hex: string): boolean {
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(hex.trim());
+  if (!m) return true; // unknown colour: assume light text on artwork
+  let h = m[1];
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.55;
+}

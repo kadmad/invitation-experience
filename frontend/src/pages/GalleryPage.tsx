@@ -5,7 +5,7 @@ import { listCategories } from "@/api/categories";
 import { useSeo } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { DUMMY_TEMPLATES } from "@/lib/dummyTemplates";
-import FilmTile from "@/components/cinema/FilmTile";
+import FilmTile from "@/components/storefront/FilmTile";
 import type { Category, Template } from "@/types";
 
 /**
@@ -77,13 +77,13 @@ export default function GalleryPage() {
 
   return (
     <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 sm:px-8">
-      <header className="border-b border-cinema-hair pb-10">
-        <p className="cine-label">{activeCategory ? activeCategory.name : "Every film"}</p>
-        <h1 className="cine-display mt-4 text-[clamp(2.75rem,8vw,6rem)] leading-[0.9] text-cinema-bone">
+      <header className="border-b border-ivory-line pb-10">
+        <p className="inv-label">{activeCategory ? activeCategory.name : "Every film"}</p>
+        <h1 className="inv-display mt-4 text-[clamp(2.75rem,8vw,6rem)] leading-[0.9] text-ivory-ink">
           {activeCategory ? activeCategory.name : "The gallery"}
         </h1>
         {activeCategory?.description && (
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-cinema-smoke">
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-ivory-muted">
             {activeCategory.description}
           </p>
         )}
@@ -92,7 +92,7 @@ export default function GalleryPage() {
       {/* Filter row: occasions as type, search as a bare underline. No
           drop-downs — the whole control strip is one line of the same
           typographic language as the rest of the page. */}
-      <div className="sticky top-[68px] z-30 -mx-5 mb-10 flex flex-col gap-4 border-b border-cinema-hair bg-cinema-pit/90 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <div className="sticky top-[68px] z-30 -mx-5 mb-10 flex flex-col gap-4 border-b border-ivory-line bg-ivory-page/90 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <FilterChip label="All" active={!categorySlug} onClick={() => selectCategory("")} />
           {categories.map((c) => (
@@ -110,7 +110,7 @@ export default function GalleryPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search films"
-          className="input-field w-full border-b border-cinema-hair sm:w-56"
+          className="input-field w-full border-b border-ivory-line sm:w-56"
         />
       </div>
 
@@ -121,9 +121,9 @@ export default function GalleryPage() {
           ))}
         </div>
       ) : shown.length === 0 ? (
-        <div className="border border-cinema-hair py-24 text-center">
-          <p className="cine-display text-[32px] text-cinema-bone">Nothing playing here yet</p>
-          <p className="mt-3 text-sm text-cinema-smoke">
+        <div className="border border-ivory-line py-24 text-center">
+          <p className="inv-display text-[32px] text-ivory-ink">Nothing playing here yet</p>
+          <p className="mt-3 text-sm text-ivory-muted">
             Try another occasion, or clear the search.
           </p>
         </div>
@@ -151,10 +151,10 @@ function FilterChip({
     <button
       onClick={onClick}
       className={[
-        "cine-label shrink-0 whitespace-nowrap border-b-2 pb-1 transition-colors duration-200",
+        "inv-label shrink-0 whitespace-nowrap border-b-2 pb-1 transition-colors duration-200",
         active
-          ? "border-ember-400 text-cinema-bone"
-          : "border-transparent text-cinema-smoke hover:text-cinema-bone",
+          ? "border-gold-400 text-ivory-ink"
+          : "border-transparent text-ivory-muted hover:text-ivory-ink",
       ].join(" ")}
     >
       {label}

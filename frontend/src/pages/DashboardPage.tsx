@@ -39,9 +39,9 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mt-8 animate-slide-up">
         {/* Renders stat */}
         <div className="card p-5 flex items-center gap-4">
-          <div className="flex-shrink-0 w-12 h-12 rounded-full bg-ember-400/15 flex items-center justify-center">
+          <div className="flex-shrink-0 w-12 h-12 rounded-full bg-gold-400/15 flex items-center justify-center">
             <svg
-              className="w-6 h-6 text-ember-300"
+              className="w-6 h-6 text-gold-600"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -127,9 +127,9 @@ export default function DashboardPage() {
                 to="/my-orders"
                 className="card p-4 flex items-center gap-3"
               >
-                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-ember-400/10 flex items-center justify-center">
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gold-400/10 flex items-center justify-center">
                   <svg
-                    className="w-5 h-5 text-ember-300"
+                    className="w-5 h-5 text-gold-600"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -164,7 +164,7 @@ export default function DashboardPage() {
                         ? "bg-red-400"
                         : render.status === "processing"
                           ? "bg-amber-400"
-                          : "bg-cinema-hair"
+                          : "bg-ivory-line"
                   }`}
                 />
               </Link>
