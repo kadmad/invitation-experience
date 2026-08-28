@@ -118,7 +118,7 @@ export default function AuthModal() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-gold-600 hover:underline font-medium"
+              className="text-aurora-600 hover:underline font-medium"
             >
               Terms &amp; Conditions
             </Link>
@@ -128,7 +128,7 @@ export default function AuthModal() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-gold-600 hover:underline font-medium"
+              className="text-aurora-600 hover:underline font-medium"
             >
               Privacy Policy
             </Link>{" "}
@@ -138,7 +138,7 @@ export default function AuthModal() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-gold-600 hover:underline font-medium"
+              className="text-aurora-600 hover:underline font-medium"
             >
               Refund Policy
             </Link>

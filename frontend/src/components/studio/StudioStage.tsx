@@ -64,6 +64,11 @@ export default function StudioStage({
   const frameRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // A single, brief outline of the editable lines when the film first settles.
+  // The boxes are invisible at rest by design (see the hit targets below), so
+  // without one showing there is nothing on a touch screen — where there is no
+  // hover — to say the words can be typed on.
+  const [hinting, setHinting] = useState(true);
   const [frameWidth, setFrameWidth] = useState(0);
 
   const fps = template?.fps ?? 30;
@@ -230,6 +235,12 @@ export default function StudioStage({
     [template, fontFamilies, inputProps.overrideFontFamily, inputProps.textColorOverrides],
   );
 
+  useEffect(() => {
+    if (!previewReady) return;
+    const t = setTimeout(() => setHinting(false), 2600);
+    return () => clearTimeout(t);
+  }, [previewReady]);
+
   if (!template) return null;
 
   const scale = frameWidth > 0 ? frameWidth / template.width : 0;
@@ -238,7 +249,7 @@ export default function StudioStage({
     <div className="flex w-full flex-col items-center">
       <div
         ref={frameRef}
-        className="studio-frame relative mx-auto w-full max-w-full select-none overflow-hidden rounded-2xl bg-ivory-ink shadow-[0_18px_50px_-24px_rgba(42,36,32,0.5)] ring-1 ring-gold-200"
+        className="studio-frame relative mx-auto w-full max-w-full select-none overflow-hidden rounded-[22px] bg-lumen-ink shadow-[0_40px_90px_-40px_rgba(108,92,231,0.85)] ring-1 ring-white/60"
         style={{
           aspectRatio: `${template.width} / ${template.height}`,
           // --stage-h is breakpoint-dependent (index.css): a phone has to leave
@@ -266,8 +277,9 @@ export default function StudioStage({
         <PreviewWatermark />
 
         {/* Hit targets, only for blocks currently on screen — the customer can
-            only edit what they can see. Hidden while the film plays, so
-            watching it back is watching, not a wall of dashed boxes. */}
+            only edit what they can see. Hidden while the film plays, and
+            invisible at rest: a box appears on hover, and a real one only
+            while that line is actually being typed into. */}
         {interactive && !playing && (
           <div className="absolute inset-0">
             {visible.map((block) => {
@@ -280,7 +292,23 @@ export default function StudioStage({
                   type="button"
                   onClick={() => selectBlock(block)}
                   aria-label={`Edit "${text.slice(0, 40)}"`}
-                  className="group absolute rounded-[4px] border border-dashed border-gold-300/80 bg-ivory-ink/[0.06] transition-all duration-200 hover:border-gold-500 hover:bg-ivory-ink/[0.16]"
+                  /* Nothing is drawn at rest. A permanent outline around every
+                     line turns the film — the thing being sold — into a form,
+                     and it is still there while the customer is only looking.
+                     The target keeps its full area; it just says nothing until
+                     the pointer is on it, or until the opening hint. */
+                  /* The outline is drawn in the accent with a white halo, not
+                     in plain white: template artwork runs from near-black to
+                     near-white, and only a two-tone edge survives both. */
+                  /* studio-hit carries the hover outline, and it is defined
+                     under @media (hover: hover) in index.css. A tap on a phone
+                     otherwise leaves the emulated pointer on the line, so the
+                     box stayed drawn after Done — exactly what it must not do. */
+                  className={`studio-hit group absolute cursor-text rounded-lg transition-all duration-300 ${
+                    hinting
+                      ? "ring-2 ring-aurora-500/70 shadow-[0_0_0_4px_rgba(255,255,255,0.35)]"
+                      : "ring-0 shadow-none"
+                  }`}
                   style={{
                     left: `${rect.left * 100}%`,
                     top: `${rect.top * 100}%`,
@@ -288,7 +316,7 @@ export default function StudioStage({
                     height: `${rect.height * 100}%`,
                   }}
                 >
-                  <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-400 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-micro text-ivory-ink opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+                  <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lumen-ink/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-micro text-white opacity-0 shadow-sm backdrop-blur transition-opacity duration-200 group-hover:opacity-100">
                     Tap to edit
                   </span>
                 </button>
@@ -332,7 +360,7 @@ export default function StudioStage({
         )}
 
         {!previewReady && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-ivory-ink/45 backdrop-blur-[2px]">
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-lumen-ink/45 backdrop-blur-[2px]">
             <div className="text-center">
               <div className="mx-auto mb-2 h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
               <p className="text-[11px] uppercase tracking-micro text-white/80">Setting the type</p>
@@ -416,7 +444,7 @@ function Transport({
       <button
         onClick={onToggle}
         aria-label={playing ? "Pause" : "Play"}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ivory-ink text-ivory-page shadow-sm transition-colors hover:bg-[#3A322B]"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lumen-ink text-lumen-page shadow-sm transition-colors hover:bg-[#3A322B]"
       >
         {playing ? (
           <span className="flex gap-1">
@@ -445,11 +473,13 @@ function Transport({
               scrubTo(e.clientX);
             }
           }}
-          className="relative h-8 cursor-pointer"
+          /* 44px tall so the line marks inside it are thumb-sized; the rule
+             itself stays a hairline, centred. */
+          className="relative h-11 cursor-pointer"
         >
-          <div className="absolute top-1/2 h-[3px] w-full -translate-y-1/2 rounded-full bg-ivory-line" />
+          <div className="absolute top-1/2 h-[3px] w-full -translate-y-1/2 rounded-full bg-lumen-line" />
           <div
-            className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-gold-400 to-gold-500"
+            className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-aurora-400 to-aurora-500"
             style={{ width: `${pct}%` }}
           />
 
@@ -470,25 +500,31 @@ function Transport({
                     e.stopPropagation();
                     onPickBlock(b);
                   }}
-                  className={[
-                    "absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-colors",
-                    active
-                      ? "border-gold-600 bg-gold-400"
-                      : "border-ivory-line bg-ivory-surface hover:border-gold-400",
-                  ].join(" ")}
+                  /* The dot people see is 10px; the target around it is 36
+                     by 44, because on a phone a 10px dot is not tappable. */
+                  className="group absolute top-1/2 flex h-11 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
                   style={{ left: `${at}%` }}
-                />
+                >
+                  <span
+                    className={[
+                      "block h-2.5 w-2.5 rounded-full border transition-all",
+                      active
+                        ? "border-aurora-600 bg-aurora-400 scale-125"
+                        : "border-lumen-line bg-lumen-surface group-hover:border-aurora-400 group-hover:scale-125",
+                    ].join(" ")}
+                  />
+                </button>
               );
             })}
 
           <div
-            className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-500 bg-ivory-surface shadow"
+            className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-aurora-500 bg-lumen-surface shadow"
             style={{ left: `${pct}%` }}
           />
         </div>
       </div>
 
-      <span className="shrink-0 text-[11px] uppercase tracking-micro tabular-nums text-ivory-muted">
+      <span className="shrink-0 text-[11px] uppercase tracking-micro tabular-nums text-lumen-muted">
         {formatClock(time)} / {formatClock(duration)}
       </span>
     </div>

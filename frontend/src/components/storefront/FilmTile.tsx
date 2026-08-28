@@ -14,8 +14,9 @@ interface Props {
 }
 
 /**
- * One invitation, presented the way a card sits on paper: the film inside a
- * thin gold frame, its name set in the display face beneath it.
+ * One invitation as a floating card: the film inside a soft white frame, its
+ * name set in the display face beneath it. The card lifts and its shadow takes
+ * on the accent's hue on hover (see .card in index.css).
  *
  * Playback rules are inherited from the invitation-video build and are not
  * cosmetic: `hasPreview` gates the <video> entirely, because when no
@@ -71,12 +72,12 @@ export default function FilmTile({ template: t, index = 0, className = "", showP
     <Link
       ref={wrapRef}
       to={`/editor/${t.slug}`}
-      className={`group block ${className}`}
+      className={`group block h-full ${className}`}
       style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
     >
-      <div className="overflow-hidden rounded-2xl bg-ivory-surface p-2 shadow-[0_1px_3px_rgba(42,36,32,0.06)] ring-1 ring-ivory-line transition-all duration-300 group-hover:shadow-[0_14px_36px_-16px_rgba(42,36,32,0.28)] group-hover:ring-gold-300">
+      <div className="flex h-full flex-col overflow-hidden rounded-[22px] bg-lumen-surface/80 p-2 shadow-[0_2px_10px_-4px_rgba(23,20,42,0.10)] ring-1 ring-white/70 backdrop-blur-xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_28px_60px_-28px_rgba(108,92,231,0.7)] group-hover:ring-aurora-200">
         <div
-          className="relative overflow-hidden rounded-xl bg-ivory-veil"
+          className="relative overflow-hidden rounded-xl bg-lumen-veil"
           style={{ aspectRatio: aspect }}
         >
           {t.thumbnail_key && (
@@ -106,16 +107,16 @@ export default function FilmTile({ template: t, index = 0, className = "", showP
           )}
 
           <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <span className="rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-micro text-ivory-ink shadow-sm backdrop-blur">
+            <span className="rounded-full bg-lumen-ink/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-micro text-white shadow-lg backdrop-blur">
               Personalise
             </span>
           </span>
         </div>
 
-        <div className="px-2 pb-1 pt-3 text-center">
-          <h3 className="inv-display text-[21px] leading-tight">{t.name}</h3>
+        <div className="flex flex-1 flex-col justify-center px-2 pb-1 pt-3 text-center">
+          <h3 className="inv-display text-[18px] leading-tight sm:text-[21px]">{t.name}</h3>
           {showPrice && (
-            <p className="mt-1 text-[11px] uppercase tracking-micro text-ivory-muted">
+            <p className="mt-1 text-[11px] uppercase tracking-[0.10em] text-lumen-muted sm:tracking-micro">
               ₹{((t.price ?? 9900) / 100).toFixed(0)}
               {t.discount_amount_paise ? " · offer inside" : ""}
             </p>

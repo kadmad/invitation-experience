@@ -76,14 +76,14 @@ export default function GalleryPage() {
   const activeCategory = categories.find((c) => c.slug === categorySlug);
 
   return (
-    <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 sm:px-8">
-      <header className="border-b border-ivory-line pb-10">
+    <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-8 sm:px-8 sm:pt-16 lg:pt-28">
+      <header className="border-b border-lumen-line pb-10">
         <p className="inv-label">{activeCategory ? activeCategory.name : "Every film"}</p>
-        <h1 className="inv-display mt-4 text-[clamp(2.75rem,8vw,6rem)] leading-[0.9] text-ivory-ink">
+        <h1 className="inv-display mt-3 text-[clamp(2.4rem,11vw,6rem)] leading-[0.9] text-lumen-ink sm:mt-4">
           {activeCategory ? activeCategory.name : "The gallery"}
         </h1>
         {activeCategory?.description && (
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-ivory-muted">
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-lumen-muted">
             {activeCategory.description}
           </p>
         )}
@@ -92,7 +92,7 @@ export default function GalleryPage() {
       {/* Filter row: occasions as type, search as a bare underline. No
           drop-downs — the whole control strip is one line of the same
           typographic language as the rest of the page. */}
-      <div className="sticky top-[68px] z-30 -mx-5 mb-10 flex flex-col gap-4 border-b border-ivory-line bg-ivory-page/90 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <div className="sticky top-[68px] z-30 -mx-5 mb-10 flex flex-col gap-4 border-b border-lumen-line bg-lumen-page/90 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <FilterChip label="All" active={!categorySlug} onClick={() => selectCategory("")} />
           {categories.map((c) => (
@@ -110,7 +110,7 @@ export default function GalleryPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search films"
-          className="input-field w-full border-b border-ivory-line sm:w-56"
+          className="input-field w-full border-b border-lumen-line sm:w-56"
         />
       </div>
 
@@ -121,9 +121,9 @@ export default function GalleryPage() {
           ))}
         </div>
       ) : shown.length === 0 ? (
-        <div className="border border-ivory-line py-24 text-center">
-          <p className="inv-display text-[32px] text-ivory-ink">Nothing playing here yet</p>
-          <p className="mt-3 text-sm text-ivory-muted">
+        <div className="border border-lumen-line py-24 text-center">
+          <p className="inv-display text-[32px] text-lumen-ink">Nothing playing here yet</p>
+          <p className="mt-3 text-sm text-lumen-muted">
             Try another occasion, or clear the search.
           </p>
         </div>
@@ -151,10 +151,12 @@ function FilterChip({
     <button
       onClick={onClick}
       className={[
-        "inv-label shrink-0 whitespace-nowrap border-b-2 pb-1 transition-colors duration-200",
+        // min-h-10 gives the chip a 40px touch target without changing how
+        // the rule under the active one reads.
+        "inv-label flex min-h-10 min-w-11 shrink-0 items-center justify-center whitespace-nowrap border-b-2 px-1 pb-1 transition-colors duration-200",
         active
-          ? "border-gold-400 text-ivory-ink"
-          : "border-transparent text-ivory-muted hover:text-ivory-ink",
+          ? "border-aurora-400 text-lumen-ink"
+          : "border-transparent text-lumen-muted hover:text-lumen-ink",
       ].join(" ")}
     >
       {label}

@@ -47,8 +47,8 @@ export default function ExtrasPanel(p: Props) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <section className="inv-panel mt-6">
-      <div className="flex border-b border-ivory-line">
+    <section className="inv-panel mt-4 sm:mt-6">
+      <div className="flex border-b border-lumen-line">
         {visible.map((t) => (
           <button
             key={t.id}
@@ -57,8 +57,8 @@ export default function ExtrasPanel(p: Props) {
             className={[
               "inv-label flex-1 border-b-2 px-2 py-3 transition-colors",
               tab === t.id
-                ? "border-gold-400 text-ivory-ink"
-                : "border-transparent hover:text-ivory-ink",
+                ? "border-aurora-400 text-lumen-ink"
+                : "border-transparent hover:text-lumen-ink",
             ].join(" ")}
           >
             {t.label}
@@ -66,13 +66,13 @@ export default function ExtrasPanel(p: Props) {
         ))}
       </div>
 
-      <div className="p-4">
+      <div className="p-4 sm:p-5">
         {tab === "music" && (
           <>
             {!p.musicFile ? (
-              <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-ivory-line px-4 py-8 text-center transition-colors hover:border-gold-400/60">
-                <span className="text-sm text-ivory-ink">Use your own track</span>
-                <span className="mt-1 text-xs text-ivory-muted">
+              <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-lumen-line px-4 py-8 text-center transition-colors hover:border-aurora-400/60">
+                <span className="text-sm text-lumen-ink">Use your own track</span>
+                <span className="mt-1 text-xs text-lumen-muted">
                   Replaces the film's audio. Must be at least {formatMmSs(p.videoDurationSeconds)} long.
                 </span>
                 <input type="file" accept="audio/*" className="hidden" onChange={p.onMusicFileSelect} />
@@ -80,7 +80,7 @@ export default function ExtrasPanel(p: Props) {
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm text-ivory-ink">{p.musicFile.name}</span>
+                  <span className="truncate text-sm text-lumen-ink">{p.musicFile.name}</span>
                   <button
                     type="button"
                     onClick={p.onClearMusic}
@@ -127,13 +127,13 @@ export default function ExtrasPanel(p: Props) {
                       );
                     })()}
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-ivory-muted">
+                      <p className="text-[11px] text-lumen-muted">
                         Plays {formatMmSs(p.musicStartSeconds)} –{" "}
                         {formatMmSs(p.musicStartSeconds + p.videoDurationSeconds)} of{" "}
                         {formatMmSs(p.musicDurationSeconds!)}
                       </p>
                       {p.musicLimitHit && (
-                        <p className="text-[11px] font-medium text-gold-600">Limit reached</p>
+                        <p className="text-[11px] font-medium text-aurora-600">Limit reached</p>
                       )}
                     </div>
                   </>
@@ -154,9 +154,9 @@ export default function ExtrasPanel(p: Props) {
                     <img
                       src={p.imageUploads[block.id]}
                       alt={block.label}
-                      className="h-28 w-full border border-ivory-line object-cover"
+                      className="h-28 w-full border border-lumen-line object-cover"
                     />
-                    <label className="absolute bottom-2 right-2 cursor-pointer rounded-full border border-white/70 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-ink shadow-sm backdrop-blur">
+                    <label className="absolute bottom-2 right-2 cursor-pointer rounded-full border border-white/70 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-micro text-lumen-ink shadow-sm backdrop-blur">
                       Replace
                       <input
                         type="file"
@@ -170,7 +170,7 @@ export default function ExtrasPanel(p: Props) {
                     </label>
                   </div>
                 ) : (
-                  <label className="flex cursor-pointer items-center justify-center border border-dashed border-ivory-line px-4 py-6 text-xs text-ivory-muted transition-colors hover:border-gold-400/60">
+                  <label className="flex cursor-pointer items-center justify-center border border-dashed border-lumen-line px-4 py-6 text-xs text-lumen-muted transition-colors hover:border-aurora-400/60">
                     Upload {block.label}
                     <input
                       type="file"
@@ -198,7 +198,7 @@ export default function ExtrasPanel(p: Props) {
               onChange={(e) => p.onLocationUrlChange(e.target.value)}
               className="input-field"
             />
-            <p className="mt-2 text-[11px] leading-relaxed text-ivory-muted">
+            <p className="mt-2 text-[11px] leading-relaxed text-lumen-muted">
               Optional. Open Google Maps, find the venue, tap Share, and paste the link — it becomes
               the map on your printed card.
             </p>
@@ -207,7 +207,7 @@ export default function ExtrasPanel(p: Props) {
 
         {tab === "share" && (
           <div>
-            <p className="text-sm leading-relaxed text-ivory-muted">
+            <p className="text-sm leading-relaxed text-lumen-muted">
               Send the film to family before you pay. Only the video is shared — none of your account
               details go with it.
             </p>
@@ -228,7 +228,7 @@ export default function ExtrasPanel(p: Props) {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2000);
               }}
-              className="inv-label mt-3 w-full py-2 text-center hover:text-ivory-ink"
+              className="inv-label mt-3 w-full py-2 text-center hover:text-lumen-ink"
             >
               {copied ? "Link copied" : "Copy link"}
             </button>

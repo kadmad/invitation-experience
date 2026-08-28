@@ -51,7 +51,7 @@ export default function MyOrdersPage() {
   const renderBadge = (status: string) => {
     const colors: Record<string, string> = {
       pending: "bg-amber-50 text-amber-600",
-      processing: "bg-gold-400/10 text-gold-600",
+      processing: "bg-aurora-400/10 text-aurora-600",
       completed: "bg-accent-50 text-accent-700",
       failed: "bg-red-50 text-red-600",
       cancelled: "bg-surface-alt text-ink-muted",
@@ -73,7 +73,7 @@ export default function MyOrdersPage() {
       <div className="flex items-center mb-6">
         <h1 className="text-3xl font-bold text-ink">My Orders</h1>
         {orders.length > 0 && (
-          <span className="ml-2 bg-gold-400/15 text-gold-600 rounded-full px-2.5 py-0.5 text-sm font-semibold">
+          <span className="ml-2 bg-aurora-400/15 text-aurora-600 rounded-full px-2.5 py-0.5 text-sm font-semibold">
             {orders.length}
           </span>
         )}
@@ -84,7 +84,7 @@ export default function MyOrdersPage() {
           <p>No orders yet.</p>
           <Link
             to="/templates"
-            className="text-gold-600 hover:underline mt-2 inline-block"
+            className="text-aurora-600 hover:underline mt-2 inline-block"
           >
             Browse templates
           </Link>
@@ -139,7 +139,7 @@ export default function MyOrdersPage() {
                   <div className="mb-4">
                     <div className="bg-surface-alt rounded-full h-2">
                       <div
-                        className="bg-gradient-to-r from-gold-500 to-gold-300 rounded-full h-2 transition-all"
+                        className="bg-gradient-to-r from-aurora-500 to-aurora-300 rounded-full h-2 transition-all"
                         style={{ width: `${order.render.progress}%` }}
                       />
                     </div>

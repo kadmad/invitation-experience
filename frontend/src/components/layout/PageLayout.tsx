@@ -25,9 +25,9 @@ export default function PageLayout({ children }: { children: ReactNode }) {
 
   // The theme class alone can't colour the area *behind* the app: iOS
   // rubber-band scrolling and desktop overscroll both reveal the document
-  // ground, which would flash the admin theme's near-white. Marking <html>
-  // while a customer route is mounted keeps that gutter black, and removing
-  // it on unmount hands the light ground back to /admin.
+  // ground, which would flash the admin theme's own near-white. Marking
+  // <html> while a customer route is mounted keeps that gutter porcelain, and
+  // removing it on unmount hands the ground back to /admin.
   useEffect(() => {
     document.documentElement.classList.add("invite-root");
     return () => document.documentElement.classList.remove("invite-root");
@@ -35,18 +35,23 @@ export default function PageLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="theme-invite min-h-screen bg-page text-ink antialiased">
-      {/* Faint paper tooth over the whole storefront: static, inert to
-          pointer events, and multiplied into the cream so the page reads as
-          stock rather than as a flat screen. */}
-      <div className="paper-grain" aria-hidden="true" />
+      {/* The living ground: three wide colour blobs drifting behind the whole
+          storefront, fixed and inert. It sits at z-0 and the shell below at
+          z-10, so the page is lit from behind without anything of the app
+          moving. */}
+      <div className="aurora-field" aria-hidden="true">
+        <span /><span /><span />
+      </div>
 
-      <Navbar />
+      <div className="aurora-above">
+        <Navbar />
 
-      <main className={fullBleed ? "" : "mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14"}>
-        {children}
-      </main>
+        <main className={fullBleed ? "" : "mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14"}>
+          {children}
+        </main>
 
-      <Footer />
+        <Footer />
+      </div>
     </div>
   );
 }

@@ -336,7 +336,7 @@
 }
 
 /* ==========================================================================
-   Storefront theme — warm ivory paper, gold leaf, engraved type.
+   Storefront theme — luminous porcelain lit by a live colour field.
 
    Everything here is scoped under `.theme-invite`, which PageLayout puts on
    the customer tree and nothing else. The admin console is a top-level sibling
@@ -351,12 +351,16 @@
    ========================================================================== */
 
 .theme-invite {
-  --c-page: 251 247 240;       /* ivory.page */
-  --c-surface: 255 255 255;    /* ivory.surface */
-  --c-surface-alt: 245 238 226; /* ivory.veil */
-  --c-ink: 42 36 32;           /* ivory.ink */
-  --c-ink-muted: 140 128 113;  /* ivory.muted */
-  --c-edge: 231 220 201;       /* ivory.line */
+  --c-page: 251 250 253;        /* lumen.page */
+  --c-surface: 255 255 255;     /* lumen.surface */
+  --c-surface-alt: 243 241 249; /* lumen.veil */
+  --c-ink: 23 20 42;            /* lumen.ink */
+  --c-ink-muted: 114 109 137;   /* lumen.muted */
+  --c-edge: 230 227 240;        /* lumen.line */
+
+  /* The one gradient the whole storefront is built from: marigold into rose
+     into iris. Declared once so a CTA, a rule and a glow are the same light. */
+  --grad-accent: linear-gradient(100deg, #FFB238 0%, #EE3D82 48%, #6C5CE7 100%);
 }
 
 /* The ground behind the app, so iOS rubber-band overscroll shows warm cream
@@ -364,31 +368,47 @@
    route is mounted, removed on unmount so /admin keeps its own ground. */
 html.invite-root,
 html.invite-root body {
-  background-color: #FBF7F0;
+  background-color: #FBFAFD;
 }
 
 @layer components {
   /* --- surfaces -------------------------------------------------------- */
+  /* Cards lift and warm on hover — the shadow picks up the accent's hue
+     instead of going grey, so the whole surface reads as lit rather than
+     printed. */
   .theme-invite .card {
-    @apply bg-ivory-surface rounded-2xl border border-ivory-line
-           shadow-[0_1px_2px_rgba(42,36,32,0.04)]
-           hover:shadow-[0_8px_28px_-12px_rgba(42,36,32,0.18)] hover:-translate-y-0.5
-           transition-all duration-300;
+    @apply bg-lumen-surface rounded-3xl border border-lumen-line
+           shadow-[0_1px_2px_rgba(23,20,42,0.04)]
+           hover:shadow-[0_18px_44px_-20px_rgba(108,92,231,0.38)]
+           hover:border-iris-200 hover:-translate-y-1
+           transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)];
   }
 
   .theme-invite .inv-panel {
-    @apply rounded-2xl border border-ivory-line bg-ivory-surface;
+    @apply rounded-3xl border border-lumen-line bg-lumen-surface;
   }
 
   /* Frosted plate for anything floating over video. */
   .theme-invite .inv-glass {
-    @apply rounded-xl border border-white/60 bg-white/85 shadow-lg backdrop-blur-md;
+    @apply rounded-2xl border border-white/70 bg-white/70 shadow-[0_8px_32px_-12px_rgba(23,20,42,0.28)]
+           backdrop-blur-xl backdrop-saturate-150;
   }
 
-  /* A gold hairline frame with mitred corners — the stationery border motif,
-     used around the film and around feature panels. */
+  /* Type filled with the accent gradient. For one or two words in a headline,
+     never a paragraph. */
+  .theme-invite .inv-gradient-text {
+    background: var(--grad-accent);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-gradient-pan;
+  }
+
+  /* A hairline frame with lit corners — the stationery border motif, redrawn
+     in the accent so it reads as a highlight rather than a printed rule. */
   .theme-invite .inv-frame {
-    @apply relative border border-gold-200;
+    @apply relative border border-lumen-line;
   }
   .theme-invite .inv-frame::before,
   .theme-invite .inv-frame::after {
@@ -396,7 +416,7 @@ html.invite-root body {
     position: absolute;
     width: 14px;
     height: 14px;
-    border-color: theme('colors.gold.400');
+    border-color: theme('colors.aurora.400');
     pointer-events: none;
   }
   .theme-invite .inv-frame::before {
@@ -410,32 +430,33 @@ html.invite-root body {
 
   /* --- type ------------------------------------------------------------ */
   .theme-invite .inv-display {
-    @apply font-display font-medium leading-[1.05] tracking-[0.005em] text-ivory-ink;
+    @apply font-display font-medium leading-[1.05] tracking-[0.005em] text-lumen-ink;
   }
 
   /* Small letterspaced caps: section eyebrows, nav, button text. */
   .theme-invite .inv-label {
-    @apply font-sans text-[11px] uppercase tracking-micro text-ivory-muted;
+    @apply font-sans text-[11px] uppercase tracking-micro text-lumen-muted;
   }
 
   /* Centred label with a gold rule running out either side. */
   .theme-invite .inv-rule-label {
-    @apply flex items-center gap-4 text-ivory-muted;
+    @apply flex items-center gap-4 text-lumen-muted;
   }
   .theme-invite .inv-rule-label::before,
   .theme-invite .inv-rule-label::after {
     content: "";
     height: 1px;
     flex: 1;
-    background: linear-gradient(to right, transparent, theme('colors.gold.200'), transparent);
+    background: linear-gradient(to right, transparent, theme('colors.aurora.300'), theme('colors.iris.300'), transparent);
+    opacity: 0.7;
   }
 
   /* --- buttons --------------------------------------------------------- */
   /* btn-brand is the customer CTA across the existing pages, so re-skinning
      it here converts all of them at once. */
   .theme-invite .btn-brand {
-    @apply rounded-full bg-ivory-ink px-7 py-3 text-[12px] font-semibold uppercase
-           tracking-micro text-ivory-page shadow-sm
+    @apply rounded-full bg-lumen-ink px-7 py-3 text-[12px] font-semibold uppercase
+           tracking-micro text-lumen-page shadow-sm
            hover:bg-[#3A322B] hover:shadow-md
            active:bg-[#4A3B26]
            disabled:opacity-40 disabled:hover:shadow-sm
@@ -443,55 +464,73 @@ html.invite-root body {
   }
 
   .theme-invite .btn-brand-outline {
-    @apply rounded-full border border-ivory-ink/25 bg-transparent px-7 py-3
-           text-[12px] font-semibold uppercase tracking-micro text-ivory-ink ring-0
-           hover:border-ivory-ink hover:bg-ivory-ink hover:text-ivory-page
+    @apply rounded-full border border-lumen-ink/25 bg-transparent px-7 py-3
+           text-[12px] font-semibold uppercase tracking-micro text-lumen-ink ring-0
+           hover:border-lumen-ink hover:bg-lumen-ink hover:text-lumen-page
            transition-all duration-300;
   }
 
-  /* The gold action. Reserved for the single primary step on a screen. */
-  .theme-invite .btn-gold {
-    @apply rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-7 py-3
-           text-[12px] font-semibold uppercase tracking-micro text-ivory-ink
-           shadow-[0_2px_10px_-2px_rgba(185,134,44,0.5)]
-           hover:from-gold-200 hover:to-gold-400 hover:shadow-[0_6px_20px_-4px_rgba(185,134,44,0.6)]
-           disabled:opacity-40 disabled:hover:shadow-none
+  /* The primary action. The accent gradient, panning slowly so the button is
+     never a dead rectangle, over a glow tinted the same. Reserved for the one
+     step that moves the customer forward on a screen. */
+  .theme-invite .btn-aurora {
+    background: var(--grad-accent);
+    background-size: 200% 100%;
+    @apply relative overflow-hidden rounded-full px-7 py-3 text-[12px] font-semibold
+           uppercase tracking-micro text-white
+           shadow-[0_6px_22px_-8px_rgba(238,61,130,0.75)]
+           animate-gradient-pan
+           hover:shadow-[0_12px_34px_-8px_rgba(238,61,130,0.9)] hover:-translate-y-0.5
+           active:translate-y-0
+           disabled:opacity-40 disabled:hover:shadow-none disabled:hover:translate-y-0
            transition-all duration-300;
   }
+
+  /* A sheen crossing the button on hover. Pure decoration, hence inert. */
+  .theme-invite .btn-aurora::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.5) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .theme-invite .btn-aurora:hover::after { transform: translateX(120%); }
 
   .theme-invite .btn-primary,
   .theme-invite .btn-accent {
-    @apply rounded-full bg-ivory-ink bg-none text-ivory-page shadow-sm
+    @apply rounded-full bg-lumen-ink bg-none text-lumen-page shadow-sm
            text-[12px] font-semibold uppercase tracking-micro
            hover:bg-[#3A322B] hover:bg-none hover:shadow-md
            transition-all duration-300;
   }
 
   .theme-invite .btn-secondary {
-    @apply rounded-full border border-ivory-line bg-ivory-surface text-ivory-ink ring-0
+    @apply rounded-full border border-lumen-line bg-lumen-surface text-lumen-ink ring-0
            text-[12px] font-semibold uppercase tracking-micro
-           hover:bg-ivory-veil hover:ring-0
+           hover:bg-lumen-veil hover:ring-0
            transition-all duration-300;
   }
 
   /* Low-priority action sitting on top of video. */
   .theme-invite .btn-ghost {
     @apply rounded-full border border-white/70 bg-white/80 px-4 py-2
-           font-sans text-[11px] uppercase tracking-micro text-ivory-ink backdrop-blur
+           font-sans text-[11px] uppercase tracking-micro text-lumen-ink backdrop-blur
            hover:bg-white transition-all duration-200;
   }
 
   /* --- inputs ---------------------------------------------------------- */
   .theme-invite .input-field {
-    @apply w-full rounded-xl border border-ivory-line bg-ivory-surface px-4 py-2.5
-           text-[15px] text-ivory-ink ring-0
-           placeholder:text-ivory-muted/70
-           focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-200
+    @apply w-full rounded-xl border border-lumen-line bg-lumen-surface px-4 py-2.5
+           text-[15px] text-lumen-ink ring-0
+           placeholder:text-lumen-muted/70
+           focus:border-iris-400 focus:outline-none focus:ring-2 focus:ring-iris-200
            transition-colors duration-200;
   }
 
   .theme-invite .skeleton {
-    @apply rounded-xl bg-gradient-to-r from-ivory-veil via-ivory-line/60 to-ivory-veil;
+    @apply rounded-xl bg-gradient-to-r from-lumen-veil via-lumen-line/60 to-lumen-veil;
   }
 }
 
@@ -503,9 +542,311 @@ html.invite-root body {
   pointer-events: none;
   background: linear-gradient(
     to top,
-    rgba(42, 36, 32, 0.78) 0%,
-    rgba(42, 36, 32, 0.35) 45%,
-    rgba(42, 36, 32, 0.15) 100%
+    rgba(23, 20, 42, 0.80) 0%,
+    rgba(23, 20, 42, 0.36) 45%,
+    rgba(23, 20, 42, 0.12) 100%
+  );
+}
+
+/* Written out here rather than left to Tailwind: the blobs below set
+   `animation` in raw CSS, and Tailwind only emits a keyframe block when its
+   matching animate-* utility appears in the markup. */
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33%      { transform: translate3d(6%, -5%, 0) scale(1.12); }
+  66%      { transform: translate3d(-5%, 4%, 0) scale(0.94); }
+}
+@keyframes driftAlt {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50%      { transform: translate3d(-7%, 6%, 0) scale(0.9); }
+}
+
+/* The living ground.
+
+   Three wide, heavily-blurred colour blobs drifting on different periods
+   behind the whole customer app. This is what makes the theme feel lit rather
+   than printed: the page is never quite the same colour twice, but nothing
+   ever moves fast enough to read as animation while you are looking at it.
+
+   Fixed, inert, and behind everything (z-index 0 against a z-10 app shell).
+   Transform-and-opacity only, so it stays on the compositor and costs nothing
+   on scroll. */
+.theme-invite .aurora-field {
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.theme-invite .aurora-field span {
+  position: absolute;
+  display: block;
+  border-radius: 9999px;
+  filter: blur(80px);
+  will-change: transform;
+}
+
+/* marigold, upper left */
+.theme-invite .aurora-field span:nth-child(1) {
+  width: 46vw; height: 46vw; top: 2%; left: -6%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,178,56,0.34), rgba(255,178,56,0) 68%);
+  animation: drift 26s ease-in-out infinite;
+}
+/* rose, right */
+.theme-invite .aurora-field span:nth-child(2) {
+  width: 52vw; height: 52vw; top: 12%; right: -12%;
+  background: radial-gradient(circle at 60% 40%, rgba(238,61,130,0.28), rgba(238,61,130,0) 68%);
+  animation: driftAlt 34s ease-in-out infinite;
+}
+/* iris, low centre */
+.theme-invite .aurora-field span:nth-child(3) {
+  width: 58vw; height: 58vw; bottom: -18%; left: 22%;
+  background: radial-gradient(circle at 50% 50%, rgba(108,92,231,0.26), rgba(108,92,231,0) 68%);
+  animation: drift 44s ease-in-out infinite reverse;
+}
+
+/* The outline on an editable line, drawn only where a real pointer can rest
+   on it. On a touch screen a tap leaves the element in :hover, which left a
+   box sitting on the line after the customer had finished with it. */
+@media (hover: hover) and (pointer: fine) {
+  .theme-invite .studio-hit:hover {
+    box-shadow:
+      0 0 0 2px rgba(238, 61, 130, 0.85),
+      0 0 0 6px rgba(255, 255, 255, 0.45);
+  }
+}
+
+/* The app shell rides above the field. */
+.theme-invite .aurora-above { position: relative; z-index: 10; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .accordion-content {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes pdfProgress {
+  0% { width: 30%; }
+  50% { width: 80%; }
+  100% { width: 30%; }
+}
+
+/* ==========================================================================
+   Storefront theme — luminous porcelain lit by a live colour field.
+
+   Everything here is scoped under `.theme-invite`, which PageLayout puts on
+   the customer tree and nothing else. The admin console is a top-level sibling
+   route (see App.tsx) and never inherits any of it — that is deliberate: the
+   console must stay a pixel-for-pixel match with the invitation-video repo so
+   fixes stay portable, while the storefront diverges freely.
+
+   The theme re-points the same semantic variables the components already use
+   (--c-page, --c-surface, --c-ink, ...) rather than rewriting every className,
+   so pages that were already tokenised (orders, profile, invoice, render
+   status, legal) pick it up for free.
+   ========================================================================== */
+
+.theme-invite {
+  --c-page: 251 250 253;        /* lumen.page */
+  --c-surface: 255 255 255;     /* lumen.surface */
+  --c-surface-alt: 243 241 249; /* lumen.veil */
+  --c-ink: 23 20 42;            /* lumen.ink */
+  --c-ink-muted: 114 109 137;   /* lumen.muted */
+  --c-edge: 230 227 240;        /* lumen.line */
+
+  /* The one gradient the whole storefront is built from: marigold into rose
+     into iris. Declared once so a CTA, a rule and a glow are the same light. */
+  --grad-accent: linear-gradient(100deg, #FFB238 0%, #EE3D82 48%, #6C5CE7 100%);
+}
+
+/* The ground behind the app, so iOS rubber-band overscroll shows warm cream
+   rather than the browser's default white. Set by PageLayout while a customer
+   route is mounted, removed on unmount so /admin keeps its own ground. */
+html.invite-root,
+html.invite-root body {
+  background-color: #FBFAFD;
+}
+
+@layer components {
+  /* --- surfaces -------------------------------------------------------- */
+  /* Cards lift and warm on hover — the shadow picks up the accent's hue
+     instead of going grey, so the whole surface reads as lit rather than
+     printed. */
+  .theme-invite .card {
+    @apply bg-lumen-surface rounded-3xl border border-lumen-line
+           shadow-[0_1px_2px_rgba(23,20,42,0.04)]
+           hover:shadow-[0_18px_44px_-20px_rgba(108,92,231,0.38)]
+           hover:border-iris-200 hover:-translate-y-1
+           transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)];
+  }
+
+  .theme-invite .inv-panel {
+    @apply rounded-3xl border border-lumen-line bg-lumen-surface;
+  }
+
+  /* Frosted plate for anything floating over video. */
+  .theme-invite .inv-glass {
+    @apply rounded-2xl border border-white/70 bg-white/70 shadow-[0_8px_32px_-12px_rgba(23,20,42,0.28)]
+           backdrop-blur-xl backdrop-saturate-150;
+  }
+
+  /* Type filled with the accent gradient. For one or two words in a headline,
+     never a paragraph. */
+  .theme-invite .inv-gradient-text {
+    background: var(--grad-accent);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-gradient-pan;
+  }
+
+  /* A hairline frame with lit corners — the stationery border motif, redrawn
+     in the accent so it reads as a highlight rather than a printed rule. */
+  .theme-invite .inv-frame {
+    @apply relative border border-lumen-line;
+  }
+  .theme-invite .inv-frame::before,
+  .theme-invite .inv-frame::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: theme('colors.aurora.400');
+    pointer-events: none;
+  }
+  .theme-invite .inv-frame::before {
+    top: -1px; left: -1px;
+    border-top-width: 2px; border-left-width: 2px;
+  }
+  .theme-invite .inv-frame::after {
+    bottom: -1px; right: -1px;
+    border-bottom-width: 2px; border-right-width: 2px;
+  }
+
+  /* --- type ------------------------------------------------------------ */
+  .theme-invite .inv-display {
+    @apply font-display font-medium leading-[1.05] tracking-[0.005em] text-lumen-ink;
+  }
+
+  /* Small letterspaced caps: section eyebrows, nav, button text. */
+  .theme-invite .inv-label {
+    @apply font-sans text-[11px] uppercase tracking-micro text-lumen-muted;
+  }
+
+  /* Centred label with a gold rule running out either side. */
+  .theme-invite .inv-rule-label {
+    @apply flex items-center gap-4 text-lumen-muted;
+  }
+  .theme-invite .inv-rule-label::before,
+  .theme-invite .inv-rule-label::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(to right, transparent, theme('colors.aurora.300'), theme('colors.iris.300'), transparent);
+    opacity: 0.7;
+  }
+
+  /* --- buttons --------------------------------------------------------- */
+  /* btn-brand is the customer CTA across the existing pages, so re-skinning
+     it here converts all of them at once. */
+  .theme-invite .btn-brand {
+    @apply rounded-full bg-lumen-ink px-7 py-3 text-[12px] font-semibold uppercase
+           tracking-micro text-lumen-page shadow-sm
+           hover:bg-[#3A322B] hover:shadow-md
+           active:bg-[#4A3B26]
+           disabled:opacity-40 disabled:hover:shadow-sm
+           transition-all duration-300;
+  }
+
+  .theme-invite .btn-brand-outline {
+    @apply rounded-full border border-lumen-ink/25 bg-transparent px-7 py-3
+           text-[12px] font-semibold uppercase tracking-micro text-lumen-ink ring-0
+           hover:border-lumen-ink hover:bg-lumen-ink hover:text-lumen-page
+           transition-all duration-300;
+  }
+
+  /* The primary action. The accent gradient, panning slowly so the button is
+     never a dead rectangle, over a glow tinted the same. Reserved for the one
+     step that moves the customer forward on a screen. */
+  .theme-invite .btn-aurora {
+    background: var(--grad-accent);
+    background-size: 200% 100%;
+    @apply relative overflow-hidden rounded-full px-7 py-3 text-[12px] font-semibold
+           uppercase tracking-micro text-white
+           shadow-[0_6px_22px_-8px_rgba(238,61,130,0.75)]
+           animate-gradient-pan
+           hover:shadow-[0_12px_34px_-8px_rgba(238,61,130,0.9)] hover:-translate-y-0.5
+           active:translate-y-0
+           disabled:opacity-40 disabled:hover:shadow-none disabled:hover:translate-y-0
+           transition-all duration-300;
+  }
+
+  /* A sheen crossing the button on hover. Pure decoration, hence inert. */
+  .theme-invite .btn-aurora::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.5) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .theme-invite .btn-aurora:hover::after { transform: translateX(120%); }
+
+  .theme-invite .btn-primary,
+  .theme-invite .btn-accent {
+    @apply rounded-full bg-lumen-ink bg-none text-lumen-page shadow-sm
+           text-[12px] font-semibold uppercase tracking-micro
+           hover:bg-[#3A322B] hover:bg-none hover:shadow-md
+           transition-all duration-300;
+  }
+
+  .theme-invite .btn-secondary {
+    @apply rounded-full border border-lumen-line bg-lumen-surface text-lumen-ink ring-0
+           text-[12px] font-semibold uppercase tracking-micro
+           hover:bg-lumen-veil hover:ring-0
+           transition-all duration-300;
+  }
+
+  /* Low-priority action sitting on top of video. */
+  .theme-invite .btn-ghost {
+    @apply rounded-full border border-white/70 bg-white/80 px-4 py-2
+           font-sans text-[11px] uppercase tracking-micro text-lumen-ink backdrop-blur
+           hover:bg-white transition-all duration-200;
+  }
+
+  /* --- inputs ---------------------------------------------------------- */
+  .theme-invite .input-field {
+    @apply w-full rounded-xl border border-lumen-line bg-lumen-surface px-4 py-2.5
+           text-[15px] text-lumen-ink ring-0
+           placeholder:text-lumen-muted/70
+           focus:border-iris-400 focus:outline-none focus:ring-2 focus:ring-iris-200
+           transition-colors duration-200;
+  }
+
+  .theme-invite .skeleton {
+    @apply rounded-xl bg-gradient-to-r from-lumen-veil via-lumen-line/60 to-lumen-veil;
+  }
+}
+
+/* Vignette over hero video, so cream type stays readable on bright footage. */
+.theme-invite .vignette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(23, 20, 42, 0.80) 0%,
+    rgba(23, 20, 42, 0.36) 45%,
+    rgba(23, 20, 42, 0.12) 100%
   );
 }
 
@@ -521,6 +862,11 @@ html.invite-root body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .theme-invite .aurora-field span,
+  .theme-invite .btn-aurora,
+  .theme-invite .inv-gradient-text,
+  .theme-invite .animate-float,
+  .theme-invite .animate-ring-pulse,
   .theme-invite .animate-curtain-up,
   .theme-invite .animate-mask-reveal,
   .theme-invite .animate-marquee {
@@ -535,7 +881,7 @@ html.invite-root body {
    below the film and the render bar is pinned to the viewport, so the frame
    gives up height for both; on a desktop it can take the room. */
 .theme-invite .studio-frame {
-  --stage-h: min(52svh, 620px);
+  --stage-h: min(56svh, 620px);
 }
 
 @media (min-width: 640px) {
@@ -553,11 +899,11 @@ html.invite-root body {
   }
 }
 
-/* Scrollbar, warm. Chrome/Safari; Firefox uses scrollbar-color. */
+/* Scrollbar, cool. Chrome/Safari; Firefox uses scrollbar-color. */
 .theme-invite ::-webkit-scrollbar { width: 10px; height: 10px; }
-.theme-invite ::-webkit-scrollbar-track { background: #F5EEE2; }
-.theme-invite ::-webkit-scrollbar-thumb { background: #E0D3BC; border: 2px solid #F5EEE2; border-radius: 9999px; }
-.theme-invite ::-webkit-scrollbar-thumb:hover { background: #D0BF9F; }
-.theme-invite { scrollbar-color: #E0D3BC #F5EEE2; }
+.theme-invite ::-webkit-scrollbar-track { background: #F3F1F9; }
+.theme-invite ::-webkit-scrollbar-thumb { background: #D9D4EA; border: 2px solid #F3F1F9; border-radius: 9999px; }
+.theme-invite ::-webkit-scrollbar-thumb:hover { background: #BDB5DB; }
+.theme-invite { scrollbar-color: #D9D4EA #F3F1F9; }
 
-.theme-invite ::selection { background: rgba(208, 162, 68, 0.28); color: #2A2420; }
+.theme-invite ::selection { background: rgba(238, 61, 130, 0.22); color: #17142A; }

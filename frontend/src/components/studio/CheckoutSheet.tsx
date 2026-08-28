@@ -71,15 +71,15 @@ export default function CheckoutSheet({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0 bg-ivory-ink/45 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-lumen-ink/45 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative max-h-[92svh] w-full overflow-y-auto border border-ivory-line bg-ivory-surface sm:max-w-3xl">
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-ivory-line bg-ivory-surface px-6 py-5">
+      <div className="relative max-h-[92svh] w-full overflow-y-auto border border-lumen-line bg-lumen-surface sm:max-w-3xl">
+        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-lumen-line bg-lumen-surface px-6 py-5">
           <div>
             <p className="inv-label">Final cut</p>
-            <h2 className="inv-display mt-1.5 text-[28px] text-ivory-ink">{template.name}</h2>
+            <h2 className="inv-display mt-1.5 text-[28px] text-lumen-ink">{template.name}</h2>
           </div>
-          <button onClick={onClose} aria-label="Close" className="relative mt-2 h-5 w-5 text-ivory-muted hover:text-ivory-ink">
+          <button onClick={onClose} aria-label="Close" className="relative mt-2 h-5 w-5 text-lumen-muted hover:text-lumen-ink">
             <span className="absolute left-0 top-1/2 block h-px w-5 rotate-45 bg-current" />
             <span className="absolute left-0 top-1/2 block h-px w-5 -rotate-45 bg-current" />
           </button>
@@ -89,16 +89,16 @@ export default function CheckoutSheet({
           <div>
             <p className="inv-label mb-3">What goes on the film</p>
             {filled.length > 0 ? (
-              <dl className="border-t border-ivory-line">
+              <dl className="border-t border-lumen-line">
                 {filled.map((tag) => (
-                  <div key={tag} className="flex justify-between gap-4 border-b border-ivory-line py-2.5 text-sm">
-                    <dt className="text-ivory-muted">{tag.replace(/_/g, " ")}</dt>
-                    <dd className="text-right font-medium text-ivory-ink">{fieldValues[tag]}</dd>
+                  <div key={tag} className="flex justify-between gap-4 border-b border-lumen-line py-2.5 text-sm">
+                    <dt className="text-lumen-muted">{tag.replace(/_/g, " ")}</dt>
+                    <dd className="text-right font-medium text-lumen-ink">{fieldValues[tag]}</dd>
                   </div>
                 ))}
               </dl>
             ) : (
-              <p className="border border-dashed border-ivory-line px-4 py-6 text-center text-sm text-ivory-muted">
+              <p className="border border-dashed border-lumen-line px-4 py-6 text-center text-sm text-lumen-muted">
                 Nothing typed yet — the film will use the placeholder words.
               </p>
             )}
@@ -113,12 +113,12 @@ export default function CheckoutSheet({
             >
               Get family approval first
             </a>
-            <p className="mt-2 text-center text-[11px] text-ivory-muted">
+            <p className="mt-2 text-center text-[11px] text-lumen-muted">
               Only the film is shared — your details stay private
             </p>
           </div>
 
-          <div className="sm:border-l sm:border-ivory-line sm:pl-8">
+          <div className="sm:border-l sm:border-lumen-line sm:pl-8">
             {!isAdmin && discountPaise > 0 && (
               <>
                 <label className="flex cursor-pointer select-none items-start gap-3">
@@ -128,7 +128,7 @@ export default function CheckoutSheet({
                     onChange={(e) => onWatermarkOptIn(e.target.checked)}
                     className="mt-1 h-4 w-4 shrink-0 accent-[#E9A63C]"
                   />
-                  <span className="text-sm leading-snug text-ivory-muted">
+                  <span className="text-sm leading-snug text-lumen-muted">
                     Take ₹{(discountPaise / 100).toFixed(0)} off and let a small mark sit in one
                     corner of the film
                   </span>
@@ -156,15 +156,15 @@ export default function CheckoutSheet({
                   onChange={(e) => onActuallyRender(e.target.checked)}
                   className="h-4 w-4 accent-[#E9A63C]"
                 />
-                <span className="text-sm text-ivory-muted">Actually render the video</span>
+                <span className="text-sm text-lumen-muted">Actually render the video</span>
               </label>
             )}
 
             {needsPhone && (
               <div className="mb-5 mt-5">
                 <p className="inv-label mb-2">Mobile number, for your order confirmation</p>
-                <div className="flex items-center border-b border-ivory-line focus-within:border-gold-400">
-                  <span className="pr-3 text-sm text-ivory-muted">+91</span>
+                <div className="flex items-center border-b border-lumen-line focus-within:border-aurora-400">
+                  <span className="pr-3 text-sm text-lumen-muted">+91</span>
                   <input
                     type="tel"
                     inputMode="numeric"
@@ -182,23 +182,23 @@ export default function CheckoutSheet({
             {/* Total + action, pinned to the foot of the sheet: on a laptop the
                 watermark preview pushes them past the fold, and the one thing
                 that must never need hunting for is the pay button. */}
-            <div className="sticky bottom-0 -mx-6 mt-6 border-t border-ivory-line bg-ivory-surface px-6 pb-6 pt-5 sm:mx-0 sm:px-0">
+            <div className="sticky bottom-0 -mx-6 mt-6 border-t border-lumen-line bg-lumen-surface px-6 pb-6 pt-5 sm:mx-0 sm:px-0">
             <div className="flex items-baseline justify-between">
               <span className="inv-label">Total</span>
               <span className="flex items-baseline gap-2">
                 {watermarkOptIn && discountPaise > 0 && (
-                  <span className="relative text-sm text-ivory-muted">
+                  <span className="relative text-sm text-lumen-muted">
                     ₹{(fullPaise / 100).toFixed(0)}
-                    <span className="absolute left-0 top-1/2 h-px w-full origin-left animate-slice-in bg-ivory-muted" />
+                    <span className="absolute left-0 top-1/2 h-px w-full origin-left animate-slice-in bg-lumen-muted" />
                   </span>
                 )}
-                <span key={finalPaise} className="inv-display animate-slide-up text-[32px] text-ivory-ink">
+                <span key={finalPaise} className="inv-display animate-slide-up text-[32px] text-lumen-ink">
                   ₹{(finalPaise / 100).toFixed(0)}
                 </span>
               </span>
             </div>
 
-            <button onClick={onProceed} className="btn-gold mt-4 w-full text-center">
+            <button onClick={onProceed} className="btn-aurora mt-4 w-full text-center">
               {isAdmin
                 ? import.meta.env.DEV && !actuallyRender
                   ? "Skip render (dev)"
@@ -207,7 +207,7 @@ export default function CheckoutSheet({
             </button>
 
             {!isAdmin && (
-              <p className="mt-3 text-center text-[11px] text-ivory-muted">
+              <p className="mt-3 text-center text-[11px] text-lumen-muted">
                 You'll be taken to a secure payment page
               </p>
             )}

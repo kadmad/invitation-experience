@@ -83,8 +83,18 @@ export default function OnFrameEditor({
   const [focusedTag, setFocusedTag] = useState<string | null>(tags[0] ?? null);
 
   useLayoutEffect(() => {
-    firstRef.current?.focus();
-    firstRef.current?.select();
+    const el = firstRef.current;
+    if (!el) return;
+    el.focus();
+    // Caret at the end of what is already there, not a select-all. Selecting
+    // the whole value means the first keystroke wipes a name the customer may
+    // only have wanted to correct one letter of.
+    const end = el.value.length;
+    try {
+      el.setSelectionRange(end, end);
+    } catch {
+      // Some input types refuse setSelectionRange; focus alone is enough.
+    }
   }, [block.id]);
 
   useEffect(() => {
@@ -102,12 +112,19 @@ export default function OnFrameEditor({
   // Everything below is sized in rendered pixels: the composition's own metrics
   // multiplied by the stage's display scale, so the field tracks the film at
   // any player size.
-  const fontPx = Math.max(11, type.fontSizePx * scale);
+  // Floor of 16px: below that iOS zooms the whole page in on focus, which
+  // throws the frame off-screen mid-edit. Above it, the block's real optical
+  // size is used unchanged.
+  const fontPx = Math.max(16, type.fontSizePx * scale);
 
   // The block's colour was chosen to sit on that template's artwork, not on an
-  // input. Pale gold on cream — a very common invitation pairing — becomes
-  // unreadable the moment it is a text field, so the field carries a scrim
-  // taken from the opposite end of the text's own luminance.
+  // input. Pale gold on ivory artwork — a very common invitation pairing —
+  // becomes unreadable the moment it is a text field, so the field carries a
+  // scrim taken from the opposite end of the text's own luminance.
+  //
+  // The visible box is deliberately confined to this component: it exists
+  // while a line is being typed into and at no other time. On the frame at
+  // rest, and in playback, the words are just the film.
   const light = isLightColor(type.color);
   const fieldStyle: React.CSSProperties = {
     fontFamily: type.fontFamily,
@@ -140,7 +157,7 @@ export default function OnFrameEditor({
           {tags.map((tag, i) => (
             <div key={tag} className="relative">
               {!single && (
-                <span className="pointer-events-none absolute -top-3.5 left-0 rounded-sm bg-ivory-ink/85 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-micro text-ivory-page">
+                <span className="pointer-events-none absolute -top-3.5 left-0 rounded-sm bg-lumen-ink/90 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-micro text-white">
                   {block.tag_config?.[tag]?.label ?? tag.replace(/_/g, " ")}
                 </span>
               )}
@@ -156,7 +173,7 @@ export default function OnFrameEditor({
                   if (e.key === "Enter") onClose();
                 }}
                 style={fieldStyle}
-                className="w-full rounded-[4px] border-0 px-2 py-0.5 outline-none ring-2 ring-gold-400 backdrop-blur-[3px] placeholder:opacity-50 focus:ring-gold-500"
+                className="w-full rounded-lg border-0 px-2 py-1.5 caret-aurora-500 outline-none ring-2 ring-aurora-500 backdrop-blur-[3px] placeholder:opacity-50 focus:ring-aurora-500 focus:ring-offset-0"
               />
             </div>
           ))}
@@ -168,7 +185,7 @@ export default function OnFrameEditor({
           rows={Math.min(3, (override ?? text).split("\n").length)}
           onChange={(e) => onOverrideChange(e.target.value)}
           style={fieldStyle}
-          className="w-full resize-none rounded-[4px] border-0 px-2 py-0.5 outline-none ring-2 ring-gold-400 backdrop-blur-[3px] focus:ring-gold-500"
+          className="w-full resize-none rounded-lg border-0 px-2 py-1.5 caret-aurora-500 outline-none ring-2 ring-aurora-500 backdrop-blur-[3px] focus:ring-aurora-500"
         />
       )}
 
@@ -184,7 +201,7 @@ export default function OnFrameEditor({
           word is read. */}
       {isRegionalFont && activeTag && activeCandidates && activeCandidates.length > 0 && (
         <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full bg-white/95 px-3 py-1.5 shadow-md backdrop-blur">
-          <span className="text-[9px] uppercase tracking-micro text-ivory-muted">Spelling</span>
+          <span className="text-[9px] uppercase tracking-micro text-lumen-muted">Spelling</span>
           {activeCandidates.map((wc, wordIdx) => (
             <TranslitWord
               key={wordIdx}
@@ -201,21 +218,21 @@ export default function OnFrameEditor({
         <button
           type="button"
           onClick={() => onStep(-1)}
-          className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-ink shadow-sm backdrop-blur hover:bg-white"
+          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold uppercase tracking-micro text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
         >
           Prev
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full bg-ivory-ink/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-page shadow-sm backdrop-blur hover:bg-ivory-ink"
+          className="flex min-h-10 items-center rounded-full bg-lumen-ink/90 px-5 text-[11px] font-semibold uppercase tracking-micro text-white shadow-sm backdrop-blur hover:bg-lumen-ink"
         >
           Done
         </button>
         <button
           type="button"
           onClick={() => onStep(1)}
-          className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-micro text-ivory-ink shadow-sm backdrop-blur hover:bg-white"
+          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold uppercase tracking-micro text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
         >
           Next
         </button>

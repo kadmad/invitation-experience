@@ -96,15 +96,15 @@ export default function LandingPage() {
       {/* ── Now showing ───────────────────────────────────────────────────
           A horizontal rail rather than a grid: the landing page is a trailer
           for the gallery, not the gallery itself. */}
-      <section className="border-t border-ivory-line py-16 sm:py-20">
+      <section className="border-t border-lumen-line py-16 sm:py-20">
         <div className="mx-auto flex max-w-[1600px] items-end justify-between px-5 sm:px-8">
           <div>
             <p className="inv-label">Now showing</p>
-            <h2 className="inv-display mt-3 text-[40px] text-ivory-ink sm:text-[56px]">
+            <h2 className="inv-display mt-3 text-[40px] text-lumen-ink sm:text-[56px]">
               Films for every occasion
             </h2>
           </div>
-          <Link to="/templates" className="inv-label hidden shrink-0 pb-3 hover:text-ivory-ink sm:block">
+          <Link to="/templates" className="inv-label hidden shrink-0 pb-3 hover:text-lumen-ink sm:block">
             All films →
           </Link>
         </div>
@@ -127,15 +127,15 @@ export default function LandingPage() {
       </section>
 
       {/* ── How it plays ─────────────────────────────────────────────────── */}
-      <section className="border-t border-ivory-line py-16 sm:py-20">
+      <section className="border-t border-lumen-line py-16 sm:py-20">
         <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
           <p className="inv-label">How it plays</p>
-          <div className="mt-10 grid gap-px border border-ivory-line bg-ivory-line sm:grid-cols-3">
+          <div className="mt-10 grid gap-px border border-lumen-line bg-lumen-line sm:grid-cols-3">
             {STEPS.map((s) => (
-              <div key={s.n} className="bg-ivory-surface p-8 sm:p-10">
-                <span className="inv-display text-[56px] leading-none text-gold-300">{s.n}</span>
-                <h3 className="inv-display mt-6 text-[28px] text-ivory-ink">{s.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ivory-muted">{s.body}</p>
+              <div key={s.n} className="bg-lumen-surface p-8 sm:p-10">
+                <span className="inv-display text-[56px] leading-none text-aurora-300">{s.n}</span>
+                <h3 className="inv-display mt-6 text-[28px] text-lumen-ink">{s.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-lumen-muted">{s.body}</p>
               </div>
             ))}
           </div>
@@ -144,7 +144,7 @@ export default function LandingPage() {
 
       {/* ── Occasions ────────────────────────────────────────────────────── */}
       {categories.length > 0 && (
-        <section className="border-t border-ivory-line py-16 sm:py-20">
+        <section className="border-t border-lumen-line py-16 sm:py-20">
           <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
             <p className="inv-label">Occasions</p>
             <ul className="mt-8">
@@ -152,12 +152,12 @@ export default function LandingPage() {
                 <li key={c.id}>
                   <Link
                     to={`/templates?category=${c.slug}`}
-                    className="group flex items-baseline justify-between gap-6 border-b border-ivory-line py-6 transition-colors hover:border-gold-400/50"
+                    className="group flex items-baseline justify-between gap-6 border-b border-lumen-line py-6 transition-colors hover:border-aurora-400/50"
                   >
-                    <span className="inv-display text-[32px] text-ivory-ink transition-colors group-hover:text-gold-600 sm:text-[44px]">
+                    <span className="inv-display text-[32px] text-lumen-ink transition-colors group-hover:text-aurora-600 sm:text-[44px]">
                       {c.name}
                     </span>
-                    <span className="inv-label shrink-0 transition-colors group-hover:text-gold-600">View →</span>
+                    <span className="inv-label shrink-0 transition-colors group-hover:text-aurora-600">View →</span>
                   </Link>
                 </li>
               ))}
@@ -167,9 +167,9 @@ export default function LandingPage() {
       )}
 
       {/* ── What you get ─────────────────────────────────────────────────── */}
-      <section className="border-t border-ivory-line py-16 sm:py-20">
+      <section className="border-t border-lumen-line py-16 sm:py-20">
         <div className="mx-auto grid max-w-[1600px] gap-10 px-5 sm:px-8 lg:grid-cols-2">
-          <h2 className="inv-display text-[40px] leading-[0.95] text-ivory-ink sm:text-[64px]">
+          <h2 className="inv-display text-[40px] leading-[0.95] text-lumen-ink sm:text-[64px]">
             One price.
             <br />
             The whole reel.
@@ -181,9 +181,9 @@ export default function LandingPage() {
               ["Three scripts", "English, Hindi and Gujarati, with per-word control over the spelling."],
               ["Your own music", "Swap in a track from your phone and choose the second it starts from."],
             ].map(([title, body]) => (
-              <li key={title} className="border-b border-ivory-line py-5">
-                <p className="text-[15px] font-medium text-ivory-ink">{title}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-ivory-muted">{body}</p>
+              <li key={title} className="border-b border-lumen-line py-5">
+                <p className="text-[15px] font-medium text-lumen-ink">{title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-lumen-muted">{body}</p>
               </li>
             ))}
           </ul>
@@ -191,19 +191,19 @@ export default function LandingPage() {
       </section>
 
       {/* ── FAQ ──────────────────────────────────────────────────────────── */}
-      <section className="border-t border-ivory-line py-16 sm:py-20">
+      <section className="border-t border-lumen-line py-16 sm:py-20">
         <div className="mx-auto max-w-[900px] px-5 sm:px-8">
           <p className="inv-label">Questions</p>
           <div className="mt-8">
             {FAQS.map((faq) => (
-              <details key={faq.q} className="group border-b border-ivory-line py-5">
+              <details key={faq.q} className="group border-b border-lumen-line py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6">
-                  <h3 className="text-[17px] text-ivory-ink">{faq.q}</h3>
-                  <span className="shrink-0 text-ivory-muted transition-transform duration-300 group-open:rotate-45">
+                  <h3 className="text-[17px] text-lumen-ink">{faq.q}</h3>
+                  <span className="shrink-0 text-lumen-muted transition-transform duration-300 group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory-muted">{faq.a}</p>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-lumen-muted">{faq.a}</p>
               </details>
             ))}
           </div>
@@ -213,9 +213,10 @@ export default function LandingPage() {
   );
 }
 
-/** The opening spread: type set on cream on the left, the featured film
- *  playing inside a gold-framed card on the right — a card lying on paper,
- *  which is the whole product in one image. The film is only ever the
+/** The opening spread: type on the left, the featured film playing inside a
+ *  card that floats on the right — the product in one image. The card drifts a
+ *  few pixels and carries a gradient halo, so the first thing on the page is
+ *  already moving. The film is only ever the
  *  reviewed preview render, never the raw source upload (see FilmTile). */
 function Hero({ featured }: { featured: Template | null }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -236,24 +237,28 @@ function Hero({ featured }: { featured: Template | null }) {
 
   return (
     <section className="relative overflow-hidden">
-      {/* Warm bloom behind the card, so the cream page has some depth without
-          resorting to a border or a box. */}
+      {/* A brighter core inside the page's drifting field, sat right behind
+          the card so it reads as lit from under the film. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-10%] top-[-10%] h-[60vw] w-[60vw] rounded-full opacity-60 blur-3xl"
-        style={{ background: "radial-gradient(circle, rgba(237,212,156,0.55) 0%, rgba(251,247,240,0) 70%)" }}
+        className="pointer-events-none absolute right-[-8%] top-[-12%] h-[56vw] w-[56vw] animate-drift-alt rounded-full opacity-70 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(255,178,56,0.30) 0%, rgba(238,61,130,0.16) 45%, rgba(251,250,253,0) 72%)" }}
       />
 
-      <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-5 pb-16 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24">
-        <div>
-          <p className="inv-label animate-curtain-up">Invitations for every celebration</p>
+      {/* On a phone the grid is one column and the card is pulled up between
+          the headline and the supporting copy (order-2 below): the film is
+          what is being sold, and it should not sit a full screen down. On lg
+          the two columns return and source order is restored. */}
+      <div className="relative mx-auto grid max-w-[1400px] items-center gap-7 px-5 pb-14 pt-8 sm:px-8 sm:gap-10 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24 lg:pt-24">
+        <div className="contents lg:block">
+          <p className="inv-label order-0 animate-curtain-up lg:order-none">Invitations for every celebration</p>
 
-          <h1 className="inv-display mt-5 text-[clamp(2.8rem,7vw,5.5rem)]">
+          <h1 className="inv-display order-1 mt-4 text-[clamp(2.1rem,9vw,5.5rem)] sm:mt-5 lg:order-none">
             <span className="block animate-curtain-up" style={{ animationDelay: "80ms" }}>
               Your names,
             </span>
             <span
-              className="block animate-curtain-up italic text-gold-600"
+              className="inv-gradient-text block animate-curtain-up italic"
               style={{ animationDelay: "160ms" }}
             >
               on a film worth sharing.
@@ -261,7 +266,7 @@ function Hero({ featured }: { featured: Template | null }) {
           </h1>
 
           <p
-            className="mt-6 max-w-xl animate-curtain-up text-[15px] leading-relaxed text-ivory-muted sm:text-base"
+            className="order-3 mt-6 max-w-xl animate-curtain-up text-[15px] leading-relaxed text-lumen-muted sm:text-base lg:order-none"
             style={{ animationDelay: "240ms" }}
           >
             Choose a designed invitation, then tap the words on the video and type your own —
@@ -270,10 +275,10 @@ function Hero({ featured }: { featured: Template | null }) {
           </p>
 
           <div
-            className="mt-9 flex animate-curtain-up flex-wrap items-center gap-3"
+            className="order-4 mt-7 flex animate-curtain-up flex-wrap items-center gap-3 sm:mt-9 lg:order-none"
             style={{ animationDelay: "320ms" }}
           >
-            <Link to="/templates" className="btn-gold">
+            <Link to="/templates" className="btn-aurora">
               See all designs
             </Link>
             {featured && (
@@ -284,7 +289,7 @@ function Hero({ featured }: { featured: Template | null }) {
           </div>
 
           <div
-            className="mt-10 flex animate-curtain-up flex-wrap items-center gap-x-8 gap-y-3 text-[11px] uppercase tracking-micro text-ivory-muted"
+            className="order-5 mt-8 flex animate-curtain-up flex-wrap items-center gap-x-6 gap-y-2 text-[11px] uppercase tracking-micro text-lumen-muted sm:mt-10 sm:gap-x-8 lg:order-none"
             style={{ animationDelay: "400ms" }}
           >
             <span>Full-HD video</span>
@@ -294,10 +299,10 @@ function Hero({ featured }: { featured: Template | null }) {
         </div>
 
         {/* The card itself. */}
-        <div className="animate-curtain-up" style={{ animationDelay: "200ms" }}>
-          <div className="mx-auto w-full max-w-[360px] rounded-[20px] bg-ivory-surface p-3 shadow-[0_30px_70px_-30px_rgba(42,36,32,0.45)] ring-1 ring-gold-200">
+        <div className="order-2 animate-curtain-up lg:order-none" style={{ animationDelay: "200ms" }}>
+          <div className="relative mx-auto w-full max-w-[260px] animate-float sm:max-w-[320px] lg:max-w-[360px] rounded-[26px] bg-lumen-surface/85 p-3 shadow-[0_40px_90px_-40px_rgba(108,92,231,0.75)] ring-1 ring-white/70 backdrop-blur-xl">
             <div
-              className="relative overflow-hidden rounded-2xl bg-ivory-veil"
+              className="relative overflow-hidden rounded-2xl bg-lumen-veil"
               style={{ aspectRatio: featured ? `${featured.width} / ${featured.height}` : "9 / 16" }}
             >
               {featured?.thumbnail_key && (
@@ -324,7 +329,7 @@ function Hero({ featured }: { featured: Template | null }) {
               )}
             </div>
             {featured && (
-              <p className="py-3 text-center text-[11px] uppercase tracking-micro text-ivory-muted">
+              <p className="py-3 text-center text-[11px] uppercase tracking-micro text-lumen-muted">
                 {featured.name}
               </p>
             )}

@@ -56,48 +56,65 @@ export default {
           900: '#3A322B',
           950: '#2A2420',
         },
-        // Storefront palette — warm ivory paper and gold leaf, the register
-        // Indian invitation stationery actually uses. Only the customer tree
+        // Storefront palette — a luminous porcelain ground lit by a live
+        // colour field, rather than printed stationery. Only the customer tree
         // sees these (they live under .theme-invite); the admin console keeps
         // the page/surface/ink + primary/accent tokens above unchanged.
-        ivory: {
-          page: '#FBF7F0',     // warm cream paper, the page ground
+        lumen: {
+          page: '#FBFAFD',     // porcelain, faintly cool — the page ground
           surface: '#FFFFFF',  // cards / raised panels
-          veil: '#F5EEE2',     // tinted alt surface
-          line: '#E7DCC9',     // hairline rule
-          muted: '#8C8071',    // secondary text
-          ink: '#2A2420',      // primary text — same ink as the brand scale
+          veil: '#F3F1F9',     // tinted alt surface
+          line: '#E6E3F0',     // hairline rule
+          muted: '#726D89',    // secondary text
+          ink: '#17142A',      // near-black with violet in it
         },
-        // Gold leaf. Warmer and deeper than the old brand gold so it holds up
-        // as a real accent on cream instead of washing out.
-        gold: {
-          50: '#FBF4E6',
-          100: '#F6E8CA',
-          200: '#EDD49C',
-          300: '#E0BC6B',
-          400: '#D0A244',
-          500: '#B9862C',
-          600: '#9C6C22',
-          700: '#7D551F',
-          800: '#634320',
-          900: '#51381E',
-          950: '#2E1F10',
+        // The accent. A saturated rose that survives on porcelain as fill and,
+        // from 600 down, as text. Lightness ordering matches the scale it
+        // replaced, so every existing shade choice keeps its contrast.
+        aurora: {
+          50: '#FFF1F6',
+          100: '#FFE1EC',
+          200: '#FFC4DB',
+          300: '#FF9BC0',
+          400: '#FB6BA1',
+          500: '#EE3D82',
+          600: '#D41F68',
+          700: '#A81551',
+          800: '#831242',
+          900: '#640F35',
+          950: '#3B0A1F',
         },
-        // Deep green used sparingly beside the gold, the way invitation borders
-        // pair gold with a jewel tone.
-        jade: {
-          50: '#EFF5F1',
-          100: '#D8E7DD',
-          500: '#2F6B4F',
-          600: '#255840',
-          700: '#1D4633',
+        // The gradient's cool end. Also the "calm" accent, where rose would
+        // shout: focus rings, quiet chips, secondary marks.
+        iris: {
+          50: '#F1F0FF',
+          100: '#E4E1FF',
+          200: '#CBC6FF',
+          300: '#A9A2FF',
+          400: '#8478FF',
+          500: '#6C5CE7',
+          600: '#5546C9',
+          700: '#4438A0',
+          800: '#372E7E',
+          900: '#2E2765',
+        },
+        // The gradient's warm end. Marigold — the one colour every Indian
+        // celebration already owns.
+        saffron: {
+          100: '#FFF0D2',
+          200: '#FFE0A6',
+          300: '#FFC96B',
+          400: '#FFB238',
+          500: '#F59A0B',
+          600: '#C97A06',
         },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        // Display face for storefront headlines: a high-contrast garamond
-        // that reads as engraved stationery rather than as a UI font.
-        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        // Display face for storefront headlines. A modern high-contrast
+        // serif with optical sizing — the elegance of engraved stationery
+        // without the antique-print feel of a garamond.
+        display: ['Fraunces', '"Cormorant Garamond"', 'Georgia', 'serif'],
       },
       letterSpacing: {
         'micro': '0.16em',
@@ -148,13 +165,40 @@ export default {
           '0%': { clipPath: 'inset(0 0 100% 0)' },
           '100%': { clipPath: 'inset(0 0 0 0)' },
         },
-        goldPulse: {
+        accentPulse: {
           '0%, 100%': { opacity: '0.5' },
           '50%': { opacity: '1' },
         },
         marquee: {
           '0%': { transform: 'translateX(0)' },
           '100%': { transform: 'translateX(-50%)' },
+        },
+        // --- living background ---
+        // Three blobs on different periods and directions, so the field never
+        // visibly repeats. Transform-only: this runs on the compositor.
+        drift: {
+          '0%, 100%': { transform: 'translate3d(0,0,0) scale(1)' },
+          '33%':      { transform: 'translate3d(6%, -5%, 0) scale(1.12)' },
+          '66%':      { transform: 'translate3d(-5%, 4%, 0) scale(0.94)' },
+        },
+        driftAlt: {
+          '0%, 100%': { transform: 'translate3d(0,0,0) scale(1.05)' },
+          '50%':      { transform: 'translate3d(-7%, 6%, 0) scale(0.9)' },
+        },
+        // Slides a gradient across its own box — the sheen on the primary CTA.
+        gradientPan: {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%':      { backgroundPosition: '100% 50%' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%':      { transform: 'translateY(-7px)' },
+        },
+        // The ring that says "this line is yours to type in", shown only while
+        // a field is open.
+        ringPulse: {
+          '0%, 100%': { boxShadow: '0 0 0 2px rgba(238,61,130,0.85), 0 0 0 7px rgba(238,61,130,0.14)' },
+          '50%':      { boxShadow: '0 0 0 2px rgba(238,61,130,0.85), 0 0 0 11px rgba(238,61,130,0)' },
         },
         caretBlink: {
           '0%, 45%': { opacity: '1' },
@@ -174,9 +218,15 @@ export default {
         'slice-in': 'sliceIn 280ms ease-out forwards',
         'curtain-up': 'curtainUp 700ms cubic-bezier(0.16, 1, 0.3, 1) both',
         'mask-reveal': 'maskReveal 900ms cubic-bezier(0.16, 1, 0.3, 1) both',
-        'gold-pulse': 'goldPulse 2.6s ease-in-out infinite',
+        'accent-pulse': 'accentPulse 2.6s ease-in-out infinite',
         'marquee': 'marquee 38s linear infinite',
         'caret': 'caretBlink 1.1s steps(1) infinite',
+        'drift': 'drift 26s ease-in-out infinite',
+        'drift-alt': 'driftAlt 34s ease-in-out infinite',
+        'drift-slow': 'drift 44s ease-in-out infinite reverse',
+        'gradient-pan': 'gradientPan 6s ease infinite',
+        'float': 'float 5.5s ease-in-out infinite',
+        'ring-pulse': 'ringPulse 2s ease-in-out infinite',
       },
     },
   },

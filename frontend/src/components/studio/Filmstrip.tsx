@@ -23,13 +23,13 @@ export default function Filmstrip({ templates, currentId, onPick }: Props) {
   if (others.length === 0) return null;
 
   return (
-    <section className="mt-12 border-t border-ivory-line pt-6">
+    <section className="mt-8 border-t border-lumen-line pt-5 sm:mt-12 sm:pt-6">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="inv-label text-ivory-ink">Try the same words in another film</h2>
+        <h2 className="inv-label text-lumen-ink">Try the same words in another film</h2>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="inv-label hover:text-ivory-ink"
+          className="inv-label -mr-2 flex min-h-11 min-w-11 items-center justify-center hover:text-lumen-ink"
         >
           {open ? "Hide" : "Show"}
         </button>
@@ -42,7 +42,7 @@ export default function Filmstrip({ templates, currentId, onPick }: Props) {
               key={t.id}
               type="button"
               onClick={() => onPick(t)}
-              className="group relative w-[104px] shrink-0 border border-ivory-line transition-colors hover:border-gold-400 sm:w-[128px]"
+              className="group relative w-[104px] shrink-0 overflow-hidden rounded-xl border border-lumen-line transition-colors hover:border-aurora-400 sm:w-[128px]"
               style={{ aspectRatio: `${t.width} / ${t.height}` }}
               title={t.name}
             >
@@ -54,7 +54,7 @@ export default function Filmstrip({ templates, currentId, onPick }: Props) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="flex h-full items-center justify-center px-2 text-center text-[11px] text-ivory-muted">
+                <span className="flex h-full items-center justify-center px-2 text-center text-[11px] text-lumen-muted">
                   {t.name}
                 </span>
               )}

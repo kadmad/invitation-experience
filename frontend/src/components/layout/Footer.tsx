@@ -25,21 +25,21 @@ export default function Footer() {
   const productLinks = user ? [...publicProductLinks, ...authedProductLinks] : publicProductLinks;
 
   return (
-    <footer className="mt-24 border-t border-ivory-line bg-ivory-page">
+    <footer className="mt-16 border-t border-lumen-line bg-lumen-page sm:mt-24">
       {/* End card: the closing frame of the page, oversized on purpose so the
           site ends on a title rather than trailing off into small print. */}
-      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-16 sm:px-8">
+      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-10 sm:px-8 sm:pt-16">
         <Link to="/templates" className="group block">
           <p className="inv-label mb-4">The next one is yours</p>
-          <h2 className="inv-display text-[13vw] leading-[0.85] text-ivory-ink transition-colors duration-500 group-hover:text-gold-600 sm:text-[9vw]">
+          <h2 className="inv-display text-[13vw] leading-[0.85] text-lumen-ink transition-colors duration-500 group-hover:text-aurora-600 sm:text-[9vw]">
             Start a film
           </h2>
         </Link>
 
-        <div className="mt-16 grid gap-10 border-t border-ivory-line pt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-8 border-t border-lumen-line pt-8 sm:mt-16 sm:grid-cols-2 sm:gap-10 sm:pt-10 lg:grid-cols-4">
           <div>
-            <p className="inv-display text-xl text-ivory-ink">{SITE_NAME}</p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-ivory-muted">{SITE_TAGLINE}</p>
+            <p className="inv-display text-xl text-lumen-ink">{SITE_NAME}</p>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-lumen-muted">{SITE_TAGLINE}</p>
           </div>
 
           <FooterColumn title="Product">
@@ -58,7 +58,7 @@ export default function Footer() {
             <li>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="text-ivory-muted transition-colors hover:text-ivory-ink"
+                className="inline-flex min-h-10 items-center text-lumen-muted transition-colors hover:text-lumen-ink"
               >
                 {SUPPORT_EMAIL}
               </a>
@@ -66,16 +66,16 @@ export default function Footer() {
             <li>
               <a
                 href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}
-                className="text-ivory-muted transition-colors hover:text-ivory-ink"
+                className="inline-flex min-h-10 items-center text-lumen-muted transition-colors hover:text-lumen-ink"
               >
                 {SUPPORT_PHONE}
               </a>
             </li>
-            <li className="max-w-xs leading-relaxed text-ivory-muted/70">{LEGAL_ADDRESS}</li>
+            <li className="max-w-xs leading-relaxed text-lumen-muted/70">{LEGAL_ADDRESS}</li>
           </FooterColumn>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-ivory-line pt-6 text-[11px] uppercase tracking-micro text-ivory-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-lumen-line pt-6 text-[11px] uppercase tracking-micro text-lumen-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {SITE_NAME}
           </p>
@@ -98,7 +98,7 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function FooterLink({ to, label }: { to: string; label: string }) {
   return (
     <li>
-      <Link to={to} className="text-ivory-muted transition-colors hover:text-ivory-ink">
+      <Link to={to} className="inline-flex min-h-10 items-center text-lumen-muted transition-colors hover:text-lumen-ink">
         {label}
       </Link>
     </li>

@@ -815,7 +815,7 @@ export default function StudioPage() {
   if (!template) {
     return (
       <div className="flex min-h-[70svh] items-center justify-center">
-        <p className="inv-label animate-gold-pulse">Threading the reel</p>
+        <p className="inv-label animate-accent-pulse">Threading the reel</p>
       </div>
     );
   }
@@ -828,11 +828,11 @@ export default function StudioPage() {
     return (
       <div className="mx-auto flex max-w-[1600px] flex-col items-center px-5 pb-20 pt-24 sm:px-8">
         <p className="inv-label">A preview of</p>
-        <h1 className="inv-display mt-2 mb-8 text-center text-[clamp(2rem,6vw,3.5rem)] text-ivory-ink">
+        <h1 className="inv-display mt-2 mb-8 text-center text-[clamp(2rem,6vw,3.5rem)] text-lumen-ink">
           {template.name}
         </h1>
         <StudioStage selectedBlockId={null} onSelectBlock={() => {}} interactive={false} />
-        <button onClick={() => navigate(`/editor/${slug}`)} className="btn-gold mt-10">
+        <button onClick={() => navigate(`/editor/${slug}`)} className="btn-aurora mt-10">
           Make this one mine
         </button>
       </div>
@@ -844,7 +844,7 @@ export default function StudioPage() {
   const finalPaise = watermarkOptIn ? Math.max(fullPaise - discountPaise, 0) : fullPaise;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pb-36 pt-6 sm:px-8 lg:pb-16">
+    <div className="mx-auto max-w-[1400px] px-4 pb-40 pt-4 sm:px-8 sm:pt-6 lg:pb-16">
       {editRenderError && (
         <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {editRenderError}
@@ -853,11 +853,11 @@ export default function StudioPage() {
 
       {/* Kept deliberately short: every line here is height the film does not
           get, and the film is the interface. */}
-      <header className="mb-3 text-center">
-        <h1 className="inv-display text-[clamp(1.5rem,3vw,2.1rem)]">
+      <header className="mb-2 text-center sm:mb-3">
+        <h1 className="inv-display text-[clamp(1.35rem,5.5vw,2.1rem)]">
           {editingRender ? `Editing — ${template.name}` : template.name}
         </h1>
-        <p className="mt-1 text-[13px] text-ivory-muted">
+        <p className="mt-0.5 text-[12px] text-lumen-muted sm:mt-1 sm:text-[13px]">
           Tap the words on the invitation to change them
         </p>
       </header>
@@ -877,7 +877,7 @@ export default function StudioPage() {
 
       {/* Everything that is not words on the frame lives behind one control,
           closed by default. */}
-      <div className="mx-auto mt-6 w-full max-w-3xl">
+      <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-6">
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -898,9 +898,9 @@ export default function StudioPage() {
           </div>
         </div>
 
-        <p className="mt-3 text-center text-[11px] uppercase tracking-micro text-ivory-muted">
+        <p className="mt-3 hidden text-center text-[11px] uppercase tracking-micro text-lumen-muted lg:block">
           {watched ? (
-            <span className="text-gold-600">✦ You've watched it through — ready when you are</span>
+            <span className="text-aurora-600">✦ You've watched it through — ready when you are</span>
           ) : (
             "Play it once end to end before you order"
           )}
@@ -940,7 +940,16 @@ export default function StudioPage() {
       <Filmstrip templates={others} currentId={template.id} onPick={switchTemplate} />
 
       {/* Pinned action on phones, where the button above is far down the page. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ivory-line bg-ivory-page/95 p-4 backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-lumen-line bg-lumen-page/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl lg:hidden">
+        {/* The watch hint rides in the bar on a phone rather than taking a row
+            of its own above it — that row was height the film wanted. */}
+        <p className="mb-2 text-center text-[11px] uppercase tracking-micro text-lumen-muted">
+          {watched ? (
+            <span className="text-aurora-600">✦ Watched through — ready when you are</span>
+          ) : (
+            "Play it once end to end before you order"
+          )}
+        </p>
         <OrderButton
           editing={!!editingRender}
           submitting={submitting}
@@ -988,7 +997,7 @@ function OrderButton({
   onClick: () => void;
 }) {
   return (
-    <button onClick={onClick} disabled={submitting} className="btn-gold w-full text-center">
+    <button onClick={onClick} disabled={submitting} className="btn-aurora w-full text-center">
       {editing
         ? submitting
           ? "Saving…"

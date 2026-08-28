@@ -101,7 +101,7 @@ export default function RenderStatusPage() {
 
   const statusColors: Record<string, string> = {
     pending: "text-yellow-600",
-    processing: "text-gold-600",
+    processing: "text-aurora-600",
     completed: "text-accent-500",
     failed: "text-red-500",
     cancelled: "text-ink-muted",
@@ -138,7 +138,7 @@ export default function RenderStatusPage() {
           )}
           {job.status === "processing" && (
             <svg
-              className="w-16 h-16 text-gold-600 animate-spin"
+              className="w-16 h-16 text-aurora-600 animate-spin"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -234,9 +234,9 @@ export default function RenderStatusPage() {
             </button>
 
             {job.render_notes && (
-              <div className="mt-4 px-4 py-3 bg-gold-400/10 border border-gold-400/30 rounded-xl text-left">
-                <p className="text-xs font-medium text-gold-600 uppercase tracking-wider mb-1">Note</p>
-                <p className="text-sm text-gold-600">{job.render_notes}</p>
+              <div className="mt-4 px-4 py-3 bg-aurora-400/10 border border-aurora-400/30 rounded-xl text-left">
+                <p className="text-xs font-medium text-aurora-600 uppercase tracking-wider mb-1">Note</p>
+                <p className="text-sm text-aurora-600">{job.render_notes}</p>
               </div>
             )}
           </>
@@ -261,12 +261,12 @@ export default function RenderStatusPage() {
                   <div className="flex flex-col items-center gap-1.5">
                     <div
                       className={`w-3 h-3 rounded-full ${
-                        i + 1 <= currentStep ? "bg-gold-400" : "bg-ivory-line"
+                        i + 1 <= currentStep ? "bg-aurora-400" : "bg-lumen-line"
                       }`}
                     />
                     <span
                       className={`text-xs font-medium ${
-                        i + 1 <= currentStep ? "text-gold-600" : "text-ivory-muted"
+                        i + 1 <= currentStep ? "text-aurora-600" : "text-lumen-muted"
                       }`}
                     >
                       {step}
@@ -275,7 +275,7 @@ export default function RenderStatusPage() {
                   {i < steps.length - 1 && (
                     <div
                       className={`w-10 h-0.5 mb-5 ${
-                        i + 1 < currentStep ? "bg-gold-400" : "bg-ivory-line"
+                        i + 1 < currentStep ? "bg-aurora-400" : "bg-lumen-line"
                       }`}
                     />
                   )}
@@ -286,7 +286,7 @@ export default function RenderStatusPage() {
             {/* Progress Bar */}
             <div className="bg-surface-alt rounded-full h-3 mb-3">
               <div
-                className="bg-gradient-to-r from-gold-500 to-gold-300 rounded-full h-3 transition-all"
+                className="bg-gradient-to-r from-aurora-500 to-aurora-300 rounded-full h-3 transition-all"
                 style={{ width: `${job.progress}%` }}
               />
             </div>
@@ -309,9 +309,9 @@ export default function RenderStatusPage() {
 
             {/* Render notes from admin */}
             {job.render_notes && (
-              <div className="mt-4 px-4 py-3 bg-gold-400/10 border border-gold-400/30 rounded-xl text-left">
-                <p className="text-xs font-medium text-gold-600 uppercase tracking-wider mb-1">Note</p>
-                <p className="text-sm text-gold-600">{job.render_notes}</p>
+              <div className="mt-4 px-4 py-3 bg-aurora-400/10 border border-aurora-400/30 rounded-xl text-left">
+                <p className="text-xs font-medium text-aurora-600 uppercase tracking-wider mb-1">Note</p>
+                <p className="text-sm text-aurora-600">{job.render_notes}</p>
               </div>
             )}
           </>
@@ -338,25 +338,25 @@ export default function RenderStatusPage() {
               </div>
             )}
             {job.pdf_status === "generating" && (
-              <div className="w-full rounded-xl border border-gold-400/30 bg-gold-400/10 py-3 px-4">
+              <div className="w-full rounded-xl border border-aurora-400/30 bg-aurora-400/10 py-3 px-4">
                 <div className="flex items-center gap-3 mb-2">
-                  <svg className="w-5 h-5 text-gold-600 animate-pulse flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <svg className="w-5 h-5 text-aurora-600 animate-pulse flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                   </svg>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gold-600">Creating Invitation PDF</p>
-                    <p className="text-xs text-gold-600">Extracting frames & building pages...</p>
+                    <p className="text-sm font-medium text-aurora-600">Creating Invitation PDF</p>
+                    <p className="text-xs text-aurora-600">Extracting frames & building pages...</p>
                   </div>
                 </div>
-                <div className="bg-gold-400/15 rounded-full h-1.5 overflow-hidden">
-                  <div className="bg-gold-400 rounded-full h-1.5 animate-[pdfProgress_2s_ease-in-out_infinite]" />
+                <div className="bg-aurora-400/15 rounded-full h-1.5 overflow-hidden">
+                  <div className="bg-aurora-400 rounded-full h-1.5 animate-[pdfProgress_2s_ease-in-out_infinite]" />
                 </div>
               </div>
             )}
             {job.pdf_status === "completed" && job.pdf_key && (
               <button
                 onClick={handlePdfDownload}
-                className="w-full flex items-center justify-center gap-2 rounded-xl border border-gold-400/30 bg-gold-400/10 py-3 text-base font-medium text-gold-600 hover:bg-gold-400/15 transition-colors"
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-aurora-400/30 bg-aurora-400/10 py-3 text-base font-medium text-aurora-600 hover:bg-aurora-400/15 transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
@@ -425,7 +425,7 @@ export default function RenderStatusPage() {
         <h3 className="text-sm font-medium text-ink-muted mb-2">Values used</h3>
         <div>
           {Object.entries(job.field_values).map(([key, val]) => (
-            <div key={key} className="flex justify-between gap-4 text-sm border-b border-ivory-line py-2">
+            <div key={key} className="flex justify-between gap-4 text-sm border-b border-lumen-line py-2">
               <span className="text-ink-muted flex-shrink-0">{key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</span>
               <span className="font-medium text-ink text-right break-all">{val}</span>
             </div>
@@ -436,7 +436,7 @@ export default function RenderStatusPage() {
       <div className="text-center mt-6 mb-8">
         <Link
           to="/my-orders"
-          className="text-gold-600 hover:text-gold-600 font-medium"
+          className="text-aurora-600 hover:text-aurora-600 font-medium"
         >
           View all orders
         </Link>

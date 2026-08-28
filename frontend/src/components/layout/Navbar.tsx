@@ -54,8 +54,8 @@ export default function Navbar() {
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     [
-      "inv-label transition-colors duration-200 hover:text-ivory-ink",
-      isActive ? "text-ivory-ink" : "text-ivory-muted",
+      "inv-label transition-colors duration-200 hover:text-lumen-ink",
+      isActive ? "text-lumen-ink" : "text-lumen-muted",
     ].join(" ");
 
   return (
@@ -64,19 +64,21 @@ export default function Navbar() {
         className={[
           "sticky top-0 z-50 transition-colors duration-500",
           solid
-            ? "border-b border-ivory-line bg-ivory-page/90 shadow-[0_1px_0_rgba(231,220,201,0.6)] backdrop-blur-xl"
-            : "border-b border-transparent bg-ivory-page",
+            ? "border-b border-lumen-line/70 bg-lumen-page/70 shadow-[0_8px_24px_-18px_rgba(23,20,42,0.5)] backdrop-blur-xl backdrop-saturate-150"
+            // Transparent at the top of the page so the drifting colour field
+            // runs behind the header instead of being cut off by a white band.
+            : "border-b border-transparent bg-transparent",
         ].join(" ")}
       >
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 py-4 sm:px-8">
           {/* Wordmark. Deliberately typographic rather than the old raster
               logo: the identity is still a placeholder, and swapping a string
               in lib/site.ts is the whole job when the real one lands. */}
-          <Link to="/" className="group flex items-baseline gap-2.5">
-            <span className="inv-display text-[22px] text-ivory-ink sm:text-[26px]">
+          <Link to="/" className="group flex min-h-11 items-center gap-2.5">
+            <span className="inv-display text-[22px] text-lumen-ink sm:text-[26px]">
               {SITE_NAME}
             </span>
-            <span className="hidden h-1.5 w-1.5 rounded-full bg-gold-400 transition-opacity duration-300 group-hover:opacity-100 sm:block sm:opacity-40" />
+            <span className="hidden h-1.5 w-1.5 rounded-full bg-aurora-400 transition-opacity duration-300 group-hover:opacity-100 sm:block sm:opacity-40" />
           </Link>
 
           <div className="hidden items-center gap-8 md:flex">
@@ -97,7 +99,7 @@ export default function Navbar() {
                 >
                   <Avatar user={user} />
                   <svg
-                    className={`h-3 w-3 text-ivory-muted transition-transform duration-200 ${profileMenuOpen ? "rotate-180" : ""}`}
+                    className={`h-3 w-3 text-lumen-muted transition-transform duration-200 ${profileMenuOpen ? "rotate-180" : ""}`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -115,7 +117,7 @@ export default function Navbar() {
                       to="/profile"
                       role="menuitem"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="block px-4 py-2.5 text-sm text-ivory-ink transition-colors hover:bg-ivory-veil"
+                      className="block px-4 py-2.5 text-sm text-lumen-ink transition-colors hover:bg-lumen-veil"
                     >
                       Profile
                     </Link>
@@ -125,7 +127,7 @@ export default function Navbar() {
                         setProfileMenuOpen(false);
                         logout();
                       }}
-                      className="w-full px-4 py-2.5 text-left text-sm text-rose-400 transition-colors hover:bg-ivory-veil"
+                      className="w-full px-4 py-2.5 text-left text-sm text-rose-400 transition-colors hover:bg-lumen-veil"
                     >
                       Sign out
                     </button>
@@ -133,12 +135,12 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <button onClick={() => openAuthModal()} className="inv-label hover:text-ivory-ink">
+              <button onClick={() => openAuthModal()} className="inv-label hover:text-lumen-ink">
                 Sign in
               </button>
             )}
 
-            <Link to="/templates" className="btn-gold">
+            <Link to="/templates" className="btn-aurora">
               Start a film
             </Link>
           </div>
@@ -148,7 +150,9 @@ export default function Navbar() {
             <button
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="-mr-1 p-1.5 text-ivory-ink"
+              /* 44px of touchable area around a 20px mark — the rules stay
+                 hairline, the target does not. */
+              className="-mr-2 flex h-11 w-11 flex-col items-center justify-center text-lumen-ink"
             >
               {/* Two rules, not three — quieter than a standard hamburger and
                   in keeping with the hairline language everywhere else. */}
@@ -171,12 +175,12 @@ function Avatar({ user }: { user: { avatar_url?: string | null; full_name?: stri
         src={user.avatar_url}
         alt={user.full_name || "Account"}
         referrerPolicy="no-referrer"
-        className="h-8 w-8 rounded-full object-cover ring-1 ring-ivory-line"
+        className="h-8 w-8 rounded-full object-cover ring-1 ring-lumen-line"
       />
     );
   }
   return (
-    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-ivory-veil text-xs font-semibold text-gold-600 ring-1 ring-ivory-line">
+    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-lumen-veil text-xs font-semibold text-aurora-600 ring-1 ring-lumen-line">
       {user.first_name?.charAt(0)?.toUpperCase() || user.full_name?.charAt(0)?.toUpperCase() || "U"}
     </div>
   );

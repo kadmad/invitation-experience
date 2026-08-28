@@ -38,17 +38,29 @@ is a deliberate placeholder until the new identity lands.
 
 The storefront has been rebuilt and no longer resembles invitation-video's.
 
-**Look** — warm ivory paper, gold leaf and an engraved garamond, scoped
-entirely to one class, `.theme-invite`, which `PageLayout` puts on the customer
-tree and nothing else. It works by re-pointing the same semantic CSS variables
-the components already use (`--c-page`, `--c-surface`, `--c-ink`, `--c-edge`…),
-so pages that were already tokenised picked it up without being rewritten. The
-admin console is a top-level sibling route, never renders inside that subtree,
-and therefore keeps invitation-video's light SaaS palette — **that isolation is
-why admin fixes stay portable, so never restyle a shared class outside the
-`.theme-invite` scope.** Tokens: `ivory.*` (grounds/ink), `gold.*` (the accent),
-`jade.*` (used sparingly), `font-display` (Cormorant Garamond) and the `inv-*`
-component classes.
+**Look** — luminous porcelain lit from behind by a slow-drifting colour field,
+with a marigold/rose/iris gradient as the single accent and a modern
+high-contrast serif (Fraunces) for display. Scoped entirely to one class,
+`.theme-invite`, which `PageLayout` puts on the customer tree and nothing else.
+It works by re-pointing the same semantic CSS variables the components already
+use (`--c-page`, `--c-surface`, `--c-ink`, `--c-edge`…), so pages that were
+already tokenised picked it up without being rewritten. The admin console is a
+top-level sibling route, never renders inside that subtree, and therefore keeps
+invitation-video's light SaaS palette — **that isolation is why admin fixes
+stay portable, so never restyle a shared class outside the `.theme-invite`
+scope.** Tokens: `lumen.*` (grounds/ink), `aurora.*` (the accent),
+`iris.*`/`saffron.*` (the gradient's cool and warm ends), `font-display` and
+the `inv-*` component classes.
+
+The page is meant to feel lit rather than printed, and that comes from three
+places, all cheap: `.aurora-field` in `index.css` (three blurred blobs on
+different periods, fixed, transform-only, `z-0` under a `z-10` shell);
+`--grad-accent`, declared once and used by `.btn-aurora` and
+`.inv-gradient-text` so a button, a rule and a glow are the same light; and
+hover states that lift and tint their shadow with the accent instead of going
+grey. All of it collapses under `prefers-reduced-motion`. There is no grain
+layer any more — a multiply noise texture is what made the previous theme read
+as old paper.
 
 **Flow** — there is no form. `/editor/:slug` is the studio
 (`pages/StudioPage.tsx`): the film fills the page and the customer taps the
@@ -59,6 +71,15 @@ purpose; the canvas took its width.
   text block, and the transport. `blockGeometry.ts` mirrors
   `AnimatedTextBlock`'s placement maths to position them; if that composition's
   positioning changes, this follows.
+- **A line is only ever boxed while it is being edited.** The hit targets draw
+  nothing at rest — a permanent outline round every line turns the film, the
+  thing being sold, into a form, and it is still there while the customer is
+  only watching. Discovery instead comes from a single 2.6s outline when the
+  film first settles (`hinting`), plus a hover outline defined as
+  `.studio-hit:hover` in `index.css` **under `@media (hover: hover) and
+  (pointer: fine)`** — a tap on a phone leaves the element in `:hover`, so as a
+  Tailwind `hover:` utility it left a box on the line after the customer had
+  finished with it.
 - `OnFrameEditor.tsx` is the editing surface, drawn at the block's own position
   **in the block's own typography** — family, size, colour, alignment, tracking
   and weight, read off the same props fed to the Player, so the field cannot
@@ -66,7 +87,10 @@ purpose; the canvas took its width.
   `AnimatedTextBlock`'s (down to `sans-serif`) or the two disagree on screen.
   The field carries a scrim chosen from the *opposite* end of the text colour's
   luminance, because a block colour picked for artwork is often unreadable as
-  an input.
+  an input. Opening it puts the caret at the **end** of the existing text, not
+  a select-all: the first keystroke must not wipe a name the customer only
+  wanted to fix a letter of. Its font size floors at 16px because iOS zooms the
+  page in on a smaller field and throws the frame off-screen mid-edit.
 - Three shapes: a block that is only one tag edits inline; a block mixing
   static text with tags gets one labelled on-frame field per tag; a tagless
   block writes a whole-line override — which enters advanced mode and therefore
@@ -98,6 +122,15 @@ Behaviours that look like bugs and are not:
   than under the field, where they covered the next line's hit target;
 - `--stage-h` (index.css) caps the film's height per breakpoint so the
   transport and the render button stay above the fold.
+
+The customer surface is designed phone-first and every change to it should be
+checked at 390px before 1440px. What that costs elsewhere, so it is not
+undone by accident: the landing hero reorders on a phone (the grid children use
+`order-*` via a `contents`/`lg:block` wrapper) so the film sits between the
+headline and the copy instead of a screen below it; the watch hint rides inside
+the pinned order bar rather than taking a row above it; the scrub bar is 44px
+tall so the line marks inside it are thumb-sized, with a 10px dot inside a
+36×44 target; and the pinned bar pads with `env(safe-area-inset-bottom)`.
 
 **Image blocks are not rendered.** Nothing in `backend/app/workers` reads
 `image_blocks`, so a customer's uploaded photo never reaches the MP4. The
