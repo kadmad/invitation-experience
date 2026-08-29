@@ -1017,7 +1017,7 @@ export default function StudioPage() {
       />
 
       {/* The two things a customer reaches for while looking at their
-          invitation — swap the track, send it for approval — are buttons here
+          invitation — swap the track, share it with family — are buttons here
           rather than tabs inside a panel. Photos and venue stay behind "More",
           which only exists for templates that have either. */}
       <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-6">

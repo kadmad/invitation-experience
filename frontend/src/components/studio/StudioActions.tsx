@@ -73,14 +73,14 @@ export default function StudioActions(p: Props) {
             type="button"
             onClick={share}
             disabled={p.sharing}
-            aria-label="Share on WhatsApp"
-            title="Share on WhatsApp for approval"
+            aria-label="Share with family on WhatsApp"
+            title="Send it to family and friends before you order"
             /* Icon-only on a phone: with the label it wrapped onto its own
                line, and that second row collided with the pinned order bar. */
             className="inline-flex min-h-11 w-11 items-center justify-center gap-2 rounded-full border border-[#25D366]/35 bg-[#25D366]/10 text-[14px] font-medium text-[#128C4A] transition-all duration-200 hover:bg-[#25D366] hover:text-white hover:shadow-[0_8px_20px_-8px_rgba(37,211,102,0.9)] disabled:opacity-50 sm:w-auto sm:px-4"
           >
             <WhatsAppIcon />
-            <span className="hidden sm:inline">{p.sharing ? "Preparing…" : "Send for approval"}</span>
+            <span className="hidden sm:inline">{p.sharing ? "Preparing…" : "Share with family"}</span>
           </button>
 
           {p.hasMoreOptions && (

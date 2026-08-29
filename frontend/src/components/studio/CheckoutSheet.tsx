@@ -111,7 +111,7 @@ export default function CheckoutSheet({
               rel="noopener noreferrer"
               className="btn-brand-outline mt-6 block text-center"
             >
-              Get family approval first
+              Share with family first
             </a>
             <p className="mt-2 text-center text-[11px] text-lumen-muted">
               Only the video is shared — your details stay private

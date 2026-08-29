@@ -242,6 +242,16 @@ export default function StudioStage({
     return () => clearTimeout(t);
   }, [previewReady, interactive, playing, visible.length]);
 
+  /* Once a line has been opened, the hint has done its job. Without this it
+     fired *after* the customer's first edit — the film is paused on a line at
+     exactly that moment — putting an outline around words they had just
+     finished typing into. */
+  useEffect(() => {
+    if (!selectedBlockId) return;
+    hintArmed.current = true;
+    setHinting(false);
+  }, [selectedBlockId]);
+
   if (!template) return null;
 
   const scale = frameWidth > 0 ? frameWidth / template.width : 0;
