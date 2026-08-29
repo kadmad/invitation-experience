@@ -7,9 +7,9 @@
 > copy in `frontend/src/lib/site.ts` are inherited and meant to be replaced.
 > See `CLAUDE.md` for what is fair game to change and what is not.
 
-Customers pick a video invitation template, tap the words directly on the
-playing film to type their own names and dates, pay, and get back a rendered
-MP4 (plus an optional PDF card). Admins author the templates in-app by placing
+Customers pick a video invitation design, tap the words directly on the playing
+video to type their own names and dates, pay, and get back a rendered MP4 (plus
+an optional PDF card). Admins author the templates in-app by placing
 animated text/image blocks over an uploaded source video.
 
 Stack: FastAPI + Celery + Remotion (Node renderer sidecar) + React/Vite +

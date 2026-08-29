@@ -38,19 +38,26 @@ is a deliberate placeholder until the new identity lands.
 
 The storefront has been rebuilt and no longer resembles invitation-video's.
 
-**Look** — luminous porcelain lit from behind by a slow-drifting colour field,
-with a marigold/rose/iris gradient as the single accent and a modern
-high-contrast serif (Fraunces) for display. Scoped entirely to one class,
-`.theme-invite`, which `PageLayout` puts on the customer tree and nothing else.
-It works by re-pointing the same semantic CSS variables the components already
-use (`--c-page`, `--c-surface`, `--c-ink`, `--c-edge`…), so pages that were
-already tokenised picked it up without being rewritten. The admin console is a
+**Look** — warm ivory lit from behind by a slow-drifting colour field, in the
+register Indian invitations actually use: marigold into kumkum rose into wine,
+with gold kept as a hairline rather than a fill, and a modern high-contrast
+serif (Fraunces) for display. Scoped entirely to one class, `.theme-invite`,
+which `PageLayout` puts on the customer tree and nothing else. It works by
+re-pointing the same semantic CSS variables the components already use
+(`--c-page`, `--c-surface`, `--c-ink`, `--c-edge`…), so pages that were already
+tokenised picked it up without being rewritten. The admin console is a
 top-level sibling route, never renders inside that subtree, and therefore keeps
 invitation-video's light SaaS palette — **that isolation is why admin fixes
 stay portable, so never restyle a shared class outside the `.theme-invite`
-scope.** Tokens: `lumen.*` (grounds/ink), `aurora.*` (the accent),
-`iris.*`/`saffron.*` (the gradient's cool and warm ends), `font-display` and
-the `inv-*` component classes.
+scope.** Tokens: `lumen.*` (grounds/ink), `aurora.*` (kumkum rose, the primary
+accent), `wine.*` (the deep end), `saffron.*` (marigold), `leaf.*` (the
+metallic), `font-display` and the `inv-*` component classes.
+
+The palette follows how these palettes are actually built — one primary, one or
+two accents, one metallic — not a product gradient. The violet that was here
+before read as a SaaS brand rather than a wedding, which is the same reason
+`leaf.*` is only ever a hairline or a rule: real gold on a screen is a thin line
+catching light, never a yellow block.
 
 The page is meant to feel lit rather than printed, and that comes from three
 places, all cheap: `.aurora-field` in `index.css` (three blurred blobs on
@@ -59,8 +66,16 @@ different periods, fixed, transform-only, `z-0` under a `z-10` shell);
 `.inv-gradient-text` so a button, a rule and a glow are the same light; and
 hover states that lift and tint their shadow with the accent instead of going
 grey. All of it collapses under `prefers-reduced-motion`. There is no grain
-layer any more — a multiply noise texture is what made the previous theme read
-as old paper.
+layer — a multiply noise texture is what made an earlier version of this theme
+read as old paper.
+
+**Words** — the customer surface uses the vocabulary this market searches in:
+*video invitation*, *design*, *customise*, *save the date*, *share on WhatsApp*.
+It deliberately does **not** use the film/cinema metaphor an earlier pass was
+written in (*film*, *reel*, *now showing*, *final cut*) — nobody looking for a
+wedding invitation calls it a film, and those words cost search traffic as well
+as recognition. `Filmstrip.tsx` / `FilmTile.tsx` keep their filenames; the
+identifiers are internal, the copy inside them is not.
 
 **Flow** — there is no form. `/editor/:slug` is the studio
 (`pages/StudioPage.tsx`): the film fills the page and the customer taps the

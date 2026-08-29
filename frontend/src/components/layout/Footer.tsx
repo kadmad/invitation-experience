@@ -32,7 +32,7 @@ export default function Footer() {
         <Link to="/templates" className="group block">
           <p className="inv-label mb-4">The next one is yours</p>
           <h2 className="inv-display text-[13vw] leading-[0.85] text-lumen-ink transition-colors duration-500 group-hover:text-aurora-600 sm:text-[9vw]">
-            Start a film
+            Create invitation
           </h2>
         </Link>
 

@@ -73,7 +73,7 @@ export default function ExtrasPanel(p: Props) {
               <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-lumen-line px-4 py-8 text-center transition-colors hover:border-aurora-400/60">
                 <span className="text-sm text-lumen-ink">Use your own track</span>
                 <span className="mt-1 text-xs text-lumen-muted">
-                  Replaces the film's audio. Must be at least {formatMmSs(p.videoDurationSeconds)} long.
+                  Replaces the invitation's audio. Must be at least {formatMmSs(p.videoDurationSeconds)} long.
                 </span>
                 <input type="file" accept="audio/*" className="hidden" onChange={p.onMusicFileSelect} />
               </label>
@@ -103,7 +103,7 @@ export default function ExtrasPanel(p: Props) {
                             <div
                               className="pointer-events-none absolute top-0 flex flex-col items-center"
                               style={{ left: `${limitPct}%`, transform: "translateX(-50%)" }}
-                              title="The track can't start any later — it would run out before the film ends"
+                              title="The track can't start any later — it would run out before the invitation ends"
                             >
                               <div className="h-2 w-px bg-rose-400" />
                             </div>
@@ -208,12 +208,12 @@ export default function ExtrasPanel(p: Props) {
         {tab === "share" && (
           <div>
             <p className="text-sm leading-relaxed text-lumen-muted">
-              Send the film to family before you pay. Only the video is shared — none of your account
+              Send it to family before you pay. Only the video is shared — none of your account
               details go with it.
             </p>
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
-                `Please have a look at our invitation film and tell me if it looks right:\n${p.previewLink}`,
+                `Please have a look at our invitation and tell me if it looks right:\n${p.previewLink}`,
               )}`}
               target="_blank"
               rel="noopener noreferrer"

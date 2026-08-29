@@ -15,7 +15,7 @@ import type { Category, Template } from "@/types";
 const FAQS = [
   {
     q: "How long does it take to get my video?",
-    a: "Most films are delivered within minutes of payment. You get a link on WhatsApp the moment the render finishes, and it also waits for you under Orders.",
+    a: "Most invitations are delivered within minutes of payment. You get a link on WhatsApp the moment the render finishes, and it also waits for you under Orders.",
   },
   {
     q: "Can I write in Hindi or Gujarati?",
@@ -27,7 +27,7 @@ const FAQS = [
   },
   {
     q: "Can I see it before I pay?",
-    a: "The studio plays your real film with your real words in it, before any payment. You can also share that preview with family for approval — only the video is shared, never your account.",
+    a: "You see your real invitation with your real words in it, before any payment. You can also share that preview with family for approval — only the video is shared, never your account.",
   },
   {
     q: "Can I change something after ordering?",
@@ -38,18 +38,18 @@ const FAQS = [
 const STEPS = [
   {
     n: "01",
-    title: "Pick the film",
-    body: "Every template in the gallery is a finished film, made by designers. Choose the one that feels like your day.",
+    title: "Choose a design",
+    body: "Every design in the gallery is a finished video invitation, made by designers. Choose the one that suits your occasion.",
   },
   {
     n: "02",
-    title: "Type on the frame",
-    body: "No forms. Click any words on the video itself and type over them — the film updates as you type, in English, Hindi or Gujarati.",
+    title: "Add your details",
+    body: "No forms. Tap any words on the video itself and type over them — your invitation updates as you type, in English, Hindi or Gujarati.",
   },
   {
     n: "03",
-    title: "Take it home",
-    body: "Pay once and the full-quality film lands on your phone in minutes, with a printable card to match.",
+    title: "Share it",
+    body: "Pay once and the full-quality video lands on your phone in minutes, ready for WhatsApp, with a printable card to match.",
   },
 ];
 
@@ -63,9 +63,9 @@ export default function LandingPage() {
   }, []);
 
   useSeo({
-    title: `${SITE_NAME} — Video invitations you edit on the film itself`,
+    title: `${SITE_NAME} — Video invitations you customise on the video itself`,
     description:
-      "Choose a designed invitation film, click the words on the video and type your own names, date and venue in English, Hindi or Gujarati. Full-HD video and a printable card in minutes.",
+      "Choose a video invitation design, tap the words on the video and type your own names, date and venue in English, Hindi or Gujarati. Full-HD video and a printable card in minutes.",
     path: "/",
     jsonLd: {
       "@context": "https://schema.org",
@@ -93,19 +93,19 @@ export default function LandingPage() {
     <>
       <Hero featured={featured} />
 
-      {/* ── Now showing ───────────────────────────────────────────────────
-          A horizontal rail rather than a grid: the landing page is a trailer
-          for the gallery, not the gallery itself. */}
+      {/* ── Popular designs ───────────────────────────────────────────────
+          A horizontal rail rather than a grid: the landing page is a taste of
+          the gallery, not the gallery itself. */}
       <section className="border-t border-lumen-line py-16 sm:py-20">
         <div className="mx-auto flex max-w-[1600px] items-end justify-between px-5 sm:px-8">
           <div>
-            <p className="inv-label">Now showing</p>
+            <p className="inv-label">Popular designs</p>
             <h2 className="inv-display mt-3 text-[40px] text-lumen-ink sm:text-[56px]">
-              Films for every occasion
+              Invitations for every occasion
             </h2>
           </div>
           <Link to="/templates" className="inv-label hidden shrink-0 pb-3 hover:text-lumen-ink sm:block">
-            All films →
+            View all designs →
           </Link>
         </div>
 
@@ -121,7 +121,7 @@ export default function LandingPage() {
 
         <div className="mx-auto mt-8 max-w-[1600px] px-5 sm:hidden sm:px-8">
           <Link to="/templates" className="btn-brand-outline inline-block">
-            All films
+            View all designs
           </Link>
         </div>
       </section>
@@ -129,7 +129,7 @@ export default function LandingPage() {
       {/* ── How it plays ─────────────────────────────────────────────────── */}
       <section className="border-t border-lumen-line py-16 sm:py-20">
         <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
-          <p className="inv-label">How it plays</p>
+          <p className="inv-label">How it works</p>
           <div className="mt-10 grid gap-px border border-lumen-line bg-lumen-line sm:grid-cols-3">
             {STEPS.map((s) => (
               <div key={s.n} className="bg-lumen-surface p-8 sm:p-10">
@@ -172,12 +172,12 @@ export default function LandingPage() {
           <h2 className="inv-display text-[40px] leading-[0.95] text-lumen-ink sm:text-[64px]">
             One price.
             <br />
-            The whole reel.
+            Everything included.
           </h2>
           <ul className="space-y-px self-end">
             {[
               ["Full-HD MP4", "1080p, ready for WhatsApp, Instagram or a projector at the venue."],
-              ["Printable card", "A matching PDF card is generated alongside the film where the template has one."],
+              ["Printable card", "A matching PDF card is generated alongside the video where the design has one."],
               ["Three scripts", "English, Hindi and Gujarati, with per-word control over the spelling."],
               ["Your own music", "Swap in a track from your phone and choose the second it starts from."],
             ].map(([title, body]) => (
@@ -261,7 +261,7 @@ function Hero({ featured }: { featured: Template | null }) {
               className="inv-gradient-text block animate-curtain-up italic"
               style={{ animationDelay: "160ms" }}
             >
-              on a film worth sharing.
+              on an invitation worth sharing.
             </span>
           </h1>
 

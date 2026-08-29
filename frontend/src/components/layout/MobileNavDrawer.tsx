@@ -110,7 +110,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
           }}
           className="btn-aurora w-full text-center"
         >
-          Start a film
+          Create invitation
         </button>
       </div>
     </div>

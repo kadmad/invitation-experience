@@ -141,7 +141,7 @@ export default function Navbar() {
             )}
 
             <Link to="/templates" className="btn-aurora">
-              Start a film
+              Create invitation
             </Link>
           </div>
 

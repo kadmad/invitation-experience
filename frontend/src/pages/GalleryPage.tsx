@@ -27,14 +27,14 @@ export default function GalleryPage() {
   const [loading, setLoading] = useState(true);
 
   useSeo({
-    title: "The gallery — invitation films",
+    title: "Video invitation designs",
     description:
-      "Every invitation film we make: weddings, engagements, birthdays and housewarmings. Open any one and type your own names, date and venue straight onto the video.",
+      "Every video invitation we make: weddings, engagements, birthdays and housewarmings. Open any one and type your own names, date and venue straight onto the video.",
     path: "/templates",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: "Invitation film gallery",
+      name: "Video invitation gallery",
       url: `${SITE_URL}/templates`,
       isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
     },
@@ -78,7 +78,7 @@ export default function GalleryPage() {
   return (
     <div className="mx-auto max-w-[1600px] px-5 pb-24 pt-8 sm:px-8 sm:pt-16 lg:pt-28">
       <header className="border-b border-lumen-line pb-10">
-        <p className="inv-label">{activeCategory ? activeCategory.name : "Every film"}</p>
+        <p className="inv-label">{activeCategory ? activeCategory.name : "Every design"}</p>
         <h1 className="inv-display mt-3 text-[clamp(2.4rem,11vw,6rem)] leading-[0.9] text-lumen-ink sm:mt-4">
           {activeCategory ? activeCategory.name : "The gallery"}
         </h1>
@@ -109,7 +109,7 @@ export default function GalleryPage() {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search films"
+          placeholder="Search designs"
           className="input-field w-full border-b border-lumen-line sm:w-56"
         />
       </div>

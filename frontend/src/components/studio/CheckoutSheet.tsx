@@ -76,7 +76,7 @@ export default function CheckoutSheet({
       <div className="relative max-h-[92svh] w-full overflow-y-auto border border-lumen-line bg-lumen-surface sm:max-w-3xl">
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-lumen-line bg-lumen-surface px-6 py-5">
           <div>
-            <p className="inv-label">Final cut</p>
+            <p className="inv-label">Your invitation</p>
             <h2 className="inv-display mt-1.5 text-[28px] text-lumen-ink">{template.name}</h2>
           </div>
           <button onClick={onClose} aria-label="Close" className="relative mt-2 h-5 w-5 text-lumen-muted hover:text-lumen-ink">
@@ -87,7 +87,7 @@ export default function CheckoutSheet({
 
         <div className="grid gap-8 p-6 sm:grid-cols-2">
           <div>
-            <p className="inv-label mb-3">What goes on the film</p>
+            <p className="inv-label mb-3">What goes on the invitation</p>
             {filled.length > 0 ? (
               <dl className="border-t border-lumen-line">
                 {filled.map((tag) => (
@@ -99,13 +99,13 @@ export default function CheckoutSheet({
               </dl>
             ) : (
               <p className="border border-dashed border-lumen-line px-4 py-6 text-center text-sm text-lumen-muted">
-                Nothing typed yet — the film will use the placeholder words.
+                Nothing typed yet — the invitation will use the sample words.
               </p>
             )}
 
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
-                `Please have a look at our invitation film and tell me if it looks right:\n${previewLink}`,
+                `Please have a look at our invitation and tell me if it looks right:\n${previewLink}`,
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -114,7 +114,7 @@ export default function CheckoutSheet({
               Get family approval first
             </a>
             <p className="mt-2 text-center text-[11px] text-lumen-muted">
-              Only the film is shared — your details stay private
+              Only the video is shared — your details stay private
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export default function CheckoutSheet({
                   />
                   <span className="text-sm leading-snug text-lumen-muted">
                     Take ₹{(discountPaise / 100).toFixed(0)} off and let a small mark sit in one
-                    corner of the film
+                    corner of the video
                   </span>
                 </label>
 

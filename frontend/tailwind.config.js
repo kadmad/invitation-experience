@@ -56,57 +56,69 @@ export default {
           900: '#3A322B',
           950: '#2A2420',
         },
-        // Storefront palette — a luminous porcelain ground lit by a live
-        // colour field, rather than printed stationery. Only the customer tree
-        // sees these (they live under .theme-invite); the admin console keeps
-        // the page/surface/ink + primary/accent tokens above unchanged.
+        // Storefront palette — the register Indian invitations actually use:
+        // a warm ivory ground, marigold and deep rose, closed with a wine red.
+        // It follows the way these palettes are built — one primary, one or two
+        // accents, one metallic — rather than a generic product gradient. Only
+        // the customer tree sees these (they live under .theme-invite); the
+        // admin console keeps the page/surface/ink + primary/accent tokens
+        // above unchanged.
         lumen: {
-          page: '#FBFAFD',     // porcelain, faintly cool — the page ground
+          page: '#FDFAF6',     // warm ivory, the page ground
           surface: '#FFFFFF',  // cards / raised panels
-          veil: '#F3F1F9',     // tinted alt surface
-          line: '#E6E3F0',     // hairline rule
-          muted: '#726D89',    // secondary text
-          ink: '#17142A',      // near-black with violet in it
+          veil: '#F8F1E9',     // tinted alt surface
+          line: '#EADFD1',     // hairline rule
+          muted: '#7C6A5E',    // secondary text
+          ink: '#2B1A18',      // near-black, warmed towards maroon
         },
-        // The accent. A saturated rose that survives on porcelain as fill and,
-        // from 600 down, as text. Lightness ordering matches the scale it
-        // replaced, so every existing shade choice keeps its contrast.
+        // The primary accent: kumkum rose. Deep enough to read as a wedding
+        // colour rather than a hot pink, and legible as text from 500 down.
+        // Lightness ordering matches the scale it replaced, so every existing
+        // shade choice keeps its contrast.
         aurora: {
-          50: '#FFF1F6',
-          100: '#FFE1EC',
-          200: '#FFC4DB',
-          300: '#FF9BC0',
-          400: '#FB6BA1',
-          500: '#EE3D82',
-          600: '#D41F68',
-          700: '#A81551',
-          800: '#831242',
-          900: '#640F35',
-          950: '#3B0A1F',
+          50: '#FFF2F4',
+          100: '#FFE2E7',
+          200: '#F9C4CE',
+          300: '#EF97AB',
+          400: '#E06682',
+          500: '#C93A5E',
+          600: '#AC2749',
+          700: '#8B1D3B',
+          800: '#6E1730',
+          900: '#571328',
+          950: '#330A17',
         },
-        // The gradient's cool end. Also the "calm" accent, where rose would
-        // shout: focus rings, quiet chips, secondary marks.
-        iris: {
-          50: '#F1F0FF',
-          100: '#E4E1FF',
-          200: '#CBC6FF',
-          300: '#A9A2FF',
-          400: '#8478FF',
-          500: '#6C5CE7',
-          600: '#5546C9',
-          700: '#4438A0',
-          800: '#372E7E',
-          900: '#2E2765',
+        // The gradient's deep end, and the jewel tone beside the rose. Wine —
+        // maroon with enough depth to sit under gold without muddying.
+        wine: {
+          50: '#FAF0F1',
+          100: '#F2DCE0',
+          200: '#E0B9C1',
+          300: '#C88C9B',
+          400: '#A85A70',
+          500: '#8A2F4C',
+          600: '#711F3C',
+          700: '#5A1730',
+          800: '#471326',
+          900: '#3A1020',
         },
         // The gradient's warm end. Marigold — the one colour every Indian
         // celebration already owns.
         saffron: {
-          100: '#FFF0D2',
-          200: '#FFE0A6',
-          300: '#FFC96B',
-          400: '#FFB238',
-          500: '#F59A0B',
-          600: '#C97A06',
+          100: '#FFF3D9',
+          200: '#FFE3AE',
+          300: '#FBCC72',
+          400: '#F5AE33',
+          500: '#E8900C',
+          600: '#BE710A',
+        },
+        // The metallic. Used as a hairline and a rule, never as a fill — real
+        // gold on a screen is a thin line catching light, not a yellow block.
+        leaf: {
+          200: '#E7D2A4',
+          300: '#D8BC7C',
+          400: '#C9A227',
+          500: '#A8871F',
         },
       },
       fontFamily: {

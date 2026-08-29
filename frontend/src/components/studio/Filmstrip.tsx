@@ -25,7 +25,7 @@ export default function Filmstrip({ templates, currentId, onPick }: Props) {
   return (
     <section className="mt-8 border-t border-lumen-line pt-5 sm:mt-12 sm:pt-6">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="inv-label text-lumen-ink">Try the same words in another film</h2>
+        <h2 className="inv-label text-lumen-ink">Try these details in another design</h2>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}

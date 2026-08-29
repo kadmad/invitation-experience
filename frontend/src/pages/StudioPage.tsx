@@ -525,7 +525,7 @@ export default function StudioPage() {
       }
       if (duration < videoDurationSeconds) {
         setMusicError(
-          `That track is ${formatMmSs(duration)} long — needs to be at least ${formatMmSs(videoDurationSeconds)} (the film's length).`,
+          `That track is ${formatMmSs(duration)} long — needs to be at least ${formatMmSs(videoDurationSeconds)} (the invitation's length).`,
         );
         URL.revokeObjectURL(objectUrl);
         return;
@@ -774,7 +774,7 @@ export default function StudioPage() {
   const seoDescription =
     template?.seo_description ||
     (seoName
-      ? `Personalise the ${seoName} video invitation online — type your names, date and venue straight onto the film in English, Hindi or Gujarati, then download an HD video and PDF card in minutes.`
+      ? `Personalise the ${seoName} video invitation online — type your names, date and venue straight onto the video in English, Hindi or Gujarati, then download an HD video and PDF card in minutes.`
       : SITE_DESCRIPTION);
   const seoImage =
     template?.thumbnail_key && template?.slug
@@ -815,7 +815,7 @@ export default function StudioPage() {
   if (!template) {
     return (
       <div className="flex min-h-[70svh] items-center justify-center">
-        <p className="inv-label animate-accent-pulse">Threading the reel</p>
+        <p className="inv-label animate-accent-pulse">Opening your invitation</p>
       </div>
     );
   }
@@ -858,7 +858,7 @@ export default function StudioPage() {
           {editingRender ? `Editing — ${template.name}` : template.name}
         </h1>
         <p className="mt-0.5 text-[12px] text-lumen-muted sm:mt-1 sm:text-[13px]">
-          Tap the words on the invitation to change them
+          Tap the words on the video to change them
         </p>
       </header>
 
@@ -1004,7 +1004,7 @@ function OrderButton({
           : "Save changes"
         : submitting
           ? "Processing…"
-          : `Order this film — ₹${(finalPaise / 100).toFixed(0)}`}
+          : `Get this invitation — ₹${(finalPaise / 100).toFixed(0)}`}
     </button>
   );
 }
