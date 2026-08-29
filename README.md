@@ -2,20 +2,79 @@
 
 > **Status:** this repo is a copy of the `invitation-video` stack, kept
 > functionally identical on the backend/admin/renderer side. The
-> customer-facing pages, flow and branding are being redesigned — the
-> ones here are still the originals. See `CLAUDE.md` for what is fair
-> game to change and what is not.
+> customer-facing pages and flow have been rebuilt (see "the studio" in
+> `CLAUDE.md`); the **branding is still a placeholder** — name, domain and
+> copy in `frontend/src/lib/site.ts` are inherited and meant to be replaced.
+> See `CLAUDE.md` for what is fair game to change and what is not.
 
-Customers pick a video invitation template, fill their own names/dates into it
-in a browser editor, pay, and get back a rendered MP4 (plus an optional PDF
-card). Admins author the templates in-app by placing animated text/image blocks
-over an uploaded source video.
+Customers pick a video invitation template, tap the words directly on the
+playing film to type their own names and dates, pay, and get back a rendered
+MP4 (plus an optional PDF card). Admins author the templates in-app by placing
+animated text/image blocks over an uploaded source video.
 
 Stack: FastAPI + Celery + Remotion (Node renderer sidecar) + React/Vite +
 Postgres + Redis + MinIO (Cloudflare R2 in production). Everything runs in
 Docker Compose.
 
 ---
+
+## Start the project
+
+Already set up? This is the whole thing:
+
+```bash
+make up          # start all seven services
+make ps          # confirm they are up
+```
+
+First run of the day takes ~30 s for the backend to answer and ~60 s for the
+renderer to finish bundling Remotion. Then:
+
+| URL | What |
+|---|---|
+| http://localhost:5273 | Customer site |
+| http://localhost:5273/admin | Admin console |
+| http://localhost:8100/docs | FastAPI interactive API docs |
+| http://localhost:9011 | MinIO console (`minioadmin` / `minioadmin123`) |
+
+Check it really came up — `make ps` reports the container state, not whether the
+app answers:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:5273/   # 200
+curl -s http://localhost:8100/api/templates/                      # published templates
+```
+
+Stopping:
+
+```bash
+make down     # stop the stack, keep the database and uploads
+make clean    # down -v — also wipes Postgres and MinIO volumes
+```
+
+`make clean` is the destructive one: it deletes every template, render and
+uploaded video in the local stack. After it you need `make migrate` and
+`make seed` again (see [First-time setup](#first-time-setup)).
+
+If this is a fresh clone, or `make up` fails on a missing `.env`, go to
+[First-time setup](#first-time-setup) first.
+
+### Ports
+
+Every published port is shifted from `invitation-video`'s so both products can
+run on one machine at once. Container-internal ports are unchanged.
+
+| Service | Host | Container |
+|---|---|---|
+| frontend | 5273 | 5173 |
+| backend | 8100 | 8000 |
+| renderer | 3201 | 3100 |
+| MinIO API / console | 9010 / 9011 | 9000 / 9001 |
+| Postgres | 5433 | 5432 |
+| Redis | 6380 | 6379 |
+
+Postgres on 5433 is the database port, not a web page — opening it in a browser
+gets you nothing. The site is 5273.
 
 ## Prerequisites
 
@@ -122,6 +181,22 @@ make clean              # down -v — wipes the database and MinIO volumes
 Backend and frontend both hot-reload from bind-mounted source; you rarely need
 `make build`. Rebuild when Python or npm dependencies change.
 
+Two exceptions to hot-reload, both of which look like your edit did nothing:
+
+- **`tailwind.config.js`** — Vite keeps the old config in memory and the dev
+  server starts erroring on classes that do exist (`The 'bg-…' class does not
+  exist`). `make restart-frontend`.
+- **`.env`** — read at container start. `make restart-backend`.
+
+Typecheck and production build of the frontend, from `frontend/` on the host
+(this is the only static check in the repo — there is no test suite or linter
+config):
+
+```bash
+npm ci          # first time only
+npm run build   # tsc -b && vite build
+```
+
 ### Database migrations
 
 ```bash
@@ -167,8 +242,8 @@ make down-worker
 
 It drains the queue oldest-first as soon as it connects, no admin click needed,
 and several machines can run it at once. It uses its own Compose project name
-(`prod-worker`), so it coexists with the normal dev stack instead of replacing
-it — but note the two admin panels look at different databases: `:5273/admin` is
+(`prod-worker-experience`), so it coexists with the normal dev stack instead of
+replacing it — but note the two admin panels look at different databases: `:5273/admin` is
 local data, `:5274/admin` is production.
 
 ## Deploying
