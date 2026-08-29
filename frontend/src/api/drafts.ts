@@ -64,10 +64,18 @@ export function getGuestDraft(templateId: string): DraftData | null {
   return getGuestDrafts()[templateId] || null;
 }
 
+/** Where a signed-out customer's work lives — which, before anyone signs up, is
+ *  everywhere it lives. A write that throws (private browsing, a full quota)
+ *  must not take the studio down with it: losing the draft is bad, losing the
+ *  page mid-edit is worse. */
 export function saveGuestDraft(templateId: string, draft: DraftData): void {
-  const all = getGuestDrafts();
-  all[templateId] = draft;
-  localStorage.setItem(DRAFT_KEY, JSON.stringify(all));
+  try {
+    const all = getGuestDrafts();
+    all[templateId] = draft;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(all));
+  } catch {
+    /* nothing useful to do — the next save will try again */
+  }
 }
 
 export function deleteGuestDraft(templateId: string): void {

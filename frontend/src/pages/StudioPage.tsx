@@ -142,9 +142,18 @@ export default function StudioPage() {
     const state = useEditorStore.getState();
     if (!state.template || !draftApplied.current) return;
 
-    const hasValues = Object.values(state.fieldValues).some((v) => v.trim());
-    const hasBlockOverrides = Object.values(state.blockOverrides).some((v) => v.trim());
-    if (!hasValues && !hasBlockOverrides) return;
+    /* Anything the customer chose counts as work worth keeping, not just typed
+       words: a spelling picked from the alternatives, a font, a colour, or
+       having switched to rewriting every line. Guarding on typed text alone
+       meant those were silently never written, and a refresh lost them. */
+    const worthSaving =
+      Object.values(state.fieldValues).some((v) => v.trim()) ||
+      Object.values(state.blockOverrides).some((v) => v.trim()) ||
+      Object.keys(state.translitChoices).length > 0 ||
+      Object.keys(state.textColorOverrides).length > 0 ||
+      state.editorMode === "advanced" ||
+      !!state.font;
+    if (!worthSaving) return;
 
     const draftData: {
       field_values: Record<string, string>;
