@@ -8,6 +8,7 @@ import { useSeo } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import FilmTile from "@/components/storefront/FilmTile";
 import type { Category, Template } from "@/types";
+import { track } from "@/lib/funnel";
 
 /** Landing FAQ. Kept next to the JSX that renders it so the visible copy and
  *  the FAQPage structured data can never drift apart — mismatched answers are
@@ -54,6 +55,10 @@ const STEPS = [
 ];
 
 export default function LandingPage() {
+  useEffect(() => {
+    track("landing_view");
+  }, []);
+
   const [templates, setTemplates] = useState<Template[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 

@@ -1,4 +1,5 @@
 import MusicPicker from "./MusicPicker";
+import { track } from "@/lib/funnel";
 
 interface Props {
   /** Track the customer picked, if any. */
@@ -38,6 +39,7 @@ export default function StudioActions(p: Props) {
    * opened in a promise callback is no longer part of the user's gesture and
    * gets blocked. */
   const share = async () => {
+    track("share_clicked");
     const w = window.open("", "_blank");
     const url = await p.onShare();
     const text = encodeURIComponent(

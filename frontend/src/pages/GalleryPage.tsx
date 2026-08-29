@@ -7,6 +7,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { DUMMY_TEMPLATES } from "@/lib/dummyTemplates";
 import FilmTile from "@/components/storefront/FilmTile";
 import type { Category, Template } from "@/types";
+import { track } from "@/lib/funnel";
 
 /**
  * The gallery. One wall of moving film, filtered by occasion — the browse
@@ -19,6 +20,10 @@ import type { Category, Template } from "@/types";
  * straight into it.
  */
 export default function GalleryPage() {
+  useEffect(() => {
+    track("gallery_view");
+  }, []);
+
   const [params, setParams] = useSearchParams();
   const categorySlug = params.get("category") ?? "";
   const [search, setSearch] = useState("");

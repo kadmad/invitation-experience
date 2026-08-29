@@ -379,3 +379,37 @@ class AdminTemplateDetailResponse(AdminTemplateListResponse):
     image_blocks: list[ImageBlockResponse]
 
     model_config = {"from_attributes": True}
+
+
+# ── behavioural funnel (admin dashboard) ─────────────────────────────────────
+
+class FunnelStep(BaseModel):
+    key: str
+    label: str
+    visitors: int
+
+
+class FunnelTemplateRow(BaseModel):
+    template_id: uuid.UUID | None
+    template_name: str
+    slug: str | None
+    opened: int
+    played: int
+    watched_10s: int
+    completed: int
+    edited: int
+    fields_complete: int
+    shared: int
+    checkout_opened: int
+    paid: int
+    # The two drop-offs worth acting on.
+    filled_but_no_checkout: int
+    checkout_but_no_payment: int
+
+
+class FunnelSummary(BaseModel):
+    days: int
+    steps: list[FunnelStep]
+    templates: list[FunnelTemplateRow]
+    total_visitors: int
+    signed_in_visitors: int

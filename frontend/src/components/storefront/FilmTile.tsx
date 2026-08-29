@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { API_URL } from "@/api/client";
 import { getTemplateVideoSrc } from "@/lib/templateVideo";
 import type { Template } from "@/types";
+import { track } from "@/lib/funnel";
 
 interface Props {
   template: Template;
@@ -72,6 +73,7 @@ export default function FilmTile({ template: t, index = 0, className = "", showP
     <Link
       ref={wrapRef}
       to={`/editor/${t.slug}`}
+      onClick={() => track("template_click", { templateId: t.id })}
       className={`group block h-full ${className}`}
       style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}
     >

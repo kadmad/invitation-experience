@@ -8,6 +8,7 @@ import OnFrameEditor, { type FrameTypography } from "./OnFrameEditor";
 import PreviewWatermark from "./PreviewWatermark";
 import type { WordCandidates } from "@/components/common/TranslitWord";
 import type { TextBlock } from "@/types";
+import { track } from "@/lib/funnel";
 
 interface Props {
   selectedBlockId: string | null;
@@ -88,7 +89,10 @@ export default function StudioStage({
     const p = playerRef.current;
     if (!p) return;
     const onFrame = (e: { detail: { frame: number } }) => setFrame(e.detail.frame);
-    const onPlay = () => setPlaying(true);
+    const onPlay = () => {
+      setPlaying(true);
+      if (interactive) track("preview_play", { templateId: template?.id });
+    };
     const onPause = () => setPlaying(false);
     p.addEventListener("frameupdate", onFrame);
     // `frameupdate` only fires while frames advance, so a programmatic seek on
@@ -108,8 +112,33 @@ export default function StudioStage({
   // The player loops, so it never fires `ended`; reaching the last frames is
   // what counts as having watched the film through.
   useEffect(() => {
-    if (durationInFrames > 1 && frame >= durationInFrames - 3) onWatchedToEnd?.();
-  }, [frame, durationInFrames, onWatchedToEnd]);
+    if (durationInFrames > 1 && frame >= durationInFrames - 3) {
+      onWatchedToEnd?.();
+      if (interactive) track("preview_complete", { templateId: template?.id });
+    }
+  }, [frame, durationInFrames, onWatchedToEnd, interactive, template?.id]);
+
+  /* Time actually spent watching, accumulated in wall-clock seconds while the
+     player is running. Counted this way rather than from the playhead because
+     scrubbing to 0:10 is not the same as watching ten seconds of it — the
+     question the dashboard asks is whether a design held attention. */
+  const watchedMs = useRef(0);
+  useEffect(() => {
+    if (!playing || !interactive) return;
+    const started = Date.now();
+    // Checked while it runs, so ten seconds of uninterrupted watching counts
+    // without waiting for a pause; the total is banked on the way out so
+    // several short viewings add up to the same milestone.
+    const id = setInterval(() => {
+      if (watchedMs.current + (Date.now() - started) >= 10_000) {
+        track("preview_10s", { templateId: template?.id, value: 10 });
+      }
+    }, 500);
+    return () => {
+      clearInterval(id);
+      watchedMs.current += Date.now() - started;
+    };
+  }, [playing, interactive, template?.id]);
 
   // Hold playback while a regional-script conversion is in flight. Never
   // auto-resumes: playback only ever starts from a real user press.

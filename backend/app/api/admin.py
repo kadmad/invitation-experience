@@ -7,13 +7,14 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, status
-from sqlalchemy import select, func, case, and_
+from sqlalchemy import String, cast, distinct, select, func, case, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.config import settings
 from app.database import prod_async_session
 from app.dependencies import get_admin_user, get_db
+from app.models.analytics_event import AnalyticsEvent
 from app.models.category import Category
 from app.models.font import Font
 from app.models.template import Template
@@ -42,6 +43,9 @@ from app.schemas.admin import (
     ImageBlockUpdate,
     ImageBlockResponse,
     AnalyticsSummary,
+    FunnelStep,
+    FunnelSummary,
+    FunnelTemplateRow,
     TemplateAnalyticsRow,
     PeriodData,
 )
@@ -1104,3 +1108,144 @@ async def complete_manual_render(
         job, usr = row
         await _complete_in(prod_db, job, usr, prod_storage_service, video_data, pdf_data)
         return {"status": "completed"}
+
+# ── behavioural funnel ────────────────────────────────────────────────────────
+
+
+# A visitor is their user id where we have one, so browsing signed-out and then
+# signing in does not count as two people.
+_VISITOR = func.coalesce(cast(AnalyticsEvent.user_id, String), AnalyticsEvent.anon_id)
+
+
+def _step_count(event: str, since: datetime):
+    return func.count(distinct(_VISITOR)).filter(
+        and_(AnalyticsEvent.event == event, AnalyticsEvent.created_at >= since)
+    )
+
+
+@router.get("/analytics/funnel", response_model=FunnelSummary)
+async def analytics_funnel(
+    days: int = 30,
+    db: AsyncSession = Depends(get_db),
+    _admin=Depends(get_admin_user),
+):
+    """Where visitors get to, and where they stop.
+
+    Every number is *distinct visitors*, never raw events: the question is how
+    many people reached a step, and someone who replays a preview five times is
+    still one person deciding.
+    """
+    days = max(1, min(days, 365))
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+
+    STEPS = [
+        ("landing_view", "Opened the site"),
+        ("gallery_view", "Browsed the gallery"),
+        ("template_open", "Opened a design"),
+        ("preview_play", "Played the preview"),
+        ("preview_10s", "Watched 10s or more"),
+        ("preview_complete", "Watched it through"),
+        ("edit_started", "Started typing"),
+        ("fields_complete", "Filled everything in"),
+        ("share_clicked", "Shared with family"),
+        ("checkout_opened", "Opened checkout"),
+        ("payment_started", "Started payment"),
+        ("payment_paid", "Paid"),
+    ]
+
+    overall = (
+        await db.execute(select(*[_step_count(key, since).label(key) for key, _ in STEPS]))
+    ).one()
+    steps = [FunnelStep(key=k, label=l, visitors=getattr(overall, k) or 0) for k, l in STEPS]
+
+    totals = (
+        await db.execute(
+            select(
+                func.count(distinct(_VISITOR)),
+                func.count(distinct(AnalyticsEvent.user_id)),
+            ).where(AnalyticsEvent.created_at >= since)
+        )
+    ).one()
+
+    # Per template. Grouped on the template so a design can be judged on its own
+    # ability to hold attention, which is the point of the exercise.
+    per_template_events = [
+        ("template_open", "opened"),
+        ("preview_play", "played"),
+        ("preview_10s", "watched_10s"),
+        ("preview_complete", "completed"),
+        ("edit_started", "edited"),
+        ("fields_complete", "fields_complete"),
+        ("share_clicked", "shared"),
+        ("checkout_opened", "checkout_opened"),
+        ("payment_paid", "paid"),
+    ]
+    rows = (
+        await db.execute(
+            select(
+                AnalyticsEvent.template_id,
+                Template.name,
+                Template.slug,
+                *[_step_count(ev, since).label(alias) for ev, alias in per_template_events],
+            )
+            .outerjoin(Template, Template.id == AnalyticsEvent.template_id)
+            .where(AnalyticsEvent.created_at >= since, AnalyticsEvent.template_id.isnot(None))
+            .group_by(AnalyticsEvent.template_id, Template.name, Template.slug)
+        )
+    ).all()
+
+    # Drop-offs: visitors who reached one step for a template and never reached
+    # a later one. Computed per template from the visitor sets, because "filled
+    # everything in but never opened checkout" is a set difference and not the
+    # subtraction of two counts — different people can make up each total.
+    async def visitors_for(event: str) -> dict[uuid.UUID, set[str]]:
+        res = (
+            await db.execute(
+                select(AnalyticsEvent.template_id, _VISITOR.label("v"))
+                .where(
+                    AnalyticsEvent.event == event,
+                    AnalyticsEvent.created_at >= since,
+                    AnalyticsEvent.template_id.isnot(None),
+                )
+                .distinct()
+            )
+        ).all()
+        out: dict[uuid.UUID, set[str]] = {}
+        for template_id, visitor in res:
+            out.setdefault(template_id, set()).add(visitor)
+        return out
+
+    filled = await visitors_for("fields_complete")
+    checked_out = await visitors_for("checkout_opened")
+    paid_set = await visitors_for("payment_paid")
+
+    templates = []
+    for r in rows:
+        tid = r.template_id
+        templates.append(
+            FunnelTemplateRow(
+                template_id=tid,
+                template_name=r.name or "(deleted design)",
+                slug=r.slug,
+                opened=r.opened or 0,
+                played=r.played or 0,
+                watched_10s=r.watched_10s or 0,
+                completed=r.completed or 0,
+                edited=r.edited or 0,
+                fields_complete=r.fields_complete or 0,
+                shared=r.shared or 0,
+                checkout_opened=r.checkout_opened or 0,
+                paid=r.paid or 0,
+                filled_but_no_checkout=len(filled.get(tid, set()) - checked_out.get(tid, set())),
+                checkout_but_no_payment=len(checked_out.get(tid, set()) - paid_set.get(tid, set())),
+            )
+        )
+    templates.sort(key=lambda t: (t.watched_10s, t.opened), reverse=True)
+
+    return FunnelSummary(
+        days=days,
+        steps=steps,
+        templates=templates,
+        total_visitors=totals[0] or 0,
+        signed_in_visitors=totals[1] or 0,
+    )

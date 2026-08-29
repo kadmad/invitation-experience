@@ -29,6 +29,7 @@ import {
   type ShareHandle,
 } from "@/api/shares";
 import type { Font, RenderJob, Template } from "@/types";
+import { track } from "@/lib/funnel";
 
 /**
  * The studio — this product's whole customer-facing flow, top to bottom.
@@ -364,6 +365,29 @@ export default function StudioPage() {
     flushDraftSave,
   ]);
 
+  // ── funnel ────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (template && !isPreviewOnly) track("template_open", { templateId: template.id });
+  }, [template, isPreviewOnly]);
+
+  /* "Started typing" and "filled everything in" — the second is the signal the
+     dashboard turns into "ready to buy but didn't": every tag the design asks
+     for has a value. */
+  useEffect(() => {
+    if (!template || isPreviewOnly) return;
+    const filled = Object.entries(fieldValues).filter(([, v]) => v.trim());
+    if (filled.length > 0) track("edit_started", { templateId: template.id });
+    const required = extractTags(template);
+    if (required.length > 0 && required.every((t) => (fieldValues[t] ?? "").trim())) {
+      track("fields_complete", { templateId: template.id, value: required.length });
+    }
+  }, [fieldValues, template, isPreviewOnly]);
+
+  useEffect(() => {
+    if (template && musicFile) track("music_added", { templateId: template.id });
+  }, [musicFile, template]);
+
+
   // ── transliteration ───────────────────────────────────────────────────────
   const tags = useMemo(() => (template ? extractTags(template) : []), [template]);
 
@@ -630,6 +654,7 @@ export default function StudioPage() {
 
   // ── checkout ──────────────────────────────────────────────────────────────
   const handleOrderClick = () => {
+    if (template) track("checkout_opened", { templateId: template.id });
     if (!template) return;
     if (!isLoggedIn) {
       openAuthModal(() => setCheckoutOpen(true));
@@ -738,6 +763,7 @@ export default function StudioPage() {
         return;
       }
 
+      if (template) track("payment_started", { templateId: template.id });
       const order = await createOrder(
         template.id,
         font?.id ?? null,
@@ -776,6 +802,7 @@ export default function StudioPage() {
           razorpay_signature: string;
         }) => {
           try {
+            if (template) track("payment_paid", { templateId: template.id });
             const result = await verifyPayment(
               order.payment_id,
               response.razorpay_order_id,

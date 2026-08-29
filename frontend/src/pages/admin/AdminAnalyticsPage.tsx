@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import client from "@/api/client";
+import FunnelPanel from "@/components/admin/FunnelPanel";
 
 interface PeriodData {
   purchases: number;
@@ -212,6 +213,10 @@ export default function AdminAnalyticsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Behaviour first: revenue tells you what sold, the funnel tells you
+          why the rest didn't. */}
+      <FunnelPanel />
+
       {/* Header + filter */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-xl font-bold text-ink">Analytics</h1>

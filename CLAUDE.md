@@ -280,6 +280,34 @@ text tools work. Landed so far:
 Neither `placingText` nor `editingBlockId` is part of the template, and zundo's
 `partialize` keeps undo history to `template` alone, so neither pollutes undo.
 
+### The funnel (admin analytics)
+
+`analytics_events` (migration 036) + `backend/app/api/analytics.py` (public
+ingest) + `GET /api/admin/analytics/funnel` + `components/admin/FunnelPanel.tsx`.
+The pre-existing `/api/admin/analytics` is untouched — it answers "what sold";
+this answers "why the rest didn't".
+
+- **Distinct visitors, never events.** Someone who replays a preview five times
+  is one person deciding; counting replays would make the most indecisive
+  designs look like the best. A visitor is their user id where there is one, so
+  browsing signed-out and then signing in is not two people.
+- **Ingest is public** because most of the funnel happens before anyone has an
+  account — which is the part worth measuring. It is bounded by a fixed event
+  vocabulary (unknown names are dropped, not stored), a batch cap, and a body
+  that carries no free text.
+- **Nothing personal is stored**: a verb, a template, a timestamp, a visitor
+  token. No typed content, no names, no IP. `anon_id` is a random localStorage
+  id whose only job is to make one visitor count once. It is still a tracking
+  identifier, so it belongs in the privacy policy before this ships.
+- `preview_10s` is measured as **wall-clock seconds actually watched**,
+  accumulated across pauses — not from the playhead, because scrubbing to 0:10
+  is not watching ten seconds.
+- The two drop-off columns are **set differences per template**, not
+  subtractions of two totals: "filled everything in but never opened checkout"
+  is about specific people, and different people can make up each total.
+- `lib/funnel.ts` is ours; `lib/analytics.ts` is the Google Analytics page-view
+  plumbing and is a different thing — don't merge them.
+
 ### Divergences from `invitation-video` (deliberate, keep them)
 
 - **`preview_shares` (migration 034) and `backend/app/api/shares.py` are new

@@ -1,6 +1,6 @@
 from typing import AsyncGenerator
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,6 +41,28 @@ async def get_current_user(
             detail="User not found or inactive",
         )
     return user
+
+
+async def get_optional_user(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> User | None:
+    """The signed-in user if there is one, otherwise None.
+
+    Added for analytics ingest, which has to accept anonymous traffic: most of
+    the funnel happens before anyone has an account, and that is the part worth
+    measuring. Reads the header directly rather than through oauth2_scheme,
+    which raises on a missing token.
+    """
+    auth = request.headers.get("Authorization") or ""
+    if not auth.lower().startswith("bearer "):
+        return None
+    payload = decode_token(auth.split(" ", 1)[1].strip())
+    if not payload or not payload.get("sub"):
+        return None
+    result = await db.execute(select(User).where(User.id == payload["sub"]))
+    user = result.scalar_one_or_none()
+    return user if user and user.is_active else None
 
 
 async def get_admin_user(
