@@ -16,8 +16,12 @@ export interface FrameTypography {
 
 interface Props {
   block: TextBlock;
-  /** The block's text as it currently reads on the film. */
+  /** The block's text as it currently reads on the film — converted script and
+   *  all, for measuring where the field goes. */
   text: string;
+  /** The same line in the Latin the customer typed. What a whole-line field
+   *  edits, so advanced mode holds what was typed rather than the conversion. */
+  rawText?: string;
   type: FrameTypography;
   /** Composition px -> rendered px. */
   scale: number;
@@ -69,6 +73,7 @@ interface Props {
 export default function OnFrameEditor({
   block,
   text,
+  rawText,
   type,
   scale,
   tagValues,
@@ -207,8 +212,8 @@ export default function OnFrameEditor({
       ) : (
         <textarea
           ref={firstRef as unknown as React.RefObject<HTMLTextAreaElement>}
-          value={override ?? text}
-          rows={Math.min(3, (override ?? text).split("\n").length)}
+          value={override ?? rawText ?? text}
+          rows={Math.min(3, (override ?? rawText ?? text).split("\n").length)}
           onChange={(e) => onOverrideChange(e.target.value)}
           style={fieldStyle}
           className="w-full resize-none rounded-lg border-0 px-2 py-1.5 caret-aurora-500 outline-none ring-2 ring-aurora-500 backdrop-blur-[3px] focus:ring-aurora-500"

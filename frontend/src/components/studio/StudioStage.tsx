@@ -429,6 +429,9 @@ export default function StudioStage({
             key={selected.id}
             block={selected}
             text={resolveBlockText(selected, effectiveValues, blockOverrides[selected.id])}
+            /* The Latin behind the frame's script — what a whole-line field
+               starts from before the customer has typed anything into it. */
+            rawText={resolveBlockText(selected, fieldValues, blockOverrides[selected.id])}
             type={typographyFor(selected)}
             scale={scale}
             tagValues={effectiveValues}
@@ -455,7 +458,12 @@ export default function StudioStage({
                 const expanded: Record<string, string> = {};
                 for (const b of blocks) {
                   if (!b.content) continue;
-                  expanded[b.id] = resolveBlockText(b, effectiveValues);
+          /* Seed with what the customer typed, not with the conversion.
+             effectiveValues holds the transliterated text — the words as the
+             frame shows them — so seeding from it put Gujarati in a field whose
+             whole contract is that it holds the Latin you type and the frame
+             behind shows the script. */
+                  expanded[b.id] = resolveBlockText(b, fieldValues);
                 }
                 initAdvancedMode(expanded);
               }

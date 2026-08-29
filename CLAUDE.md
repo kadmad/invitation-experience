@@ -158,7 +158,11 @@ purpose; the canvas took its width.
   because a whole-line override makes the designer's words the customer's too —
   "tanu {weds} manu" offered alternatives for `weds` alone until the block-level
   candidates were wired through, which is no use when the names either side are
-  the ones that come out misspelled. A pick from that list is saved with the draft
+  the ones that come out misspelled. The same contract holds for a whole-line
+  override: it is **seeded and edited in Latin** (`resolveBlockText(b,
+  fieldValues)`), never from `effectiveValues`, which hold the conversion — that
+  put Gujarati into a field whose entire purpose is to hold what was typed while
+  the frame behind shows the script. A pick from that list is saved with the draft
   (`translit_choices`, migration 035) **as the chosen word, never as its index
   in the list** — the candidates are refetched on every visit and their order is
   not guaranteed, so a stored index quietly restores a different spelling. On

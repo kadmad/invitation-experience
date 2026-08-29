@@ -655,7 +655,12 @@ export default function StudioPage() {
         const expanded: Record<string, string> = {};
         for (const b of template.text_blocks ?? []) {
           if (!b.content) continue;
-          expanded[b.id] = resolveBlockText(b, effectiveValues);
+          /* Seed with what the customer typed, not with the conversion.
+             effectiveValues holds the transliterated text — the words as the
+             frame shows them — so seeding from it put Gujarati in a field whose
+             whole contract is that it holds the Latin you type and the frame
+             behind shows the script. */
+          expanded[b.id] = resolveBlockText(b, fieldValues);
         }
         initAdvancedMode(expanded);
       } else {
@@ -664,7 +669,7 @@ export default function StudioPage() {
       }
       setSelectedBlockId(null);
     },
-    [template, editorMode, effectiveValues, initAdvancedMode, exitAdvancedMode, setBlockOverrides],
+    [template, editorMode, fieldValues, initAdvancedMode, exitAdvancedMode, setBlockOverrides],
   );
 
   // ── music ─────────────────────────────────────────────────────────────────
