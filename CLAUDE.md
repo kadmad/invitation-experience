@@ -144,8 +144,20 @@ purpose; the canvas took its width.
   field, tags included. Switching to advanced **must seed every block with the
   words it currently shows**, or the render arrives with the one line the
   customer touched filled in and the rest blank; switching back drops the
-  whole-line overrides and keeps the tag values. Tab-stepping walks only what
-  the current mode allows.
+  whole-line overrides **in the draft, not in the editor** — express simply
+  stops rendering them (`useFilmPreview` gates on the mode), so switching back
+  finds them intact. Re-entering advanced seeds only lines that have never been
+  rewritten, so tag values typed in express flow into untouched lines while a
+  line the customer replaced by hand keeps their words. Tab-stepping walks only
+  what the current mode allows.
+- **Everything a customer changes is saved, in either mode**: tag values,
+  whole-line overrides, rich-text ranges, the mode itself and the per-word
+  spelling picks. `block_overrides` used to be written only while in advanced,
+  so rewriting lines and switching back to the blanks lost them on the next
+  save; and `translitChoices` was missing from the autosave's dependencies, so
+  choosing a spelling and refreshing lost it whenever nothing else had changed.
+  Saved picks are applied on **both** transliteration paths — tags and
+  rewritten lines — or a choice survives on one and not the other.
 - Two shapes within express: a block that is only one tag edits inline; a block
   mixing static text with tags gets one labelled on-frame field per tag.
 - The **admin** preview substitutes a tag with `{tag}` — braces and all — so a

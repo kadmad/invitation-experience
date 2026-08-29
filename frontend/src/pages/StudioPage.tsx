@@ -143,8 +143,7 @@ export default function StudioPage() {
     if (!state.template || !draftApplied.current) return;
 
     const hasValues = Object.values(state.fieldValues).some((v) => v.trim());
-    const hasBlockOverrides =
-      state.editorMode === "advanced" && Object.values(state.blockOverrides).some((v) => v.trim());
+    const hasBlockOverrides = Object.values(state.blockOverrides).some((v) => v.trim());
     if (!hasValues && !hasBlockOverrides) return;
 
     const draftData: {
@@ -166,12 +165,15 @@ export default function StudioPage() {
       draftData.translit_choices = state.translitChoices;
     }
 
-    if (state.editorMode === "advanced") {
-      draftData.editor_mode = state.editorMode;
+    /* Saved whichever mode is active. Storing these only while in advanced
+       meant a customer who rewrote lines and switched back to the blanks lost
+       that work on the next save — the draft was rewritten without it. */
+    draftData.editor_mode = state.editorMode;
+    if (Object.keys(state.blockOverrides).length > 0) {
       draftData.block_overrides = state.blockOverrides;
-      if (Object.keys(state.blockFormatOverrides).length > 0) {
-        draftData.block_format_overrides = state.blockFormatOverrides;
-      }
+    }
+    if (Object.keys(state.blockFormatOverrides).length > 0) {
+      draftData.block_format_overrides = state.blockFormatOverrides;
     }
 
     if (useAuthStore.getState().token) {
@@ -363,6 +365,9 @@ export default function StudioPage() {
     editorMode,
     blockOverrides,
     blockFormatOverrides,
+    // A spelling choice is a customisation like any other: without it here,
+    // picking one and refreshing lost it, because nothing else had changed.
+    translitChoices,
     flushDraftSave,
   ]);
 
@@ -601,6 +606,17 @@ export default function StudioPage() {
             const wordIndices: number[] = [];
             transliterated[key] = words
               .map((wc, i) => {
+                // The customer's own pick wins here too, or a spelling chosen on a
+                // rewritten line was lost on reload while the same pick on a tag
+                // survived — see translit_choices.
+                const ownChoice = useEditorStore.getState().translitChoices[wc.word];
+                if (ownChoice) {
+                  const oi = wc.candidates.indexOf(ownChoice);
+                  if (oi >= 0) {
+                    wordIndices[i] = oi;
+                    return ownChoice;
+                  }
+                }
                 const adminChoice = adminTranslitOverrides[wc.word];
                 if (adminChoice) {
                   const idx = wc.candidates.indexOf(adminChoice);
@@ -652,19 +668,24 @@ export default function StudioPage() {
     (next: "express" | "advanced") => {
       if (!template || next === editorMode) return;
       if (next === "advanced") {
-        const expanded: Record<string, string> = {};
+        const current = useEditorStore.getState().blockOverrides;
+        const expanded: Record<string, string> = { ...current };
         for (const b of template.text_blocks ?? []) {
           if (!b.content) continue;
-          /* Seed with what the customer typed, not with the conversion.
-             effectiveValues holds the transliterated text — the words as the
-             frame shows them — so seeding from it put Gujarati in a field whose
-             whole contract is that it holds the Latin you type and the frame
-             behind shows the script. */
-          expanded[b.id] = resolveBlockText(b, fieldValues);
+          /* Only seed a line that has never been rewritten. One that has keeps
+             the customer's own words — they replaced that line deliberately, and
+             re-seeding would throw it away every time they toggled.
+
+             Seeded from what was typed, not from the conversion: effectiveValues
+             holds the transliterated text, and putting that in the field breaks
+             the rule that the field holds Latin while the frame shows script. */
+          if (current[b.id] === undefined) expanded[b.id] = resolveBlockText(b, fieldValues);
         }
         initAdvancedMode(expanded);
       } else {
-        setBlockOverrides({});
+        /* Leaving advanced keeps the rewritten lines rather than discarding
+           them — express simply stops rendering them (see useFilmPreview), so
+           they are still there if the customer switches back. */
         exitAdvancedMode();
       }
       setSelectedBlockId(null);
