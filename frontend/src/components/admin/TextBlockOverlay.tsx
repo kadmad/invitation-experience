@@ -398,8 +398,15 @@ export default function TextBlockOverlay({
           throttleDrag={0}
           throttleResize={0}
           throttleRotate={0}
-          keepRatio={false}
-          renderDirections={["nw", "n", "ne", "w", "e", "sw", "s", "se"]}
+          /* Corners only, and proportional.
+             The mid-edge handles stretched one axis at a time, so making text
+             bigger meant matching the other axis by hand to avoid distorting
+             it — the ratio became the author's problem. A corner scales the
+             block as a whole, which is the one thing anyone wants from a text
+             box. Width alone is still adjustable: max_width is the wrap width
+             and lives in the settings drawer. */
+          keepRatio
+          renderDirections={["nw", "ne", "sw", "se"]}
           bounds={{
             left: 0,
             top: 0,
