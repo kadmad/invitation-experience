@@ -135,9 +135,22 @@ purpose; the canvas took its width.
 - Regional films keep the Latin the customer typed in the field while the frame
   behind shows the converted script, with Google Input Tools' per-word
   alternatives docked under it.
-- `StudioActions.tsx` sits directly under the video: change the music (a real
-  file picker, plus the track's start-offset inline once one is chosen) and a
-  WhatsApp button. Those are the two things a customer reaches for while looking
+- `StudioActions.tsx` sits directly under the video: `MusicPicker.tsx` and a
+  WhatsApp button (icon-only under `sm` — with its label it wrapped to a second
+  row that collided with the pinned order bar).
+- `MusicPicker.tsx` draws the song as a waveform (peaks decoded once per file
+  via `decodeAudioData`, falling back to a plain bar if the browser can play but
+  not analyse the format) with the used part as a draggable window and a play
+  button that previews **exactly that part**. The window's width *is* the
+  invitation's length, so the old "you cannot start after here" rule needs no
+  explaining — the window cannot be dragged off the end, and the clamp-and-warn
+  state is gone. A song shorter than the invitation is no longer rejected: it is
+  accepted and the silent tail is stated, since rejecting left the customer
+  holding a song they liked and no way forward. Its empty state is a single
+  button-sized row, not a drop panel — the panel cost ~150px above the fold and
+  pushed the order button off a laptop screen for a control most customers never
+  touch. `.studio-scroll-safe` gives it `scroll-margin-bottom` so a browser
+  scroll-into-view does not park it under the pinned bar. Those are the two things a customer reaches for while looking
   at their invitation, so they are buttons and not tabs. `ExtrasPanel.tsx` keeps
   only photos and venue and is reached through "More", which is rendered only
   for templates that have either.

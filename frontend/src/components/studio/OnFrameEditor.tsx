@@ -200,7 +200,7 @@ export default function OnFrameEditor({
           words rather than in a side panel, so the choice is made where the
           word is read. */}
       {isRegionalFont && activeTag && activeCandidates && activeCandidates.length > 0 && (
-        /* Above the Prev/Done/Next row below it: that row is a later sibling
+        /* Above the Done row below it: that row is a later sibling
            in the same stacking context, so without this the open spelling list
            was painted behind it. */
         <div className="pointer-events-auto relative z-50 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full bg-white/95 px-3 py-1.5 shadow-md backdrop-blur">
@@ -219,28 +219,17 @@ export default function OnFrameEditor({
         </div>
       )}
 
-      {/* Move through the film's lines without leaving the frame. */}
-      <div className="pointer-events-auto relative z-40 flex items-center justify-center gap-1">
-        <button
-          type="button"
-          onClick={() => onStep(-1)}
-          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold tracking-[0.01em] text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
-        >
-          Prev
-        </button>
+      {/* Just Done. Prev/Next were a third and a fourth target on a strip
+          that sits over the video, for a walk between lines nobody asked for —
+          the lines are right there on the frame to be tapped. Tab still steps
+          for keyboard use. */}
+      <div className="pointer-events-auto relative z-40 flex items-center justify-center">
         <button
           type="button"
           onClick={onClose}
-          className="flex min-h-10 items-center rounded-full bg-lumen-ink/90 px-5 text-[11px] font-semibold tracking-[0.01em] text-white shadow-sm backdrop-blur hover:bg-lumen-ink"
+          className="flex min-h-10 items-center rounded-full bg-lumen-ink/90 px-6 text-[13px] font-medium tracking-[0.01em] text-white shadow-sm backdrop-blur hover:bg-lumen-ink"
         >
           Done
-        </button>
-        <button
-          type="button"
-          onClick={() => onStep(1)}
-          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold tracking-[0.01em] text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
-        >
-          Next
         </button>
       </div>
     </div>

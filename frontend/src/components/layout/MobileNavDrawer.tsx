@@ -43,7 +43,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-lumen-page md:hidden">
       <div className="flex items-center justify-between px-5 py-4">
-        <span className="inv-display text-[22px] text-lumen-ink">{SITE_NAME}</span>
+        <span className="inv-display text-[19px] text-lumen-ink">{SITE_NAME}</span>
         <button onClick={onClose} aria-label="Close menu" className="relative h-6 w-6 text-lumen-ink">
           <span className="absolute left-0 top-1/2 block h-px w-6 rotate-45 bg-current" />
           <span className="absolute left-0 top-1/2 block h-px w-6 -rotate-45 bg-current" />
@@ -59,7 +59,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
             style={{ animationDelay: `${i * 55}ms` }}
             className={({ isActive }) =>
               [
-                "inv-display animate-curtain-up border-b border-lumen-line py-5 text-[40px] transition-colors",
+                "inv-display animate-curtain-up border-b border-lumen-line py-4 text-[20px] transition-colors",
                 isActive ? "text-aurora-600" : "text-lumen-ink",
               ].join(" ")
             }
@@ -74,7 +74,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
               to="/profile"
               onClick={onClose}
               style={{ animationDelay: `${items.length * 55}ms` }}
-              className="inv-display animate-curtain-up border-b border-lumen-line py-5 text-[40px] text-lumen-ink"
+              className="inv-display animate-curtain-up border-b border-lumen-line py-4 text-[20px] text-lumen-ink"
             >
               Profile
             </NavLink>
@@ -95,7 +95,7 @@ export default function MobileNavDrawer({ open, onClose }: Props) {
               openAuthModal();
             }}
             style={{ animationDelay: `${items.length * 55}ms` }}
-            className="inv-display animate-curtain-up border-b border-lumen-line py-5 text-left text-[40px] text-lumen-ink"
+            className="inv-display animate-curtain-up border-b border-lumen-line py-4 text-left text-[20px] text-lumen-ink"
           >
             Sign in
           </button>

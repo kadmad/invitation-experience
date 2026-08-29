@@ -636,6 +636,16 @@ html.invite-root body {
   }
 }
 
+/* Anything the browser scrolls into view inside the studio has to clear the
+   pinned order bar, which is ~97px of fixed overlay at the foot of a phone
+   screen. Without this, scrollIntoView parks an element flush with the viewport
+   bottom — i.e. underneath the bar, where it cannot be touched. */
+@media (max-width: 1023px) {
+  .theme-invite .studio-scroll-safe {
+    scroll-margin-bottom: 7.5rem;
+  }
+}
+
 /* An editable line while the video is playing.
 
    Not a box: a soft underline sitting on the baseline area, so the customer can

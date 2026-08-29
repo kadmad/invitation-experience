@@ -31,14 +31,14 @@ export default function Footer() {
       <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-10 sm:px-8 sm:pt-16">
         <Link to="/templates" className="group block">
           <p className="inv-label mb-4">The next one is yours</p>
-          <h2 className="inv-display text-[13vw] leading-[0.85] text-lumen-ink transition-colors duration-500 group-hover:text-aurora-600 sm:text-[9vw]">
+          <h2 className="inv-display text-[clamp(1.9rem,6vw,3.25rem)] leading-[1.05] text-lumen-ink transition-colors duration-500 group-hover:text-aurora-600">
             Create invitation
           </h2>
         </Link>
 
         <div className="mt-10 grid gap-8 border-t border-lumen-line pt-8 sm:mt-16 sm:grid-cols-2 sm:gap-10 sm:pt-10 lg:grid-cols-4">
           <div>
-            <p className="inv-display text-xl text-lumen-ink">{SITE_NAME}</p>
+            <p className="inv-display text-[19px] text-lumen-ink">{SITE_NAME}</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-lumen-muted">{SITE_TAGLINE}</p>
           </div>
 

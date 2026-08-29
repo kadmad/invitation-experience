@@ -67,6 +67,7 @@ export default function StudioPage() {
     watermarkPreview: watermarkOptIn,
     setWatermarkPreview: setWatermarkOptIn,
     musicFile,
+    musicObjectUrl,
     musicDurationSeconds,
     musicStartSeconds,
     setMusic,
@@ -90,7 +91,6 @@ export default function StudioPage() {
   const [editingRender, setEditingRender] = useState<RenderJob | null>(null);
   const [editRenderError, setEditRenderError] = useState("");
   const [musicError, setMusicError] = useState("");
-  const [musicLimitHit, setMusicLimitHit] = useState(false);
   const [transliterationCandidates, setTransliterationCandidates] = useState<
     Record<string, WordCandidates[]>
   >({});
@@ -107,7 +107,6 @@ export default function StudioPage() {
   const [watched, setWatched] = useState(false);
   const markWatched = useCallback(() => setWatched(true), []);
 
-  const musicLimitTimer = useRef<ReturnType<typeof setTimeout>>();
   const debounceTimer = useRef<ReturnType<typeof setTimeout>>();
   const blockOverrideDebounceTimer = useRef<ReturnType<typeof setTimeout>>();
   const saveDraftTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -526,10 +525,7 @@ export default function StudioPage() {
     ? Math.max(0, musicDurationSeconds - videoDurationSeconds)
     : 0;
 
-  const handleMusicFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // allow re-selecting the same file after an error
-    if (!file) return;
+  const handleMusicFileSelect = (file: File) => {
     setMusicError("");
 
     const objectUrl = URL.createObjectURL(file);
@@ -543,11 +539,13 @@ export default function StudioPage() {
         return;
       }
       if (duration < videoDurationSeconds) {
+        // Rejected outright before, which left the customer holding a song they
+        // liked and no way forward. It is accepted and the shortfall is stated:
+        // the picker shows the whole song selected, and the invitation simply
+        // ends in silence after it runs out.
         setMusicError(
-          `That track is ${formatMmSs(duration)} long — needs to be at least ${formatMmSs(videoDurationSeconds)} (the invitation's length).`,
+          `Heads up: this song is ${formatMmSs(duration)} and the invitation runs ${formatMmSs(videoDurationSeconds)}, so the last ${formatMmSs(videoDurationSeconds - duration)} will be silent.`,
         );
-        URL.revokeObjectURL(objectUrl);
-        return;
       }
       setMusic(file, objectUrl, duration);
     };
@@ -558,19 +556,11 @@ export default function StudioPage() {
     probe.src = objectUrl;
   };
 
-  // The slider spans the whole track, but dragging past the point where the
-  // audio would run out before the film ends clamps back and flashes a note.
-  const handleMusicSliderChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const raw = parseFloat(e.target.value);
-    if (raw > musicMaxStartSeconds) {
-      setMusicStartSeconds(musicMaxStartSeconds);
-      setMusicLimitHit(true);
-      clearTimeout(musicLimitTimer.current);
-      musicLimitTimer.current = setTimeout(() => setMusicLimitHit(false), 1800);
-    } else {
-      setMusicStartSeconds(raw);
-      setMusicLimitHit(false);
-    }
+  // The picker's window is exactly as wide as the invitation and cannot be
+  // dragged past the end of the song, so the old clamp-and-warn is gone: there
+  // is no longer an out-of-range value to report.
+  const handleMusicStartChange = (seconds: number) => {
+    setMusicStartSeconds(Math.max(0, Math.min(musicMaxStartSeconds, seconds)));
   };
 
   // ── checkout ──────────────────────────────────────────────────────────────
@@ -915,14 +905,13 @@ export default function StudioPage() {
       <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-6">
         <StudioActions
           musicFile={musicFile}
+          musicObjectUrl={musicObjectUrl}
           musicError={musicError}
           musicDurationSeconds={musicDurationSeconds}
           musicStartSeconds={musicStartSeconds}
-          musicMaxStartSeconds={musicMaxStartSeconds}
-          musicLimitHit={musicLimitHit}
           videoDurationSeconds={videoDurationSeconds}
           onMusicFileSelect={handleMusicFileSelect}
-          onMusicSliderChange={handleMusicSliderChange}
+          onMusicStartChange={handleMusicStartChange}
           onClearMusic={clearMusic}
           shareLink={previewLink}
           hasMoreOptions={uploadableImageBlocks.length > 0 || hasLocationTag}
@@ -962,17 +951,7 @@ export default function StudioPage() {
               imageBlocks={uploadableImageBlocks}
               imageUploads={imageUploads}
               onImageUpload={handleImageUpload}
-              musicFile={musicFile}
-              musicError={musicError}
-              musicDurationSeconds={musicDurationSeconds}
-              musicStartSeconds={musicStartSeconds}
-              musicMaxStartSeconds={musicMaxStartSeconds}
-              musicLimitHit={musicLimitHit}
               videoDurationSeconds={videoDurationSeconds}
-              onMusicFileSelect={handleMusicFileSelect}
-              onMusicSliderChange={handleMusicSliderChange}
-              onClearMusic={clearMusic}
-              previewLink={previewLink}
             />
           </div>
         </div>

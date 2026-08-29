@@ -100,7 +100,7 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-[1600px] items-end justify-between px-5 sm:px-8">
           <div>
             <p className="inv-label">Popular designs</p>
-            <h2 className="inv-display mt-3 text-[40px] text-lumen-ink sm:text-[56px]">
+            <h2 className="inv-display mt-3 text-[clamp(1.75rem,5vw,2.75rem)] text-lumen-ink">
               Invitations for every occasion
             </h2>
           </div>
@@ -133,8 +133,8 @@ export default function LandingPage() {
           <div className="mt-10 grid gap-px border border-lumen-line bg-lumen-line sm:grid-cols-3">
             {STEPS.map((s) => (
               <div key={s.n} className="bg-lumen-surface p-8 sm:p-10">
-                <span className="inv-display text-[56px] leading-none text-aurora-300">{s.n}</span>
-                <h3 className="inv-display mt-6 text-[28px] text-lumen-ink">{s.title}</h3>
+                <span className="inv-display text-[40px] leading-none text-aurora-300">{s.n}</span>
+                <h3 className="inv-display mt-5 text-[22px] text-lumen-ink">{s.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-lumen-muted">{s.body}</p>
               </div>
             ))}
@@ -154,7 +154,7 @@ export default function LandingPage() {
                     to={`/templates?category=${c.slug}`}
                     className="group flex items-baseline justify-between gap-6 border-b border-lumen-line py-6 transition-colors hover:border-aurora-400/50"
                   >
-                    <span className="inv-display text-[32px] text-lumen-ink transition-colors group-hover:text-aurora-600 sm:text-[44px]">
+                    <span className="inv-display text-[22px] text-lumen-ink transition-colors group-hover:text-aurora-600 sm:text-[28px]">
                       {c.name}
                     </span>
                     <span className="inv-label shrink-0 transition-colors group-hover:text-aurora-600">View →</span>
@@ -169,7 +169,7 @@ export default function LandingPage() {
       {/* ── What you get ─────────────────────────────────────────────────── */}
       <section className="border-t border-lumen-line py-16 sm:py-20">
         <div className="mx-auto grid max-w-[1600px] gap-10 px-5 sm:px-8 lg:grid-cols-2">
-          <h2 className="inv-display text-[40px] leading-[0.95] text-lumen-ink sm:text-[64px]">
+          <h2 className="inv-display text-[clamp(1.75rem,5vw,3rem)] leading-[1.05] text-lumen-ink">
             One price.
             <br />
             Everything included.

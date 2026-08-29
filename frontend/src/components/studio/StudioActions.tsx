@@ -1,16 +1,15 @@
-import { useRef, type ChangeEvent } from "react";
+import MusicPicker from "./MusicPicker";
 
 interface Props {
   /** Track the customer picked, if any. */
   musicFile: File | null;
+  musicObjectUrl: string | null;
   musicError: string;
   musicDurationSeconds: number | null;
   musicStartSeconds: number;
-  musicMaxStartSeconds: number;
-  musicLimitHit: boolean;
   videoDurationSeconds: number;
-  onMusicFileSelect: (e: ChangeEvent<HTMLInputElement>) => void;
-  onMusicSliderChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  onMusicFileSelect: (file: File) => void;
+  onMusicStartChange: (seconds: number) => void;
   onClearMusic: () => void;
 
   /** Link that opens this invitation, with the typed words in it. */
@@ -32,145 +31,58 @@ interface Props {
  * templates that have either.
  */
 export default function StudioActions(p: Props) {
-  const fileRef = useRef<HTMLInputElement>(null);
-
   const waHref = `https://wa.me/?text=${encodeURIComponent(
     `Have a look at our invitation and tell me if it looks right:\n${p.shareLink}`,
   )}`;
 
   return (
     <div className="w-full">
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        <input
-          ref={fileRef}
-          type="file"
-          accept="audio/*"
-          className="hidden"
-          onChange={p.onMusicFileSelect}
+      {/* One row while there is no song: the picker's empty state is a button
+          the same size as the others. Choosing a song swaps it for the full
+          waveform card, which is when the extra height is worth it. */}
+      <div className={p.musicFile ? "" : "flex flex-wrap items-center justify-center gap-2.5"}>
+        <MusicPicker
+          file={p.musicFile}
+          objectUrl={p.musicObjectUrl}
+          durationSeconds={p.musicDurationSeconds}
+          startSeconds={p.musicStartSeconds}
+          videoDurationSeconds={p.videoDurationSeconds}
+          error={p.musicError}
+          onPick={p.onMusicFileSelect}
+          onStartChange={p.onMusicStartChange}
+          onClear={p.onClearMusic}
         />
 
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className="btn-brand-outline inline-flex min-h-11 items-center gap-2"
-        >
-          <MusicIcon />
-          {p.musicFile ? "Change music" : "Add your music"}
-        </button>
-
-        {/* WhatsApp is where these actually get sent, so it is the icon and not
-            a generic share sheet. Opens a normal wa.me link, which works on a
-            phone and on desktop web. */}
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Share on WhatsApp"
-          title="Share on WhatsApp for approval"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#25D366]/35 bg-[#25D366]/10 text-[#128C4A] transition-all duration-200 hover:bg-[#25D366] hover:text-white hover:shadow-[0_8px_20px_-8px_rgba(37,211,102,0.9)]"
-        >
-          <WhatsAppIcon />
-        </a>
-
-        {p.hasMoreOptions && (
-          <button
-            type="button"
-            onClick={p.onToggleMore}
-            aria-expanded={p.moreOpen}
-            className="inv-label flex min-h-11 items-center px-2 hover:text-lumen-ink"
+        <div className={p.musicFile ? "mt-3 flex flex-wrap items-center justify-center gap-2.5" : "contents"}>
+          {/* WhatsApp is where these actually get sent, so it is the icon and
+              not a generic share sheet. wa.me works on phone and desktop web. */}
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on WhatsApp"
+            title="Share on WhatsApp for approval"
+            /* Icon-only on a phone: with the label it wrapped onto its own
+               line, and that second row collided with the pinned order bar. */
+            className="inline-flex min-h-11 w-11 items-center justify-center gap-2 rounded-full border border-[#25D366]/35 bg-[#25D366]/10 text-[14px] font-medium text-[#128C4A] transition-all duration-200 hover:bg-[#25D366] hover:text-white hover:shadow-[0_8px_20px_-8px_rgba(37,211,102,0.9)] sm:w-auto sm:px-4"
           >
-            {p.moreOpen ? "Hide options" : "More"}
-          </button>
-        )}
-      </div>
+            <WhatsAppIcon />
+            <span className="hidden sm:inline">Send for approval</span>
+          </a>
 
-      {p.musicError && (
-        <p className="mt-2 text-center text-[11px] text-rose-500">{p.musicError}</p>
-      )}
-
-      {/* The chosen track, and where in it the invitation starts. Inline rather
-          than in a panel: once a track is picked, trimming it is the very next
-          thing anyone wants to do. */}
-      {p.musicFile && (
-        <div className="mx-auto mt-3 max-w-xl rounded-2xl border border-lumen-line bg-lumen-surface/80 px-4 py-3 backdrop-blur">
-          <div className="flex items-center justify-between gap-3">
-            <span className="truncate text-[13px] text-lumen-ink">{p.musicFile.name}</span>
+          {p.hasMoreOptions && (
             <button
               type="button"
-              onClick={p.onClearMusic}
-              className="inv-label shrink-0 text-rose-500 hover:text-rose-600"
+              onClick={p.onToggleMore}
+              aria-expanded={p.moreOpen}
+              className="inv-label flex min-h-11 items-center px-2 hover:text-lumen-ink"
             >
-              Remove
+              {p.moreOpen ? "Hide options" : "More"}
             </button>
-          </div>
-
-          {p.musicDurationSeconds !== null && (
-            <>
-              {(() => {
-                const dur = p.musicDurationSeconds!;
-                const valuePct = (Math.min(p.musicStartSeconds, p.musicMaxStartSeconds) / dur) * 100;
-                const limitPct = (p.musicMaxStartSeconds / dur) * 100;
-                const hasBlockedZone = p.musicMaxStartSeconds < dur;
-                return (
-                  <div className="relative pt-3">
-                    {hasBlockedZone && (
-                      <div
-                        className="pointer-events-none absolute top-0 flex flex-col items-center"
-                        style={{ left: `${limitPct}%`, transform: "translateX(-50%)" }}
-                        title="The track can't start any later — it would run out before the invitation ends"
-                      >
-                        <div className="h-2 w-px bg-rose-400" />
-                      </div>
-                    )}
-                    <input
-                      type="range"
-                      min={0}
-                      max={dur}
-                      step={1}
-                      value={Math.min(p.musicStartSeconds, p.musicMaxStartSeconds)}
-                      onChange={p.onMusicSliderChange}
-                      aria-label="Start the track at"
-                      className="music-slider w-full"
-                      style={{
-                        background: `linear-gradient(to right,
-                          #F5AE33 0%, #F5AE33 ${valuePct}%,
-                          #EADFD1 ${valuePct}%, #EADFD1 ${limitPct}%,
-                          #F2DCE0 ${limitPct}%, #F2DCE0 100%)`,
-                      }}
-                    />
-                  </div>
-                );
-              })()}
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <p className="text-[11px] text-lumen-muted">
-                  Plays {formatMmSs(p.musicStartSeconds)} –{" "}
-                  {formatMmSs(p.musicStartSeconds + p.videoDurationSeconds)} of{" "}
-                  {formatMmSs(p.musicDurationSeconds!)}
-                </p>
-                {p.musicLimitHit && (
-                  <p className="text-[11px] font-medium text-aurora-600">Limit reached</p>
-                )}
-              </div>
-            </>
           )}
         </div>
-      )}
+      </div>
     </div>
-  );
-}
-
-function formatMmSs(seconds: number) {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function MusicIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M9 18V5l10-2v13" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="16" cy="16" r="3" />
-    </svg>
   );
 }
 
