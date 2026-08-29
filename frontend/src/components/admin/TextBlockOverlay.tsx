@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import Moveable from "react-moveable";
 import { useAdminTemplateStore, beginTemporalGesture, endTemporalGesture } from "@/store/adminTemplateStore";
 import { updateTextBlock } from "@/api/admin";
+import { toast } from "@/store/toastStore";
 import BlockToolbar from "./BlockToolbar";
 import type { Font, TextBlock } from "@/types";
 
@@ -29,8 +30,27 @@ export default function TextBlockOverlay({
   tagValues = {},
 }: Props) {
   const { id: templateId } = useParams<{ id: string }>();
-  const { selectBlock, selectBlockMulti, makePrimary, updateBlock, editingBlockId, setEditingBlockId, placingText } =
+  const { selectBlock, selectBlockMulti, makePrimary, updateBlock, removeBlock, editingBlockId, setEditingBlockId, placingText } =
     useAdminTemplateStore();
+
+  /* A block can vanish from under the editor — deleted in another tab, or on
+     another machine. Saving into the gap returned "Text block not found" and
+     left a ghost on the canvas that could never be saved again. Drop it and
+     say so instead. */
+  const handleSaveError = useCallback(
+    (err: unknown) => {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 404) {
+        removeBlock(block.id);
+        setEditingBlockId(null);
+        toast.error("That text block no longer exists — it was deleted elsewhere.");
+        return;
+      }
+      console.error("Failed to save block", err);
+      toast.error("Couldn't save that change.");
+    },
+    [block.id, removeBlock, setEditingBlockId],
+  );
   const editing = editingBlockId === block.id;
   const editRef = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState(block.content);
@@ -38,6 +58,8 @@ export default function TextBlockOverlay({
   const textRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  const [lineCount, setLineCount] = useState(1);
 
   // Force re-render after ref mounts so Moveable can find target
   useEffect(() => {
@@ -69,10 +91,10 @@ export default function TextBlockOverlay({
       if (!trimmed || trimmed === block.content) return;
       updateBlock(block.id, { content: trimmed });
       if (templateId) {
-        updateTextBlock(templateId, block.id, { content: trimmed }).catch(console.error);
+        updateTextBlock(templateId, block.id, { content: trimmed }).catch(handleSaveError);
       }
     },
-    [block.id, block.content, setEditingBlockId, templateId, updateBlock],
+    [block.id, block.content, setEditingBlockId, templateId, updateBlock, handleSaveError],
   );
 
   /* Anything in {braces} is a customer-fillable tag; everything else is fixed
@@ -94,14 +116,28 @@ export default function TextBlockOverlay({
   const needsExtraPadding = /[\u0A80-\u0AFF\u0900-\u097F]/.test(displayText) || (fontFamily && fontFamily !== "sans-serif");
   const lineHeight = needsExtraPadding ? 1.5 : 1.2;
 
-  // Measure text height
+  /* Measure the text as it actually renders — its width as well as its height.
+     The selection box used to be drawn at the block's max_width, which is 80%
+     of the frame by default, so a two-word line got a box most of the width of
+     the video and the handles sat nowhere near the glyphs. */
   useEffect(() => {
-    if (textRef.current) {
-      setMeasuredHeight(textRef.current.scrollHeight);
-    }
-  }, [displayText, fontSize, fontFamily, block.max_width, containerWidth, block.text_align]);
+    const el = textRef.current;
+    if (!el) return;
+    const h = el.scrollHeight;
+    setMeasuredHeight(h);
+    // scrollWidth of an inline-block is the text's natural width, capped by
+    // the max-width we give it — which is the same wrap the renderer applies.
+    setMeasuredWidth(Math.ceil(el.scrollWidth));
+    setLineCount(Math.max(1, Math.round(h / (fontSize * lineHeight))));
+  }, [displayText, fontSize, fontFamily, lineHeight, block.max_width, containerWidth, block.text_align, block.letter_spacing, block.font_weight]);
 
-  const boxWidth = block.max_width * containerWidth;
+  const maxWidthPx = block.max_width * containerWidth;
+  /* The box hugs the text. The alignment maths below is unchanged by this:
+     for centre, wrapperLeft = x − maxW/2 and the text sits at
+     wrapperLeft + (maxW − textW)/2 = x − textW/2 — the same formula with the
+     text's own width. Right and left work out the same way, so swapping the
+     width in keeps every position calculation correct. */
+  const boxWidth = Math.min(measuredWidth ?? maxWidthPx, maxWidthPx);
   const extraPad = needsExtraPadding ? fontSize * 0.25 : 0;
   const boxHeight = measuredHeight ?? Math.max(24, fontSize * lineHeight);
   const rawLeft = block.position_x * containerWidth;
@@ -231,6 +267,8 @@ export default function TextBlockOverlay({
           style={{
             fontSize,
             fontFamily: fontFamily || "sans-serif",
+            fontWeight: (block.font_weight as React.CSSProperties["fontWeight"]) || undefined,
+            letterSpacing: block.letter_spacing ? `${block.letter_spacing * fontSize}px` : undefined,
             lineHeight,
             textAlign: block.text_align as CanvasTextAlign,
             color: "transparent",
@@ -238,6 +276,10 @@ export default function TextBlockOverlay({
             whiteSpace: "pre-wrap",
             pointerEvents: "none",
             userSelect: "none",
+            // inline-block so scrollWidth reports the text's own width rather
+            // than the width of the box it happens to sit in.
+            display: "inline-block",
+            maxWidth: maxWidthPx,
           }}
         >
           {displayText}
@@ -330,7 +372,7 @@ export default function TextBlockOverlay({
             onAlign={alignBlock}
             onChange={(patch) => {
               updateBlock(block.id, patch);
-              if (templateId) updateTextBlock(templateId, block.id, patch).catch(console.error);
+              if (templateId) updateTextBlock(templateId, block.id, patch).catch(handleSaveError);
             }}
           />
         )}
@@ -427,7 +469,14 @@ export default function TextBlockOverlay({
               position_x: Math.max(0, Math.min(1, posX)),
               position_y: Math.max(0, Math.min(1, drag.top / containerHeight)),
               max_width: Math.max(0.05, Math.min(1, width / containerWidth)),
-              font_size_ratio: Math.max(0.01, height / containerHeight),
+              /* The box is fontSize × lineHeight × lines tall, so mapping its
+                 height straight onto font_size_ratio inflated the type by the
+                 line height on the first pixel of a drag — and by several times
+                 that on a wrapped block. Divide it back out. */
+              font_size_ratio: Math.max(
+                0.005,
+                Math.min(0.5, height / (lineHeight * Math.max(1, lineCount)) / containerHeight),
+              ),
             });
           }}
           onResizeEnd={() => {
