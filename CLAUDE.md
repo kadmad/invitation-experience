@@ -86,6 +86,15 @@ purpose; the canvas took its width.
   text block, and the transport. `blockGeometry.ts` mirrors
   `AnimatedTextBlock`'s placement maths to position them; if that composition's
   positioning changes, this follows.
+- Hit targets stay live **while the video plays**, so a line can be tapped the
+  moment it is noticed; the tap pauses on that frame and opens the field there,
+  rather than jumping to the block's midpoint and moving the frame out from
+  under the tap (`selectBlock(block, { keepTime })`). Only *settled* lines get a
+  target — `settledBlocksAtTime` waits out `anim_in_duration`/`anim_out_duration`,
+  because `blockRect` returns a block's resting position and the entry/exit
+  animations translate and scale the text away from it. Where the two animations
+  swallow the block's whole life it falls back to the full visible window, or
+  the line could never be clicked at all.
 - **A line is only ever boxed while it is being edited.** The hit targets draw
   nothing at rest — a permanent outline round every line turns the film, the
   thing being sold, into a form, and it is still there while the customer is
@@ -114,7 +123,23 @@ purpose; the canvas took its width.
 - Regional films keep the Latin the customer typed in the field while the frame
   behind shows the converted script, with Google Input Tools' per-word
   alternatives docked under it.
-- `ExtrasPanel.tsx` (music/photos/venue/share) is collapsed by default,
+- `StudioActions.tsx` sits directly under the video: change the music (a real
+  file picker, plus the track's start-offset inline once one is chosen) and a
+  WhatsApp button. Those are the two things a customer reaches for while looking
+  at their invitation, so they are buttons and not tabs. `ExtrasPanel.tsx` keeps
+  only photos and venue and is reached through "More", which is rendered only
+  for templates that have either.
+- **The share link carries the typed words** (`lib/shareLink.ts`, URL-safe
+  base64 of UTF-8 JSON — names are routinely Gujarati or Devanagari, which
+  `btoa` alone cannot encode). It has to: the recipient is on another device
+  with no account, so neither the guest draft in localStorage nor the per-user
+  server draft reaches them, and without the values in the URL they would be
+  shown the stock template while the sender believed they had shared their
+  invitation. `/editor/:slug` is deliberately outside `ProtectedRoute` so the
+  link opens with no login, and `?preview=1` renders the watch-only view. A
+  shared payload wins over any local draft, and decoding is size-capped and
+  fails soft to the plain template.
+- `ExtrasPanel.tsx` (photos/venue) is collapsed by default,
   `CheckoutSheet.tsx` replaces the confirm dialog, `Filmstrip.tsx` switches
   films and carries the typed words across via the store's prefill.
 - `useFilmPreview.ts` holds the preview brain lifted from the old

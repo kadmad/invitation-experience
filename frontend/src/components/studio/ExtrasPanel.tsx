@@ -37,10 +37,11 @@ type Tab = "music" | "photos" | "venue" | "share";
  */
 export default function ExtrasPanel(p: Props) {
   const tabs: { id: Tab; label: string; hidden?: boolean }[] = [
-    { id: "music", label: "Music" },
+    // Music and sharing moved out to StudioActions, directly under the video:
+    // they are the common actions and were a tab too deep. What is left here
+    // is the per-template extras.
     { id: "photos", label: "Photos", hidden: p.imageBlocks.length === 0 },
     { id: "venue", label: "Venue", hidden: !p.hasLocationTag },
-    { id: "share", label: "Share" },
   ];
   const visible = tabs.filter((t) => !t.hidden);
   const [tab, setTab] = useState<Tab>("music");

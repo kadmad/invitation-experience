@@ -91,6 +91,37 @@ export function blocksAtTime(blocks: TextBlock[], time: number): TextBlock[] {
     .sort((a, b) => (a.start_time ?? 0) - (b.start_time ?? 0));
 }
 
+/**
+ * Blocks on screen at `time` AND standing still — past their entry animation,
+ * not yet into their exit.
+ *
+ * This is the set the studio can put a hit target on. `blockRect` returns a
+ * block's *settled* position; the entry and exit animations translate, scale
+ * and rotate the text away from it (see AnimatedTextBlock), so a target drawn
+ * while a line is flying in sits somewhere the words are not. Waiting for the
+ * line to land keeps the target on the text — and a moving line is not
+ * something anyone can hit accurately anyway.
+ *
+ * If the two animations swallow the block's whole life, there would be no
+ * settled window at all and the line could never be clicked, so in that case
+ * the full visible window is used instead.
+ */
+export function settledBlocksAtTime(blocks: TextBlock[], time: number): TextBlock[] {
+  return blocks
+    .filter((b) => {
+      const start = b.start_time ?? 0;
+      const end = b.end_time ?? 0;
+      let from = start + (b.anim_in_duration ?? 1);
+      let to = end - (b.anim_out_duration ?? 1);
+      if (to <= from) {
+        from = start;
+        to = end;
+      }
+      return time >= from && time <= to;
+    })
+    .sort((a, b) => (a.start_time ?? 0) - (b.start_time ?? 0));
+}
+
 /** Every block that carries text, in the order it appears in the film. */
 export function orderedBlocks(blocks: TextBlock[]): TextBlock[] {
   return [...blocks]

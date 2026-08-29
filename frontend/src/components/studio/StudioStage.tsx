@@ -3,7 +3,7 @@ import { Player, type PlayerRef } from "@remotion/player";
 import GenericTemplate from "@/remotion/compositions/GenericTemplate";
 import { useEditorStore } from "@/store/editorStore";
 import { useFilmPreview } from "./useFilmPreview";
-import { blockRect, blocksAtTime, orderedBlocks, resolveBlockText } from "./blockGeometry";
+import { blockRect, orderedBlocks, resolveBlockText, settledBlocksAtTime } from "./blockGeometry";
 import OnFrameEditor, { type FrameTypography } from "./OnFrameEditor";
 import PreviewWatermark from "./PreviewWatermark";
 import type { WordCandidates } from "@/components/common/TranslitWord";
@@ -142,17 +142,28 @@ export default function StudioStage({
 
   const blocks = useMemo(() => template?.text_blocks ?? [], [template]);
   const lines = useMemo(() => orderedBlocks(blocks), [blocks]);
-  const visible = useMemo(() => blocksAtTime(blocks, time), [blocks, time]);
+  // Only settled lines get a hit target — while a line is animating in or out
+  // its words are not where blockRect says they are. See settledBlocksAtTime.
+  const visible = useMemo(() => settledBlocksAtTime(blocks, time), [blocks, time]);
   const selected = useMemo(
     () => blocks.find((b) => b.id === selectedBlockId) ?? null,
     [blocks, selectedBlockId],
   );
 
   const selectBlock = useCallback(
-    (block: TextBlock) => {
-      const start = block.start_time ?? 0;
-      const end = block.end_time ?? start;
-      seekSeconds((start + end) / 2);
+    (block: TextBlock, opts?: { keepTime?: boolean }) => {
+      // Tapping a line that is playing should stop on the words the customer
+      // just aimed at. Jumping to the block's midpoint instead would move the
+      // frame out from under the tap. Picks from the transport and from
+      // Prev/Next still centre the line, because there the point *is* to go to
+      // it.
+      if (!opts?.keepTime) {
+        const start = block.start_time ?? 0;
+        const end = block.end_time ?? start;
+        seekSeconds((start + end) / 2);
+      } else {
+        playerRef.current?.pause();
+      }
       onSelectBlock(block.id);
     },
     [onSelectBlock, seekSeconds],
@@ -278,11 +289,15 @@ export default function StudioStage({
             still leaves marks in frame. */}
         <PreviewWatermark />
 
-        {/* Hit targets, only for blocks currently on screen — the customer can
-            only edit what they can see. Hidden while the film plays, and
-            invisible at rest: a box appears on hover, and a real one only
-            while that line is actually being typed into. */}
-        {interactive && !playing && (
+        {/* Hit targets, only for lines currently on screen and standing still —
+            the customer can only edit what they can see. They stay live while
+            the video plays, so a line can be tapped the moment it is noticed:
+            the tap pauses on that frame and opens the field there.
+
+            Still no box at rest. While playing, each line carries a soft
+            underline instead — enough to say "these words are yours" without
+            putting a form over the video the customer is trying to watch. */}
+        {interactive && (
           <div className="absolute inset-0">
             {visible.map((block) => {
               if (block.id === selectedBlockId) return null;
@@ -292,7 +307,7 @@ export default function StudioStage({
                 <button
                   key={block.id}
                   type="button"
-                  onClick={() => selectBlock(block)}
+                  onClick={() => selectBlock(block, { keepTime: playing })}
                   aria-label={`Edit "${text.slice(0, 40)}"`}
                   /* Nothing is drawn at rest. A permanent outline around every
                      line turns the film — the thing being sold — into a form,
@@ -310,7 +325,7 @@ export default function StudioStage({
                     hinting
                       ? "ring-2 ring-aurora-500/70 shadow-[0_0_0_4px_rgba(255,255,255,0.35)]"
                       : "ring-0 shadow-none"
-                  }`}
+                  } ${playing ? "studio-hit--live" : ""}`}
                   style={{
                     left: `${rect.left * 100}%`,
                     top: `${rect.top * 100}%`,
@@ -318,9 +333,11 @@ export default function StudioStage({
                     height: `${rect.height * 100}%`,
                   }}
                 >
-                  <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lumen-ink/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-micro text-white opacity-0 shadow-sm backdrop-blur transition-opacity duration-200 group-hover:opacity-100">
-                    Tap to edit
-                  </span>
+                  {!playing && (
+                    <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lumen-ink/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-micro text-white opacity-0 shadow-sm backdrop-blur transition-opacity duration-200 group-hover:opacity-100">
+                      Tap to edit
+                    </span>
+                  )}
                 </button>
               );
             })}

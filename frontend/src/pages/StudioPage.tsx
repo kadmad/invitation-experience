@@ -17,6 +17,8 @@ import StudioStage from "@/components/studio/StudioStage";
 import Filmstrip from "@/components/studio/Filmstrip";
 import CheckoutSheet from "@/components/studio/CheckoutSheet";
 import ExtrasPanel from "@/components/studio/ExtrasPanel";
+import StudioActions from "@/components/studio/StudioActions";
+import { decodeSharePayload, encodeSharePayload } from "@/lib/shareLink";
 import type { Font, RenderJob, Template } from "@/types";
 
 /**
@@ -242,7 +244,24 @@ export default function StudioPage() {
       return;
     }
 
-    // Words carried over from another film in the strip, or from a re-edit.
+    // A shared preview link carries the sender's words in the URL. It has to
+    // win over any local draft: the recipient is here to see what *they* were
+    // sent, and on their own device a stale draft of their own would otherwise
+    // silently replace it.
+    const shared = decodeSharePayload(searchParams.get("v"));
+    if (shared && (shared.v || shared.o)) {
+      applyDraftData(
+        shared.v ?? {},
+        null,
+        null,
+        shared.o ? "advanced" : undefined,
+        shared.o ?? undefined,
+        undefined,
+      );
+      return;
+    }
+
+    // Words carried over from another design in the strip, or from a re-edit.
     const prefill = consumePrefill();
     if (prefill) {
       applyDraftData(
@@ -282,7 +301,7 @@ export default function StudioPage() {
         );
       }
     }
-  }, [template, fonts, editRenderId, isLoggedIn, applyDraftData, consumePrefill]);
+  }, [template, fonts, editRenderId, isLoggedIn, applyDraftData, consumePrefill, searchParams]);
 
   // Debounced draft autosave.
   useEffect(() => {
@@ -812,6 +831,18 @@ export default function StudioPage() {
       : undefined,
   });
 
+  // Shared preview link: family can watch the invitation without an account,
+  // and — because the values ride in the URL — they see the words the sender
+  // typed rather than the stock template. Nothing the studio stores locally
+  // (guest draft, server draft) is reachable from someone else's device.
+  const previewLink = useMemo(() => {
+    const payload = encodeSharePayload({
+      v: fieldValues,
+      o: editorMode === "advanced" ? blockOverrides : undefined,
+    });
+    return `${window.location.origin}/editor/${slug}?preview=1&v=${payload}`;
+  }, [slug, fieldValues, editorMode, blockOverrides]);
+
   if (!template) {
     return (
       <div className="flex min-h-[70svh] items-center justify-center">
@@ -820,10 +851,9 @@ export default function StudioPage() {
     );
   }
 
-  // Shared preview link: family can watch the film without seeing the account.
-  const previewLink = `${window.location.origin}/editor/${slug}?preview=1`;
-
-  // Preview-only: the film and nothing else, for the person it was shared with.
+  // Preview-only: the invitation and nothing else, for the person it was shared
+  // with. No account, no editing — the words come from the link (see the shared
+  // payload above), so what they watch is what the sender typed.
   if (isPreviewOnly) {
     return (
       <div className="mx-auto flex max-w-[1600px] flex-col items-center px-5 pb-20 pt-24 sm:px-8">
@@ -835,6 +865,9 @@ export default function StudioPage() {
         <button onClick={() => navigate(`/editor/${slug}`)} className="btn-aurora mt-10">
           Make this one mine
         </button>
+        <p className="mt-3 text-center text-[11px] uppercase tracking-micro text-lumen-muted">
+          No account needed to watch
+        </p>
       </div>
     );
   }
@@ -875,27 +908,35 @@ export default function StudioPage() {
         onWatchedToEnd={markWatched}
       />
 
-      {/* Everything that is not words on the frame lives behind one control,
-          closed by default. */}
+      {/* The two things a customer reaches for while looking at their
+          invitation — swap the track, send it for approval — are buttons here
+          rather than tabs inside a panel. Photos and venue stay behind "More",
+          which only exists for templates that have either. */}
       <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-6">
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setExtrasOpen((v) => !v)}
-            className="btn-brand-outline"
-            aria-expanded={extrasOpen}
-          >
-            {extrasOpen ? "Hide extras" : "Music, photos & sharing"}
-          </button>
+        <StudioActions
+          musicFile={musicFile}
+          musicError={musicError}
+          musicDurationSeconds={musicDurationSeconds}
+          musicStartSeconds={musicStartSeconds}
+          musicMaxStartSeconds={musicMaxStartSeconds}
+          musicLimitHit={musicLimitHit}
+          videoDurationSeconds={videoDurationSeconds}
+          onMusicFileSelect={handleMusicFileSelect}
+          onMusicSliderChange={handleMusicSliderChange}
+          onClearMusic={clearMusic}
+          shareLink={previewLink}
+          hasMoreOptions={uploadableImageBlocks.length > 0 || hasLocationTag}
+          moreOpen={extrasOpen}
+          onToggleMore={() => setExtrasOpen((v) => !v)}
+        />
 
-          <div className="hidden lg:block">
-            <OrderButton
-              editing={!!editingRender}
-              submitting={submitting}
-              finalPaise={finalPaise}
-              onClick={editingRender ? handleSaveRenderEdit : handleOrderClick}
-            />
-          </div>
+        <div className="mt-3 hidden justify-center lg:flex">
+          <OrderButton
+            editing={!!editingRender}
+            submitting={submitting}
+            finalPaise={finalPaise}
+            onClick={editingRender ? handleSaveRenderEdit : handleOrderClick}
+          />
         </div>
 
         <p className="mt-3 hidden text-center text-[11px] uppercase tracking-micro text-lumen-muted lg:block">
