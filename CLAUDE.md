@@ -289,21 +289,6 @@ text tools work. Landed so far:
   and the PDF row out of the header does). The frame's aspect ratio comes from
   `template.width/height`; it was hardcoded `9/16`, so landscape templates were
   authored inside a portrait box with the composition letterboxed inside it.
-- **The selection box is measured, not reconstructed** (`useInkRect.ts`).
-  `AnimatedTextBlock` tags its wrapper `data-rt-block` (attribute only — it
-  changes no pixel of the render), and the overlay reads that element's real
-  client rect each animation frame, then trims the line box to the glyphs using
-  the font's own `actualBoundingBoxAscent/Descent` from a canvas. Rebuilding the
-  box from position/max_width/font_size_ratio/line-height was tried and kept
-  being wrong in ways that scaled with the font: the reconstruction has to
-  reproduce every detail of the composition's layout — alignment, wrap, the 1.5
-  line-height Indic faces get, and the `top: y - extraPad` that
-  `paddingTop: extraPad` silently cancels — and any one of them being slightly
-  off shows as the box drifting off the text. Gestures convert back through the
-  measured offset rather than through a model of that layout, and resizing
-  scales `font_size_ratio` by how much the measured box grew. Measurement is
-  frozen while a gesture runs, or Moveable and the measurement write to the same
-  box on alternate frames and it judders.
 - **The selected block's controls are on the block** (`BlockToolbar.tsx`):
   colour, size, font, weight, alignment, and the entry and exit animations.
   These are what you reach for while looking at the frame, so the loop is "see
