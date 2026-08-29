@@ -1,9 +1,9 @@
 interface Props {
   mode: "express" | "advanced";
   onChange: (mode: "express" | "advanced") => void;
-  /** How many words the design leaves fillable — nothing to say in express
-   *  mode if the answer is none. */
-  tagCount: number;
+  /** How many words the design leaves fillable. Kept so a design with no
+   *  blanks can be handled here later; the labels no longer mention it. */
+  tagCount?: number;
 }
 
 /**
@@ -15,13 +15,14 @@ interface Props {
  * occasionally what someone needs and is the fastest way to make a beautiful
  * template look wrong, so it is a deliberate switch rather than the default.
  *
- * Sized for a thumb and legible at 390px: the two options are a single segmented
- * control rather than a switch with a label, because a switch does not say what
- * the other position does.
+ * The two options are a single segmented control rather than a switch with a
+ * label, because a switch does not say what the other position does — the pair
+ * of labels is the whole explanation, and it sits on the artwork, so there is
+ * no room for a second line of prose.
  */
-export default function ModeToggle({ mode, onChange, tagCount }: Props) {
+export default function ModeToggle({ mode, onChange }: Props) {
   return (
-    <div className="flex flex-col items-center gap-1">
+    <>
       <div
         role="radiogroup"
         aria-label="What you can change"
@@ -52,15 +53,6 @@ export default function ModeToggle({ mode, onChange, tagCount }: Props) {
           Every word
         </button>
       </div>
-      {/* One line, because the control is on the artwork and anything longer
-          starts covering the invitation it is describing. */}
-      <p className="rounded-full bg-black/45 px-2.5 py-0.5 text-center text-[10.5px] leading-snug text-white/85 backdrop-blur-sm">
-        {mode === "express"
-          ? tagCount > 0
-            ? "Fill the names and dates — the design stays put"
-            : "This design has no blanks — switch to Every word"
-          : "Rewrite any line, including the designed words"}
-      </p>
-    </div>
+    </>
   );
 }
