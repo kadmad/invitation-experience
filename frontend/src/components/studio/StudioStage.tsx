@@ -181,36 +181,13 @@ export default function StudioStage({
     [lines, selectedBlockId, selectBlock],
   );
 
-  // Park on the first line as soon as the film loads: frame 0 is an empty
-  // establishing plate on most templates, so arriving there leaves the canvas
-  // with nothing to click and hides the one thing the studio asks for.
-  const parked = useRef<string | null>(null);
-  useEffect(() => {
-    if (!template || lines.length === 0) return;
-    // Only the studio parks on the first line. A shared preview is something
-    // someone was sent to *watch*, so it has to begin at the beginning —
-    // opening it already a few seconds in looked like a half-loaded video.
-    if (!interactive) return;
-    if (parked.current === template.id) return;
-    const first = lines[0];
-    const start = first.start_time ?? 0;
-    const end = first.end_time ?? start;
+  /* No parking seek. The studio used to jump to the first line on arrival so
+     the canvas had something to tap immediately, but landing mid-video reads as
+     a half-loaded player — you are shown an invitation that has apparently
+     already started. Both the studio and a shared preview now open on frame 0,
+     and discovery is handled by the hint below, which waits for the first line
+     to actually appear instead of seeking to it. */
 
-    // The Player mounts a frame or two after this effect. The marker is set
-    // only once a seek lands: setting it up front meant StrictMode's
-    // double-invoke tore down the first interval and then took the early
-    // return, so in dev the film never moved off frame 0.
-    let tries = 0;
-    const id = setInterval(() => {
-      if (seekSeconds((start + end) / 2)) {
-        parked.current = template.id;
-        clearInterval(id);
-      } else if (++tries > 40) {
-        clearInterval(id);
-      }
-    }, 50);
-    return () => clearInterval(id);
-  }, [template?.id, lines, seekSeconds, template, interactive]);
 
   useEffect(() => {
     if (!selected) return;
@@ -252,11 +229,18 @@ export default function StudioStage({
     [template, fontFamilies, inputProps.overrideFontFamily, inputProps.textColorOverrides],
   );
 
+  /* Outline the editable lines briefly, the first time any of them is on
+     screen. Timing it from load was fine while the studio parked on a line;
+     with the film starting at frame 0 — usually an empty plate — the window
+     expired before there was anything to outline. */
+  const hintArmed = useRef(false);
   useEffect(() => {
-    if (!previewReady) return;
+    if (!previewReady || !interactive) return;
+    if (hintArmed.current || visible.length === 0) return;
+    hintArmed.current = true;
     const t = setTimeout(() => setHinting(false), 2600);
     return () => clearTimeout(t);
-  }, [previewReady]);
+  }, [previewReady, interactive, visible.length]);
 
   if (!template) return null;
 

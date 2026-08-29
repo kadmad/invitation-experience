@@ -185,8 +185,13 @@ purpose; the canvas took its width.
 
 Behaviours that look like bugs and are not:
 
-- the studio seeks to the first line on arrival (frame 0 is usually an empty
-  plate, leaving nothing to tap);
+- **nothing seeks on arrival.** Both the studio and a shared preview open on
+  frame 0. The studio used to park on the first line so the canvas had something
+  to tap immediately, but landing mid-video reads as a half-loaded player — the
+  invitation appears to have already started. Discovery is the `hinting` outline
+  instead, which now waits for the first line to actually appear rather than
+  running on a timer from load, since at frame 0 there is usually nothing to
+  outline;
 - a seek on a paused Remotion Player emits `seeked`, not `frameupdate` — the
   stage listens for both or the playhead state never moves;
 - the transport's scrub bar leaves a press that lands on a line mark ambiguous
