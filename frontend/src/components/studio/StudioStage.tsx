@@ -258,10 +258,6 @@ export default function StudioStage({
     return () => clearTimeout(t);
   }, [previewReady]);
 
-  // Nothing on a watch-only preview is editable, so nothing on it should be
-  // marked up as if it were.
-  const showAffordances = interactive;
-
   if (!template) return null;
 
   const scale = frameWidth > 0 ? frameWidth / template.width : 0;
@@ -290,6 +286,13 @@ export default function StudioStage({
           style={{ width: "100%", height: "100%" }}
           loop
           numberOfSharedAudioTags={5}
+          // Tapping the video plays and pauses it. The hit targets sit above
+          // this and take their own clicks, so a tap on a line still edits it;
+          // a tap anywhere else on the frame is a play/pause.
+          clickToPlay
+          // Space belongs to whatever the customer is typing into. Left on, it
+          // paused the video from inside the on-frame field.
+          spaceKeyToPlayOrPause={false}
         />
 
         {/* Anti-piracy tiling, inherited from the invitation-video preview and
@@ -306,7 +309,9 @@ export default function StudioStage({
             underline instead — enough to say "these words are yours" without
             putting a form over the video the customer is trying to watch. */}
         {interactive && (
-          <div className="absolute inset-0">
+          // Inert as a layer: only the targets themselves take clicks, so the
+          // rest of the frame reaches the Player's clickToPlay underneath.
+          <div className="pointer-events-none absolute inset-0">
             {visible.map((block) => {
               if (block.id === selectedBlockId) return null;
               const text = resolveBlockText(block, effectiveValues, blockOverrides[block.id]);
@@ -329,11 +334,11 @@ export default function StudioStage({
                      under @media (hover: hover) in index.css. A tap on a phone
                      otherwise leaves the emulated pointer on the line, so the
                      box stayed drawn after Done — exactly what it must not do. */
-                  className={`studio-hit group absolute cursor-text rounded-lg transition-all duration-300 ${
+                  className={`studio-hit group pointer-events-auto absolute cursor-text rounded-lg transition-all duration-300 ${
                     hinting
                       ? "ring-2 ring-aurora-500/70 shadow-[0_0_0_4px_rgba(255,255,255,0.35)]"
                       : "ring-0 shadow-none"
-                  } ${playing && showAffordances ? "studio-hit--live" : ""}`}
+                  }`}
                   style={{
                     left: `${rect.left * 100}%`,
                     top: `${rect.top * 100}%`,
