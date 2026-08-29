@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ANIMATION_TYPES, ANIMATION_OUT_TYPES, FONT_WEIGHTS, QUICK_COLORS } from "./blockOptions";
 import type { Font, TextBlock } from "@/types";
 
 interface Props {
   block: TextBlock;
   fonts: Font[];
+  /** The block's own element on the canvas — the toolbar hangs off its box. */
+  anchorRef: React.RefObject<HTMLElement | null>;
   onChange: (patch: Partial<TextBlock>) => void;
   onAlign: (mode: "left" | "center" | "right" | "vcenter") => void;
 }
@@ -24,9 +27,38 @@ type Popover = null | "color" | "size" | "font" | "weight" | "animate";
  * are set once and read rarely, and a floating strip is a poor place to fill in
  * a form — they stay in the side panel.
  */
-export default function BlockToolbar({ block, fonts, onChange, onAlign }: Props) {
+export default function BlockToolbar({ block, fonts, anchorRef, onChange, onAlign }: Props) {
   const [open, setOpen] = useState<Popover>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const [rect, setRect] = useState<DOMRect | null>(null);
+
+  /* The toolbar is portalled to <body> and positioned against the block's box.
+     It used to render inside the canvas, which is overflow:hidden — so a
+     popover with more than a few rows in it was cut off at the edge of the
+     video instead of opening over the page. Nothing about the controls should
+     be limited by the size of the frame being edited.
+
+     The box is re-read every frame rather than on an event: the block moves
+     under drag and resize handled by Moveable, and the canvas itself moves on
+     zoom and scroll, none of which fire something convenient to listen to. It
+     is one getBoundingClientRect for the one selected block. */
+  useLayoutEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const el = anchorRef.current;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        setRect((prev) =>
+          !prev || prev.top !== r.top || prev.left !== r.left || prev.width !== r.width || prev.bottom !== r.bottom
+            ? r
+            : prev,
+        );
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [anchorRef]);
 
   useEffect(() => {
     if (!open) return;
@@ -43,13 +75,28 @@ export default function BlockToolbar({ block, fonts, onChange, onAlign }: Props)
   const animIn = ANIMATION_TYPES.find((a) => a.value === (block.animation_type || "none"))?.label ?? "None";
   const animOut = ANIMATION_OUT_TYPES.find((a) => a.value === (block.animation_out || "none"))?.label ?? "None";
 
-  return (
+  if (!rect) return null;
+
+  // Keep it on screen: centred under the block, nudged in from either edge, and
+  // flipped above when there is no room below.
+  const WIDTH = 340;
+  const left = Math.min(Math.max(rect.left + rect.width / 2, WIDTH / 2 + 8), window.innerWidth - WIDTH / 2 - 8);
+  const below = window.innerHeight - rect.bottom > 260;
+  const top = below ? rect.bottom + 8 : Math.max(8, rect.top - 8);
+
+  return createPortal(
     <div
       ref={ref}
-      className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-40"
+      className="fixed z-[70]"
+      style={{
+        left,
+        top,
+        transform: `translateX(-50%)${below ? "" : " translateY(-100%)"}`,
+      }}
       onMouseDown={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
     >
+      <div className={`flex ${below ? "flex-col" : "flex-col-reverse"}`}>
       <div className="flex items-center gap-0.5 rounded-lg bg-neutral-900/95 px-1 py-1 shadow-xl ring-1 ring-white/10 backdrop-blur">
         {/* colour */}
         <Btn title="Colour" onClick={() => toggle("color")} active={open === "color"}>
@@ -107,7 +154,11 @@ export default function BlockToolbar({ block, fonts, onChange, onAlign }: Props)
       </div>
 
       {open && (
-        <div className="mt-1 rounded-lg bg-neutral-900/97 p-2.5 shadow-xl ring-1 ring-white/10 backdrop-blur">
+        <div
+          className={`rounded-lg bg-neutral-900/97 p-2.5 shadow-xl ring-1 ring-white/10 backdrop-blur ${
+            below ? "mt-1" : "mb-1 order-first"
+          }`}
+        >
           {open === "color" && (
             <div className="w-[188px]">
               <div className="grid grid-cols-5 gap-1.5">
@@ -212,7 +263,9 @@ export default function BlockToolbar({ block, fonts, onChange, onAlign }: Props)
           )}
         </div>
       )}
-    </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -326,6 +326,7 @@ export default function TextBlockOverlay({
           <BlockToolbar
             block={block}
             fonts={fonts}
+            anchorRef={targetRef}
             onAlign={alignBlock}
             onChange={(patch) => {
               updateBlock(block.id, patch);
