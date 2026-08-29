@@ -270,6 +270,15 @@ text tools work. Landed so far:
   block in the block's own size, family, colour and alignment — the same idea
   as the customer studio's `OnFrameEditor`, so what is typed looks like what
   the frame will show. Enter commits, Shift+Enter is a newline, Esc abandons.
+- **The selected block's controls are on the block** (`BlockToolbar.tsx`):
+  colour, size, font, weight, alignment, and the entry and exit animations.
+  These are what you reach for while looking at the frame, so the loop is "see
+  it, change it, see it" rather than crossing to a panel to judge each change.
+  Deliberately *not* there: timing, per-tag config (labels, placeholders,
+  limits), transliteration overrides and bulk actions — set once, read rarely,
+  and a floating strip is a poor place to fill in a form. Those stay in the
+  panel. `blockOptions.ts` holds the option lists both surfaces read, so the
+  two cannot drift into offering different animations.
 - **Tags are read from the words, never configured.** `extractTags` parses
   `{braces}` out of block content, so "This is {place} where we meet" already
   means one fillable tag and the rest fixed. The editor shows the detected tags

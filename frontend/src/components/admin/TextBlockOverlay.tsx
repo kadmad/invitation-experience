@@ -3,7 +3,8 @@ import { useParams } from "react-router-dom";
 import Moveable from "react-moveable";
 import { useAdminTemplateStore, beginTemporalGesture, endTemporalGesture } from "@/store/adminTemplateStore";
 import { updateTextBlock } from "@/api/admin";
-import type { TextBlock } from "@/types";
+import BlockToolbar from "./BlockToolbar";
+import type { Font, TextBlock } from "@/types";
 
 interface Props {
   block: TextBlock;
@@ -12,6 +13,8 @@ interface Props {
   containerWidth: number;
   containerHeight: number;
   fontFamily?: string;
+  /** Every font the template can use, for the toolbar's font picker. */
+  fonts?: Font[];
   tagValues?: Record<string, string>;
 }
 
@@ -22,6 +25,7 @@ export default function TextBlockOverlay({
   containerWidth,
   containerHeight,
   fontFamily,
+  fonts = [],
   tagValues = {},
 }: Props) {
   const { id: templateId } = useParams<{ id: string }>();
@@ -314,55 +318,20 @@ export default function TextBlockOverlay({
           </div>
         )}
 
-        {/* Alignment buttons — shown when selected */}
-        {selected && isPrimary && (
-          <div
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-1 flex items-center gap-0.5 bg-black/70 rounded px-1 py-0.5 z-30"
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            {/* Align Left */}
-            <button
-              onClick={() => alignBlock("left")}
-              className="p-1 text-white/60 hover:text-white transition rounded hover:bg-white/10"
-              title="Align left"
-            >
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" d="M3 4v16M7 8h10M7 12h14M7 16h8" />
-              </svg>
-            </button>
-            {/* Align Center */}
-            <button
-              onClick={() => alignBlock("center")}
-              className="p-1 text-white/60 hover:text-white transition rounded hover:bg-white/10"
-              title="Align center"
-            >
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" d="M12 4v16M5 8h14M3 12h18M7 16h10" />
-              </svg>
-            </button>
-            {/* Align Right */}
-            <button
-              onClick={() => alignBlock("right")}
-              className="p-1 text-white/60 hover:text-white transition rounded hover:bg-white/10"
-              title="Align right"
-            >
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" d="M21 4v16M7 8h10M3 12h14M9 16h8" />
-              </svg>
-            </button>
-            {/* Vertical divider */}
-            <div className="w-px h-3 bg-white/20 mx-0.5" />
-            {/* Vertical Center */}
-            <button
-              onClick={() => alignBlock("vcenter")}
-              className="p-1 text-white/60 hover:text-white transition rounded hover:bg-white/10"
-              title="Vertical center"
-            >
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" d="M4 12h16M12 5v4M12 15v4M9 7l3-3 3 3M9 17l3 3 3-3" />
-              </svg>
-            </button>
-          </div>
+        {/* Everything for the selected block, on the block. Alignment used to
+            be alone here; colour, size, font, weight and the two animations
+            have joined it, so the common edits no longer mean crossing to the
+            panel and back to judge each one. */}
+        {selected && isPrimary && !editing && (
+          <BlockToolbar
+            block={block}
+            fonts={fonts}
+            onAlign={alignBlock}
+            onChange={(patch) => {
+              updateBlock(block.id, patch);
+              if (templateId) updateTextBlock(templateId, block.id, patch).catch(console.error);
+            }}
+          />
         )}
 
         {/* Hover border for unselected */}

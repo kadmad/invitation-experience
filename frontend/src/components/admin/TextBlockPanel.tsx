@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useParams } from "react-router-dom";
+import { ANIMATION_TYPES, ANIMATION_OUT_TYPES } from "./blockOptions";
 import { useAdminTemplateStore } from "@/store/adminTemplateStore";
 import {
   createTextBlock,
@@ -16,60 +17,9 @@ import FontPicker from "@/components/editor/FontPicker";
 import type { Font, TextBlock } from "@/types";
 import { clearAdminDraft } from "@/lib/adminDraft";
 
-const ANIMATION_TYPES = [
-  { value: "none", label: "None" },
-  { value: "fade_in", label: "Fade In" },
-  { value: "fade_up", label: "Fade Up" },
-  { value: "fade_down", label: "Fade Down" },
-  { value: "slide_up", label: "Slide Up" },
-  { value: "slide_down", label: "Slide Down" },
-  { value: "slide_left", label: "Slide Left" },
-  { value: "slide_right", label: "Slide Right" },
-  { value: "scale_pop", label: "Scale Pop" },
-  { value: "scale_in", label: "Scale In" },
-  { value: "typewriter", label: "Typewriter" },
-  { value: "reveal_up", label: "Reveal Up" },
-  { value: "reveal_down", label: "Reveal Down" },
-  { value: "blur_in", label: "Blur In" },
-  { value: "letter_spacing", label: "Letter Spread" },
-  { value: "bounce_in", label: "Bounce In" },
-  { value: "rotate_in", label: "Rotate In" },
-  { value: "glitch", label: "Glitch" },
-  { value: "type_blur_reveal", label: "Blur Reveal" },
-  { value: "pop_reveal", label: "Pop Reveal" },
-  { value: "wave_in", label: "Wave In" },
-  { value: "elastic_in", label: "Elastic In" },
-  { value: "split_reveal", label: "Split Reveal" },
-  { value: "flip_in", label: "Flip In" },
-  { value: "cinematic_zoom", label: "Cinematic Zoom" },
-  { value: "rubber_band", label: "Rubber Band" },
-  { value: "shimmer_in", label: "Shimmer In" },
-  { value: "drop_bounce", label: "Drop Bounce" },
-  { value: "spiral_in", label: "Spiral In" },
-];
 
-const ANIMATION_OUT_TYPES = [
-  { value: "none", label: "None" },
-  { value: "fade_out", label: "Fade Out" },
-  { value: "fade_out_up", label: "Fade Up" },
-  { value: "fade_out_down", label: "Fade Down" },
-  { value: "slide_out_left", label: "Slide Left" },
-  { value: "slide_out_right", label: "Slide Right" },
-  { value: "slide_out_up", label: "Slide Up" },
-  { value: "slide_out_down", label: "Slide Down" },
-  { value: "scale_out", label: "Scale Out" },
-  { value: "blur_out", label: "Blur Out" },
-  { value: "reveal_out_up", label: "Reveal Up" },
-  { value: "reveal_out_down", label: "Reveal Down" },
-  { value: "split_close", label: "Split Close" },
-  { value: "flip_out", label: "Flip Out" },
-  { value: "type_blur_out", label: "Blur Reveal Out" },
-  { value: "pop_out", label: "Pop Out" },
-  { value: "wave_out", label: "Wave Out" },
-  { value: "cinematic_zoom_out", label: "Cinematic Zoom" },
-  { value: "rubber_band_out", label: "Rubber Band" },
-  { value: "spiral_out", label: "Spiral Out" },
-];
+
+
 
 const TEXT_ALIGNS = ["left", "center", "right"];
 const DEFAULT_DURATION = 3;
