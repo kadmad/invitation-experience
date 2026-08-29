@@ -18,7 +18,6 @@ import Filmstrip from "@/components/studio/Filmstrip";
 import CheckoutSheet from "@/components/studio/CheckoutSheet";
 import ExtrasPanel from "@/components/studio/ExtrasPanel";
 import { resolveBlockText } from "@/components/studio/blockGeometry";
-import ModeToggle from "@/components/studio/ModeToggle";
 import StudioActions from "@/components/studio/StudioActions";
 import {
   createShare,
@@ -1053,6 +1052,8 @@ export default function StudioPage() {
         candidateIndices={selectedCandidateIndices}
         onCandidateSelect={handleCandidateSelect}
         onWatchedToEnd={markWatched}
+        onModeChange={handleModeChange}
+        tagCount={tags.length}
       />
 
       {/* The two things a customer reaches for while looking at their
@@ -1060,10 +1061,6 @@ export default function StudioPage() {
           rather than tabs inside a panel. The venue link stays behind "More",
           which only exists for templates that ask for one. */}
       <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-6">
-        <div className="mb-4 flex justify-center">
-          <ModeToggle mode={editorMode} onChange={handleModeChange} tagCount={tags.length} />
-        </div>
-
         <StudioActions
           musicFile={musicFile}
           musicObjectUrl={musicObjectUrl}

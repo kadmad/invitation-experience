@@ -21,41 +21,45 @@ interface Props {
  */
 export default function ModeToggle({ mode, onChange, tagCount }: Props) {
   return (
-    <div className="flex flex-col items-center gap-1.5">
+    <div className="flex flex-col items-center gap-1">
       <div
         role="radiogroup"
         aria-label="What you can change"
-        className="inline-flex rounded-full border border-lumen-line bg-lumen-surface/80 p-0.5 backdrop-blur"
+        /* Dark and translucent: it sits on the video rather than under it, so
+           it has to stay legible over whatever artwork is behind it. */
+        className="inline-flex rounded-full border border-white/15 bg-black/55 p-0.5 shadow-lg backdrop-blur-md"
       >
         <button
           type="button"
           role="radio"
           aria-checked={mode === "express"}
           onClick={() => onChange("express")}
-          className={`min-h-10 rounded-full px-4 text-[13px] font-medium transition-colors ${
-            mode === "express" ? "bg-lumen-ink text-white shadow-sm" : "text-lumen-muted hover:text-lumen-ink"
+          className={`min-h-8 rounded-full px-3 text-[11.5px] font-medium transition-colors ${
+            mode === "express" ? "bg-white text-lumen-ink shadow-sm" : "text-white/70 hover:text-white"
           }`}
         >
-          Just the blanks
+          Blanks only
         </button>
         <button
           type="button"
           role="radio"
           aria-checked={mode === "advanced"}
           onClick={() => onChange("advanced")}
-          className={`min-h-10 rounded-full px-4 text-[13px] font-medium transition-colors ${
-            mode === "advanced" ? "bg-lumen-ink text-white shadow-sm" : "text-lumen-muted hover:text-lumen-ink"
+          className={`min-h-8 rounded-full px-3 text-[11.5px] font-medium transition-colors ${
+            mode === "advanced" ? "bg-white text-lumen-ink shadow-sm" : "text-white/70 hover:text-white"
           }`}
         >
           Every word
         </button>
       </div>
-      <p className="max-w-xs text-center text-[11.5px] leading-snug text-lumen-muted">
+      {/* One line, because the control is on the artwork and anything longer
+          starts covering the invitation it is describing. */}
+      <p className="rounded-full bg-black/45 px-2.5 py-0.5 text-center text-[10.5px] leading-snug text-white/85 backdrop-blur-sm">
         {mode === "express"
           ? tagCount > 0
-            ? `Tap the highlighted words to fill them in — the rest of the design stays as it is.`
-            : `This design has no blanks to fill. Switch to “Every word” to change its text.`
-          : `Every line can be rewritten. The design was set up for its original words, so long replacements may not fit.`}
+            ? "Fill the names and dates — the design stays put"
+            : "This design has no blanks — switch to Every word"
+          : "Rewrite any line, including the designed words"}
       </p>
     </div>
   );

@@ -131,7 +131,13 @@ purpose; the canvas took its width.
   a select-all: the first keystroke must not wipe a name the customer only
   wanted to fix a letter of. Its font size floors at 16px because iOS zooms the
   page in on a smaller field and throws the frame off-screen mid-edit.
-- **Two customisation modes, and the customer chooses** (`ModeToggle.tsx`).
+- **Two customisation modes, and the customer chooses** (`ModeToggle.tsx`,
+  rendered by `StudioStage` on the frame's bottom edge rather than under it —
+  on a phone the controls below the video are past the fold, and this one
+  decides what tapping a line even does). Hidden while playing and while a line
+  is open, since the editor's Done button is pinned to the same edge. Switching
+  re-arms the `hinting` outline for ~2s, which is how the customer sees *which*
+  lines just became editable — the one thing a toggle cannot say in words.
   *Express* ("Just the blanks") is the default: only `{tag}` content is
   editable, and a line with no tags gets no hit target at all — it belongs to
   the design. *Advanced* ("Every word") makes every line a single whole-line

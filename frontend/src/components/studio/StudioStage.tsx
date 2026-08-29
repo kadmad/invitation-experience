@@ -4,6 +4,7 @@ import GenericTemplate from "@/remotion/compositions/GenericTemplate";
 import { useEditorStore } from "@/store/editorStore";
 import { useFilmPreview } from "./useFilmPreview";
 import { blockRect, blockTags, orderedBlocks, resolveBlockText, settledBlocksAtTime } from "./blockGeometry";
+import ModeToggle from "./ModeToggle";
 import OnFrameEditor, { type FrameTypography } from "./OnFrameEditor";
 import PreviewWatermark from "./PreviewWatermark";
 import type { WordCandidates } from "@/components/common/TranslitWord";
@@ -24,6 +25,9 @@ interface Props {
   /** Fires once the playhead reaches the end of the film — the studio uses it
    *  to unlock "you have seen the whole thing, now render it". */
   onWatchedToEnd?: () => void;
+  /** Rendered on the frame, so the choice sits with the thing it changes. */
+  onModeChange?: (mode: "express" | "advanced") => void;
+  tagCount?: number;
 }
 
 /**
@@ -48,6 +52,8 @@ export default function StudioStage({
   candidateIndices = {},
   onCandidateSelect = () => {},
   onWatchedToEnd,
+  onModeChange,
+  tagCount = 0,
 }: Props) {
   const {
     template,
@@ -275,6 +281,22 @@ export default function StudioStage({
     return () => clearTimeout(t);
   }, [previewReady, interactive, playing, visible.length]);
 
+  /* Switching modes changes which lines the customer may touch, so the outline
+     comes back for a moment to show what just became editable — the one thing a
+     toggle cannot say in words. */
+  const firstMode = useRef(true);
+  useEffect(() => {
+    if (firstMode.current) {
+      firstMode.current = false;
+      return;
+    }
+    if (!interactive) return;
+    hintArmed.current = true;
+    setHinting(true);
+    const t = setTimeout(() => setHinting(false), 2200);
+    return () => clearTimeout(t);
+  }, [editorMode, interactive]);
+
   /* Once a line has been opened, the hint has done its job. Without this it
      fired *after* the customer's first edit — the film is paused on a line at
      exactly that moment — putting an outline around words they had just
@@ -427,6 +449,20 @@ export default function StudioStage({
             onClose={() => onSelectBlock(null)}
             onStep={stepBlock}
           />
+        )}
+
+        {/* On the frame, bottom centre: on a phone the controls under the video
+            are below the fold, and this one decides what tapping a line even
+            does — it has to be where the tapping happens. */}
+        {/* Not while a line is open: the editor's Done button is pinned to the
+            same edge, and two controls stacked on one another is worse than
+            either. */}
+        {interactive && onModeChange && !playing && !selected && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-1.5 z-30 flex justify-center px-2">
+            <div className="pointer-events-auto">
+              <ModeToggle mode={editorMode} onChange={onModeChange} tagCount={tagCount} />
+            </div>
+          </div>
         )}
 
         {!previewReady && (
