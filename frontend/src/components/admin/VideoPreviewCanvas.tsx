@@ -426,6 +426,18 @@ export default function VideoPreviewCanvas({
             selectBlock(null);
             selectImageBlock(null);
           }}
+          /* Double-clicking bare frame adds text there, the way it works in the
+             design tools this is modelled on — no mode to arm first. A
+             double-click that lands on an existing block is handled by that
+             block instead (it opens for editing), because the overlay takes the
+             event before it reaches here. */
+          onDoubleClick={(e) => {
+            if (!onPlaceText || placingText) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+            const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+            onPlaceText(x, y);
+          }}
         >
           {placingText && (
             <div className="pointer-events-none absolute inset-0 z-40 flex items-start justify-center p-3">

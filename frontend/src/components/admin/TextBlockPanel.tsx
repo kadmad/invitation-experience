@@ -1046,6 +1046,9 @@ export default function TextBlockPanel() {
           </svg>
           {placingText ? "Click the frame…" : "Add text on the video"}
         </button>
+        <p className="-mt-1 text-center text-[10px] text-ink-muted">
+          or double-click anywhere on the frame
+        </p>
 
         {/* Add block at current frame */}
         <button

@@ -252,11 +252,19 @@ The template editor is moving from "press Add, then drag the block into place"
 towards direct manipulation on the frame, the way Canva and the Reels/CapCut
 text tools work. Landed so far:
 
+- **Double-click bare frame to add text there** — no mode to arm, the way the
+  design tools this follows behave. A double-click that lands on an existing
+  block opens *that* block for editing instead, because the overlay takes the
+  event first.
 - **Click the frame to place text.** "Add text on the video" arms placing mode
   (`placingText` in the admin store); the next click on the canvas becomes the
   block's normalised `position_x/y`, at the current playhead. Esc cancels, and
   the cursor is a crosshair meanwhile. The old "Add Block at Ns" button stays
   for the keyboard path and for frames that are awkward to click precisely.
+  While placing, the block overlays set `pointer-events: none`. They sit above
+  the frame and stop propagation to own their drags, so without this an armed
+  click that landed on an existing block was swallowed — and on most templates
+  the blocks cover exactly the part of the frame you want to click.
 - **Type on the block.** A new block opens in edit mode, and any block can be
   reopened with a double-click (`editingBlockId`). The field is drawn over the
   block in the block's own size, family, colour and alignment — the same idea

@@ -25,7 +25,7 @@ export default function TextBlockOverlay({
   tagValues = {},
 }: Props) {
   const { id: templateId } = useParams<{ id: string }>();
-  const { selectBlock, selectBlockMulti, makePrimary, updateBlock, editingBlockId, setEditingBlockId } =
+  const { selectBlock, selectBlockMulti, makePrimary, updateBlock, editingBlockId, setEditingBlockId, placingText } =
     useAdminTemplateStore();
   const editing = editingBlockId === block.id;
   const editRef = useRef<HTMLTextAreaElement>(null);
@@ -212,7 +212,11 @@ export default function TextBlockOverlay({
           left: boxLeft,
           top: boxTop,
           width: boxWidth,
-          pointerEvents: "auto",
+          /* While placing, the overlays step out of the way. They sit on top of
+             the frame and stop propagation to own their drags, so an armed
+             click that landed on an existing block was swallowed — and on most
+             templates the blocks cover the part of the frame you want to click. */
+          pointerEvents: placingText ? "none" : "auto",
           transform: block.rotation ? `rotate(${block.rotation}deg)` : undefined,
         }}
         className={selected ? "" : "group/block cursor-pointer"}
