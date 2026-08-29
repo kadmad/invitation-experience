@@ -94,6 +94,14 @@ export default function OnFrameEditor({
 }: Props) {
   const tags = useMemo(() => Array.from(new Set(blockTags(block))), [block]);
   const rect = blockRect(block, text);
+  /* Which end of the frame the controls dock at.
+     They are pinned to an edge rather than hung under the field — under it they
+     covered the next line's hit target and jumped about as the selection moved.
+     But a phone's frame is short, so a line low in it collides with a strip at
+     the foot: the spelling chips and the field end up on top of each other.
+     Dock at the opposite end from the line being edited, and there is always
+     room for both. */
+  const dockTop = rect.top + rect.height > 0.55;
   const firstRef = useRef<HTMLInputElement>(null);
   const [focusedTag, setFocusedTag] = useState<string | null>(tags[0] ?? null);
 
@@ -226,7 +234,11 @@ export default function OnFrameEditor({
         Hanging them off the field put them on top of whatever line came next
         and swallowed the clicks meant for it — and their position jumped
         around with every block. */}
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex flex-col items-center gap-1.5 p-3">
+    <div
+      className={`pointer-events-none absolute inset-x-0 z-40 flex items-center gap-1.5 p-3 ${
+        dockTop ? "top-0 flex-col-reverse" : "bottom-0 flex-col"
+      }`}
+    >
       {/* Spelling alternatives for the field being typed into — beside the
           words rather than in a side panel, so the choice is made where the
           word is read. */}
@@ -242,9 +254,10 @@ export default function OnFrameEditor({
               word={wc}
               selectedIndex={activeIndices?.[wordIdx] ?? 0}
               onSelect={(idx) => pickCandidate(wordIdx, idx)}
-              // The chips sit at the foot of the frame; the list has to open
-              // upward or it lands on the controls under them.
-              placement="up"
+              /* Open away from the frame's edge: upward when the chips are at
+                 the foot, downward when they have moved to the top, or the list
+                 falls outside the frame and is clipped. */
+              placement={dockTop ? "down" : "up"}
             />
           ))}
         </div>

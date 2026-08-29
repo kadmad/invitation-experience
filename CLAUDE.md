@@ -242,8 +242,12 @@ Behaviours that look like bugs and are not:
   a second that playback produces;
 - the transport draws one mark per distinct start time, since lines that share
   a moment stacked on the same pixel and swallowed each other's clicks;
-- the on-frame editor's controls are pinned to the foot of the frame rather
-  than under the field, where they covered the next line's hit target;
+- the on-frame editor's controls are pinned to an edge of the frame rather than
+  under the field, where they covered the next line's hit target and moved
+  about as the selection changed — **and they dock at the opposite end from the
+  line being edited** (`dockTop`), because a phone's frame is short enough that
+  a line low in it collides with a strip at the foot. The spelling list's open
+  direction follows the dock, or it falls outside the frame;
 - `--stage-h` (index.css) caps the film's height per breakpoint so the
   transport and the render button stay above the fold.
 - the shared preview (`?preview=1`, `interactive={false}`) starts at frame 0 and
