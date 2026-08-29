@@ -20,8 +20,12 @@ and flow**. Concretely:
   data model are meant to stay functionally identical. Port them, don't
   redesign them.
 - `frontend/src/pages/admin/*`, `frontend/src/components/admin/*` and
-  `frontend/src/store/adminTemplateStore.ts` are an exact replica — keep them
-  that way so admin fixes stay portable between the two repos.
+  `frontend/src/store/adminTemplateStore.ts` were an exact replica, and the
+  parts of them that still are should stay that way so admin fixes remain
+  portable. **The authoring surface is now diverging deliberately** (see
+  "Authoring on the canvas" below); everything else — the panels, the timeline,
+  the API calls — is untouched replica, so a fix ported from `invitation-video`
+  still applies file-for-file outside that surface.
 - `frontend/src/remotion/*` is the render contract shared with the worker (see
   "the central invariant" below). Changing it changes the output MP4, not just
   the site's styling — it is **not** part of the customer redesign surface.
@@ -241,6 +245,32 @@ tall so the line marks inside it are thumb-sized, with a 10px dot inside a
 `image_blocks`, so a customer's uploaded photo never reaches the MP4. The
 upload UI is kept for parity, and the preview deliberately does NOT draw those
 blocks — showing them would promise a frame the delivered video won't have.
+
+### Authoring on the canvas (admin, diverging on purpose)
+
+The template editor is moving from "press Add, then drag the block into place"
+towards direct manipulation on the frame, the way Canva and the Reels/CapCut
+text tools work. Landed so far:
+
+- **Click the frame to place text.** "Add text on the video" arms placing mode
+  (`placingText` in the admin store); the next click on the canvas becomes the
+  block's normalised `position_x/y`, at the current playhead. Esc cancels, and
+  the cursor is a crosshair meanwhile. The old "Add Block at Ns" button stays
+  for the keyboard path and for frames that are awkward to click precisely.
+- **Type on the block.** A new block opens in edit mode, and any block can be
+  reopened with a double-click (`editingBlockId`). The field is drawn over the
+  block in the block's own size, family, colour and alignment — the same idea
+  as the customer studio's `OnFrameEditor`, so what is typed looks like what
+  the frame will show. Enter commits, Shift+Enter is a newline, Esc abandons.
+- **Tags are read from the words, never configured.** `extractTags` parses
+  `{braces}` out of block content, so "This is {place} where we meet" already
+  means one fillable tag and the rest fixed. The editor shows the detected tags
+  live while typing, so the admin can see what they just made customer-editable.
+  `tag_config` remains optional metadata (label, placeholder, limits) — it does
+  not define which tags exist.
+
+Neither `placingText` nor `editingBlockId` is part of the template, and zundo's
+`partialize` keeps undo history to `template` alone, so neither pollutes undo.
 
 ### Divergences from `invitation-video` (deliberate, keep them)
 

@@ -12,6 +12,7 @@ import {
   listAdminFonts,
 } from "@/api/admin";
 import { useAdminTemplateStore } from "@/store/adminTemplateStore";
+import { createTextBlock } from "@/api/admin";
 import VideoPreviewCanvas from "@/components/admin/VideoPreviewCanvas";
 import TimelineFooter from "@/components/admin/TimelineFooter";
 import TextBlockPanel from "@/components/admin/TextBlockPanel";
@@ -37,9 +38,58 @@ export default function AdminTemplateEditorPage() {
     setSaving,
     addBlock,
     reset,
+    currentTime,
+    setPlacingText,
+    setEditingBlockId,
+    selectBlock,
   } = useAdminTemplateStore();
 
   const playerRef = useRef<PlayerRef | null>(null);
+
+  /* Drop a text block where the admin clicked, then open it for typing.
+     The old flow was: press Add, get a block in the middle of the frame, then
+     drag it where you wanted it. Placing it by clicking removes both steps,
+     and the block opens in edit mode so the next thing you do is type.
+     Anything written in {braces} becomes a customer-fillable tag on its own —
+     the tag list is parsed from the content (extractTags), never configured. */
+  const handlePlaceText = async (x: number, y: number) => {
+    if (!id || !template) return;
+    const start = Math.round(currentTime * 10) / 10;
+    try {
+      const block = await createTextBlock(id, {
+        content: "New Text",
+        sort_order: template.text_blocks?.length ?? 0,
+        position_x: x,
+        position_y: y,
+        max_width: 0.8,
+        font_size_ratio: 0.04,
+        text_color: defaultTextColor,
+        text_align: "center",
+        animation_type: "none",
+        animation_out: "none",
+        anim_in_direction: "ltr",
+        anim_out_direction: "ltr",
+        anim_in_duration: 1.0,
+        anim_out_duration: 1.0,
+        start_time: start,
+        end_time: start + 3,
+      });
+      addBlock(block);
+      selectBlock(block.id);
+      setEditingBlockId(block.id);
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't add that text block"));
+    }
+  };
+
+  // Esc leaves placing mode — the cursor is a crosshair until it does.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPlacingText(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [setPlacingText]);
   const panelRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -643,6 +693,7 @@ export default function AdminTemplateEditorPage() {
         <div ref={canvasRef} className="flex-1 flex flex-col min-h-0">
           <VideoPreviewCanvas
             playerRef={playerRef}
+            onPlaceText={handlePlaceText}
             watermarkEditing={editingWatermark}
             watermarkX={watermarkX}
             watermarkY={watermarkY}

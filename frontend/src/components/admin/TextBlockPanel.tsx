@@ -686,6 +686,7 @@ export default function TextBlockPanel() {
     removeBlock,
     triggerBlockPreview,
   } = useAdminTemplateStore();
+  const { placingText, setPlacingText } = useAdminTemplateStore();
 
   const [fonts, setFonts] = useState<Font[]>([]);
   const [saving, setSaving] = useState(false);
@@ -1027,6 +1028,24 @@ export default function TextBlockPanel() {
             );
           })
         )}
+
+        {/* Place by clicking the frame — the direct way in. The button below
+            stays for the keyboard-only path and for adding a block to a frame
+            that is hard to click accurately. */}
+        <button
+          onClick={() => setPlacingText(!placingText)}
+          disabled={saving}
+          className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 disabled:opacity-50 ${
+            placingText
+              ? "bg-primary-600 text-white shadow-sm"
+              : "bg-primary-50 text-primary-700 hover:bg-primary-100"
+          }`}
+        >
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 7V5h16v2M9 19h6M12 5v14" />
+          </svg>
+          {placingText ? "Click the frame…" : "Add text on the video"}
+        </button>
 
         {/* Add block at current frame */}
         <button

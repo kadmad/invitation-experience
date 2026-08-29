@@ -5,6 +5,11 @@ import { saveAdminDraft } from "@/lib/adminDraft";
 
 interface AdminTemplateState {
   template: Template | null;
+  /* Placing a new text block by clicking the video, and editing a block's words
+     on the canvas. Neither is part of the template, so neither is captured by
+     zundo — partialize below keeps history to `template` alone. */
+  placingText: boolean;
+  editingBlockId: string | null;
   selectedBlockId: string | null;
   selectedBlockIds: string[];
   expandedBlockId: string | null;
@@ -16,6 +21,8 @@ interface AdminTemplateState {
   currentTime: number;
   setTemplate: (t: Template) => void;
   setVideoUrl: (url: string) => void;
+  setPlacingText: (v: boolean) => void;
+  setEditingBlockId: (id: string | null) => void;
   selectBlock: (id: string | null) => void;
   selectBlockMulti: (id: string, shiftKey: boolean) => void;
   makePrimary: (id: string) => void;
@@ -93,6 +100,8 @@ export const useAdminTemplateStore = create<AdminTemplateState>()(
   temporal(
     (set) => ({
       template: null,
+      placingText: false,
+      editingBlockId: null,
       selectedBlockId: null,
       selectedBlockIds: [],
       expandedBlockId: null,
@@ -106,6 +115,10 @@ export const useAdminTemplateStore = create<AdminTemplateState>()(
       setTemplate: (template) => set({ template }),
 
       setVideoUrl: (url) => set({ videoUrl: url }),
+
+      setPlacingText: (v) => set({ placingText: v }),
+
+      setEditingBlockId: (id) => set({ editingBlockId: id }),
 
       selectBlock: (id) => set({ selectedBlockId: id, selectedBlockIds: id ? [id] : [] }),
 

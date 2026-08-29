@@ -13,6 +13,9 @@ import type { Font, TextBlock, FormatRange } from "@/types";
 
 interface VideoPreviewCanvasProps {
   playerRef: React.RefObject<PlayerRef | null>;
+  /** Called with normalised 0–1 coordinates when the admin clicks the frame
+   *  while placing a new text block. */
+  onPlaceText?: (x: number, y: number) => void;
   watermarkEditing?: boolean;
   watermarkX?: number;
   watermarkY?: number;
@@ -24,6 +27,7 @@ interface VideoPreviewCanvasProps {
 
 export default function VideoPreviewCanvas({
   playerRef,
+  onPlaceText,
   watermarkEditing,
   watermarkX,
   watermarkY,
@@ -43,6 +47,8 @@ export default function VideoPreviewCanvas({
     setVideoUrl,
     setTemplate,
     selectBlock,
+    placingText,
+    setPlacingText,
     selectImageBlock,
   } = useAdminTemplateStore();
 
@@ -401,13 +407,34 @@ export default function VideoPreviewCanvas({
       <div className={`flex-1 flex justify-center min-h-0 relative ${zoomPct !== 100 ? "overflow-auto" : "overflow-hidden"}`}>
         <div
           ref={containerRef}
-          className="relative bg-black rounded-lg overflow-hidden shrink-0"
+          className={`relative bg-black rounded-lg overflow-hidden shrink-0 ${
+            placingText ? "cursor-crosshair" : ""
+          }`}
           style={{ aspectRatio: "9/16", height: "100%", maxWidth: "100%", transform: `scale(${zoom})`, transformOrigin: "top left" }}
-          onMouseDown={() => {
+          onMouseDown={(e) => {
+            /* Placing mode: the click *is* the position. Coordinates are taken
+               from the container's own box and normalised, so they stay right
+               at any zoom, and they are the same 0–1 space the renderer uses. */
+            if (placingText && onPlaceText) {
+              const r = e.currentTarget.getBoundingClientRect();
+              const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+              const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+              setPlacingText(false);
+              onPlaceText(x, y);
+              return;
+            }
             selectBlock(null);
             selectImageBlock(null);
           }}
         >
+          {placingText && (
+            <div className="pointer-events-none absolute inset-0 z-40 flex items-start justify-center p-3">
+              <span className="rounded-full bg-primary-600/95 px-3 py-1.5 text-xs font-medium text-white shadow-lg">
+                Click where the text should go — Esc to cancel
+              </span>
+            </div>
+          )}
+
           {template && (
             <Player
               key={`${template.default_font_id ?? "no-font"}-${template.default_text_color}`}

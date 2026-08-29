@@ -25,7 +25,11 @@ export default function TextBlockOverlay({
   tagValues = {},
 }: Props) {
   const { id: templateId } = useParams<{ id: string }>();
-  const { selectBlock, selectBlockMulti, makePrimary, updateBlock } = useAdminTemplateStore();
+  const { selectBlock, selectBlockMulti, makePrimary, updateBlock, editingBlockId, setEditingBlockId } =
+    useAdminTemplateStore();
+  const editing = editingBlockId === block.id;
+  const editRef = useRef<HTMLTextAreaElement>(null);
+  const [draft, setDraft] = useState(block.content);
   const targetRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -38,6 +42,41 @@ export default function TextBlockOverlay({
     }
     if (!selected || !isPrimary) setMounted(false);
   }, [selected, isPrimary, mounted]);
+
+  // Open with the block's current words, caret at the end.
+  useEffect(() => {
+    if (!editing) return;
+    setDraft(block.content);
+    const el = editRef.current;
+    if (!el) return;
+    el.focus();
+    const end = el.value.length;
+    try {
+      el.setSelectionRange(end, end);
+    } catch {
+      /* focus alone is enough */
+    }
+  }, [editing, block.content]);
+
+  const commitEdit = useCallback(
+    (next: string) => {
+      setEditingBlockId(null);
+      const trimmed = next.replace(/\s+$/, "");
+      if (!trimmed || trimmed === block.content) return;
+      updateBlock(block.id, { content: trimmed });
+      if (templateId) {
+        updateTextBlock(templateId, block.id, { content: trimmed }).catch(console.error);
+      }
+    },
+    [block.id, block.content, setEditingBlockId, templateId, updateBlock],
+  );
+
+  /* Anything in {braces} is a customer-fillable tag; everything else is fixed
+     text they cannot touch in express mode. Shown live while typing so the
+     admin can see what they have just made editable. */
+  const draftTags = Array.from(
+    new Set(Array.from(draft.matchAll(/\{([^{}]+)\}/g)).map((m) => m[1].trim()).filter(Boolean)),
+  );
 
   // Expand tags for display text
   const displayText = block.content.replace(/\{([^{}]+)\}/g, (_, rawTag) => {
@@ -154,8 +193,13 @@ export default function TextBlockOverlay({
       <div
         ref={targetRef}
         data-block-id={block.id}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          setEditingBlockId(block.id);
+        }}
         onMouseDown={(e) => {
           e.stopPropagation();
+          if (editing) return; // let the caret land where it was clicked
           const store = useAdminTemplateStore.getState();
           if (!e.shiftKey && store.selectedBlockIds.includes(block.id)) {
             if (store.selectedBlockIds[0] !== block.id) makePrimary(block.id);
@@ -190,6 +234,67 @@ export default function TextBlockOverlay({
         >
           {displayText}
         </div>
+
+        {/* Typing on the block itself, in the block's own type — same idea as
+            the customer studio's on-frame editor, so what you see while typing
+            is what the frame will show. */}
+        {editing && (
+          <>
+            <textarea
+              ref={editRef}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={() => commitEdit(draft)}
+              onMouseDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  commitEdit(draft);
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  setEditingBlockId(null);
+                }
+              }}
+              rows={Math.max(1, draft.split("\n").length)}
+              style={{
+                fontSize,
+                fontFamily: fontFamily || "sans-serif",
+                lineHeight,
+                textAlign: block.text_align as CanvasTextAlign,
+                color: block.text_color || "#FFFFFF",
+                width: "100%",
+                background: "rgba(0,0,0,0.45)",
+                border: "none",
+                outline: "2px solid #6366f1",
+                borderRadius: 4,
+                resize: "none",
+                overflow: "hidden",
+                padding: 0,
+                position: "absolute",
+                inset: 0,
+                zIndex: 40,
+              }}
+            />
+            <div
+              className="absolute top-full left-0 mt-1 flex flex-wrap items-center gap-1 rounded bg-black/80 px-2 py-1 text-[10px] text-white/70 z-40"
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              {draftTags.length > 0 ? (
+                <>
+                  <span className="text-white/50">Customer fills:</span>
+                  {draftTags.map((t) => (
+                    <span key={t} className="rounded bg-primary-600/80 px-1.5 py-0.5 text-white">
+                      {t}
+                    </span>
+                  ))}
+                </>
+              ) : (
+                <span className="text-white/50">Wrap a word in {"{braces}"} to let the customer fill it</span>
+              )}
+            </div>
+          </>
+        )}
 
         {/* Label tooltip above selected block */}
         {selected && (
