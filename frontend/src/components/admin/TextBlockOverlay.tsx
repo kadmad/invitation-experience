@@ -131,6 +131,21 @@ export default function TextBlockOverlay({
     setLineCount(Math.max(1, Math.round(h / (fontSize * lineHeight))));
   }, [displayText, fontSize, fontFamily, lineHeight, block.max_width, containerWidth, block.text_align, block.letter_spacing, block.font_weight]);
 
+  /* A line box is taller than the letters in it: CSS line-height adds half its
+     extra above the first line and half below the last (the leading). Drawing
+     the selection at the line box therefore left a margin round the text that
+     grew with the font — which is why the box looked wrong, and increasingly
+     wrong as the type was scaled. These two numbers convert between the line
+     box the renderer lays out and the ink the author sees.
+
+     `extraPad` is part of the same conversion: the composition draws the
+     wrapper at `y - extraPad`, so the ink sits that much lower than position_y
+     suggests, and it is also proportional to the font size. */
+  const extraPad = needsExtraPadding ? fontSize * 0.25 : 0;
+  const halfLeading = ((lineHeight - 1) * fontSize) / 2;
+  /** Distance from the block's position_y down to the top of the letters. */
+  const inkOffsetY = halfLeading - extraPad;
+
   const maxWidthPx = block.max_width * containerWidth;
   /* The box hugs the text. The alignment maths below is unchanged by this:
      for centre, wrapperLeft = x − maxW/2 and the text sits at
@@ -138,8 +153,9 @@ export default function TextBlockOverlay({
      text's own width. Right and left work out the same way, so swapping the
      width in keeps every position calculation correct. */
   const boxWidth = Math.min(measuredWidth ?? maxWidthPx, maxWidthPx);
-  const extraPad = needsExtraPadding ? fontSize * 0.25 : 0;
-  const boxHeight = measuredHeight ?? Math.max(24, fontSize * lineHeight);
+  const lineBoxHeight = measuredHeight ?? Math.max(24, fontSize * lineHeight);
+  // Trim the leading off both ends so the outline sits on the letters.
+  const boxHeight = Math.max(8, lineBoxHeight - halfLeading * 2);
   const rawLeft = block.position_x * containerWidth;
   const boxLeft =
     block.text_align === "center"
@@ -147,7 +163,7 @@ export default function TextBlockOverlay({
       : block.text_align === "right"
         ? rawLeft - boxWidth
         : rawLeft;
-  const boxTop = block.position_y * containerHeight - extraPad;
+  const boxTop = block.position_y * containerHeight + inkOffsetY;
 
   const label = block.content.replace(/\{([^{}]+)\}/g, (_, t) => t.trim()).slice(0, 40);
 
@@ -252,6 +268,10 @@ export default function TextBlockOverlay({
           left: boxLeft,
           top: boxTop,
           width: boxWidth,
+          /* Explicit height, or the box would take its size from the measuring
+             child below — which is a line box, leading and all, and the whole
+             point here is to sit on the letters instead. */
+          height: boxHeight,
           /* While placing, the overlays step out of the way. They sit on top of
              the frame and stop propagation to own their drags, so an armed
              click that landed on an existing block was swallowed — and on most
@@ -261,10 +281,21 @@ export default function TextBlockOverlay({
         }}
         className={selected ? "" : "group/block cursor-pointer"}
       >
-        {/* Hidden text for measurement — matches Remotion render style */}
+        {/* Hidden text for measurement — matches Remotion's render style, so
+            what is measured is what will be drawn. Pulled up by the leading so
+            its letters line up with the box, which has had that leading
+            trimmed off. Absolutely positioned so it cannot push the box
+            around. */}
         <div
           ref={textRef}
           style={{
+            /* Absolute so it cannot size the box, and shrink-wrapped (no
+               width) so scrollWidth still reports the text's own width — the
+               box's width is derived from it, so giving this 100% width would
+               make the two define each other. */
+            position: "absolute",
+            top: -halfLeading,
+            left: 0,
             fontSize,
             fontFamily: fontFamily || "sans-serif",
             fontWeight: (block.font_weight as React.CSSProperties["fontWeight"]) || undefined,
@@ -428,7 +459,9 @@ export default function TextBlockOverlay({
                   ? (left + w) / containerWidth
                   : left / containerWidth;
             const newPosX = Math.max(0, Math.min(1, posX));
-            const newPosY = Math.max(0, Math.min(1, top / containerHeight));
+            // Inverse of boxTop above. Without the offset a block crept by
+            // `extraPad` on every drag, further the larger the font.
+            const newPosY = Math.max(0, Math.min(1, (top - inkOffsetY) / containerHeight));
             updateBlock(block.id, { position_x: newPosX, position_y: newPosY });
 
             // Move other selected blocks by same delta
@@ -467,15 +500,22 @@ export default function TextBlockOverlay({
                   : drag.left / containerWidth;
             updateBlock(block.id, {
               position_x: Math.max(0, Math.min(1, posX)),
-              position_y: Math.max(0, Math.min(1, drag.top / containerHeight)),
+              position_y: Math.max(0, Math.min(1, (drag.top - inkOffsetY) / containerHeight)),
               max_width: Math.max(0.05, Math.min(1, width / containerWidth)),
               /* The box is fontSize × lineHeight × lines tall, so mapping its
                  height straight onto font_size_ratio inflated the type by the
                  line height on the first pixel of a drag — and by several times
                  that on a wrapped block. Divide it back out. */
+              /* `height` is the ink box: rows of line boxes with one whole
+                 line-height of leading trimmed away. Solve that back for the
+                 font size rather than treating the box as if it were one line
+                 tall, which inflated the type on the first pixel of a drag. */
               font_size_ratio: Math.max(
                 0.005,
-                Math.min(0.5, height / (lineHeight * Math.max(1, lineCount)) / containerHeight),
+                Math.min(
+                  0.5,
+                  height / (lineHeight * Math.max(1, lineCount) - (lineHeight - 1)) / containerHeight,
+                ),
               ),
             });
           }}
