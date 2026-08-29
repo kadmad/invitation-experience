@@ -22,6 +22,11 @@ interface Props {
   candidates?: Record<string, WordCandidates[]>;
   candidateIndices?: Record<string, number[]>;
   onCandidateSelect?: (tag: string, wordIdx: number, candidateIdx: number) => void;
+  /** Per-word alternatives for a whole-line override, keyed by block — what
+   *  the spelling strip offers once the customer owns the entire line. */
+  blockCandidates?: Record<string, WordCandidates[]>;
+  blockCandidateIndices?: Record<string, number[]>;
+  onBlockCandidateSelect?: (blockId: string, wordIdx: number, candidateIdx: number) => void;
   /** Fires once the playhead reaches the end of the film — the studio uses it
    *  to unlock "you have seen the whole thing, now render it". */
   onWatchedToEnd?: () => void;
@@ -51,6 +56,9 @@ export default function StudioStage({
   candidates = {},
   candidateIndices = {},
   onCandidateSelect = () => {},
+  blockCandidates = {},
+  blockCandidateIndices = {},
+  onBlockCandidateSelect,
   onWatchedToEnd,
   onModeChange,
   tagCount = 0,
@@ -431,6 +439,13 @@ export default function StudioStage({
             candidates={candidates}
             candidateIndices={candidateIndices}
             onCandidateSelect={onCandidateSelect}
+            blockCandidates={blockCandidates[selected.id]}
+            blockCandidateIndices={blockCandidateIndices[selected.id]}
+            onBlockCandidateSelect={
+              onBlockCandidateSelect
+                ? (wordIdx, candidateIdx) => onBlockCandidateSelect(selected.id, wordIdx, candidateIdx)
+                : undefined
+            }
             onTagChange={setFieldValue}
             onOverrideChange={(value) => {
               // Overriding a whole line is the advanced path. Entering it from

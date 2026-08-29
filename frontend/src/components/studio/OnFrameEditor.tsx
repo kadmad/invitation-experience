@@ -33,6 +33,10 @@ interface Props {
   candidates: Record<string, WordCandidates[]>;
   candidateIndices: Record<string, number[]>;
   onCandidateSelect: (tag: string, wordIdx: number, candidateIdx: number) => void;
+  /** The same, for the words of a whole-line override in advanced mode. */
+  blockCandidates?: WordCandidates[];
+  blockCandidateIndices?: number[];
+  onBlockCandidateSelect?: (wordIdx: number, candidateIdx: number) => void;
   onTagChange: (tag: string, value: string) => void;
   onOverrideChange: (value: string) => void;
   onClose: () => void;
@@ -75,6 +79,9 @@ export default function OnFrameEditor({
   candidates,
   candidateIndices,
   onCandidateSelect,
+  blockCandidates,
+  blockCandidateIndices,
+  onBlockCandidateSelect,
   onTagChange,
   onOverrideChange,
   onClose,
@@ -148,8 +155,18 @@ export default function OnFrameEditor({
      means. */
   const wholeLine = mode === "advanced";
   const single = !wholeLine && tags.length === 1 && isPureTagBlock(block) && override === undefined;
+  /* Which words the spelling strip is offering.
+     Editing a whole line means every word in it is the customer's, so the strip
+     follows the line rather than one tag inside it — "tanu {weds} manu" offered
+     alternatives for "weds" alone until this, which is no use when the names
+     either side are the ones that get spelled wrongly. */
   const activeTag = focusedTag ?? tags[0] ?? null;
-  const activeCandidates = activeTag ? candidates[activeTag] : undefined;
+  const activeCandidates = wholeLine ? blockCandidates : activeTag ? candidates[activeTag] : undefined;
+  const activeIndices = wholeLine ? blockCandidateIndices : activeTag ? candidateIndices[activeTag] : undefined;
+  const pickCandidate = (wordIdx: number, candidateIdx: number) => {
+    if (wholeLine) onBlockCandidateSelect?.(wordIdx, candidateIdx);
+    else if (activeTag) onCandidateSelect(activeTag, wordIdx, candidateIdx);
+  };
 
   return (
     <>
@@ -208,7 +225,7 @@ export default function OnFrameEditor({
       {/* Spelling alternatives for the field being typed into — beside the
           words rather than in a side panel, so the choice is made where the
           word is read. */}
-      {isRegionalFont && activeTag && activeCandidates && activeCandidates.length > 0 && (
+      {isRegionalFont && activeCandidates && activeCandidates.length > 0 && (
         /* Above the Done row below it: that row is a later sibling
            in the same stacking context, so without this the open spelling list
            was painted behind it. */
@@ -218,8 +235,8 @@ export default function OnFrameEditor({
             <TranslitWord
               key={wordIdx}
               word={wc}
-              selectedIndex={candidateIndices[activeTag]?.[wordIdx] ?? 0}
-              onSelect={(idx) => onCandidateSelect(activeTag, wordIdx, idx)}
+              selectedIndex={activeIndices?.[wordIdx] ?? 0}
+              onSelect={(idx) => pickCandidate(wordIdx, idx)}
               // The chips sit at the foot of the frame; the list has to open
               // upward or it lands on the controls under them.
               placement="up"

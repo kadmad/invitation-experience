@@ -425,6 +425,39 @@ export default function StudioPage() {
     [transliterationCandidates, buildFromCandidates, setTransliteratedValues],
   );
 
+  /* Picking a spelling for a word inside a whole-line override.
+     The tag path below does the same thing keyed by tag; this one is keyed by
+     block, because in advanced mode the customer owns the entire line and the
+     words they may want to re-spell include the designer's own. Without it the
+     alternatives only ever covered the tag — so "tanu {weds} manu" offered
+     choices for "weds" and nothing for the two names. */
+  const handleBlockCandidateSelect = useCallback(
+    (blockId: string, wordIdx: number, candidateIdx: number) => {
+      setSelectedBlockCandidateIndices((prev) => {
+        const idx = [...(prev[blockId] ?? [])];
+        idx[wordIdx] = candidateIdx;
+        const words = blockTransliterationCandidates[blockId];
+        if (words) {
+          const rebuilt = buildFromCandidates(words, idx);
+          setTransliteratedBlockOverrides({
+            ...useEditorStore.getState().transliteratedBlockOverrides,
+            [blockId]: rebuilt,
+          });
+          const word = words[wordIdx];
+          const chosen = word?.candidates[candidateIdx];
+          if (word && chosen) {
+            setTranslitChoices({
+              ...useEditorStore.getState().translitChoices,
+              [word.word]: chosen,
+            });
+          }
+        }
+        return { ...prev, [blockId]: idx };
+      });
+    },
+    [blockTransliterationCandidates, buildFromCandidates, setTransliteratedBlockOverrides, setTranslitChoices],
+  );
+
   // Admin-chosen spellings, merged across every block: {latin_word: chosen}.
   const adminTranslitOverrides = useMemo(() => {
     const merged: Record<string, string> = {};
@@ -1051,6 +1084,9 @@ export default function StudioPage() {
         candidates={transliterationCandidates}
         candidateIndices={selectedCandidateIndices}
         onCandidateSelect={handleCandidateSelect}
+        blockCandidates={blockTransliterationCandidates}
+        blockCandidateIndices={selectedBlockCandidateIndices}
+        onBlockCandidateSelect={handleBlockCandidateSelect}
         onWatchedToEnd={markWatched}
         onModeChange={handleModeChange}
         tagCount={tags.length}

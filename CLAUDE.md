@@ -153,7 +153,12 @@ purpose; the canvas took its width.
   the bare name drew `bride_name` as if it were the words themselves.
 - Regional films keep the Latin the customer typed in the field while the frame
   behind shows the converted script, with Google Input Tools' per-word
-  alternatives docked under it. A pick from that list is saved with the draft
+  alternatives docked under it. **The strip follows whatever is being edited**:
+  in express that is the focused tag, in advanced it is every word of the line,
+  because a whole-line override makes the designer's words the customer's too —
+  "tanu {weds} manu" offered alternatives for `weds` alone until the block-level
+  candidates were wired through, which is no use when the names either side are
+  the ones that come out misspelled. A pick from that list is saved with the draft
   (`translit_choices`, migration 035) **as the chosen word, never as its index
   in the list** — the candidates are refetched on every visit and their order is
   not guaranteed, so a stored index quietly restores a different spelling. On
