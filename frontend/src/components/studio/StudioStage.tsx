@@ -122,7 +122,9 @@ export default function StudioStage({
       const p = playerRef.current;
       if (!p) return false;
       const target = Math.max(0, Math.min(durationInFrames - 1, Math.round(seconds * fps)));
-      p.pause();
+      // Only pause if it is actually running: a drag calls this every frame,
+      // and pausing an already-paused player each time is pure work.
+      if (p.isPlaying()) p.pause();
       p.seekTo(target);
       // Mirrored locally as well as through `seeked`, so the overlay tracks the
       // playhead on the same tick as the gesture.
@@ -419,6 +421,71 @@ function Transport({
   const barRef = useRef<HTMLDivElement>(null);
   const pct = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
 
+  /* One drag, tracked by hand.
+
+     `fromMark` is the interesting case. A press that lands on a line mark might
+     be a tap (jump to that line) or the start of a scrub, and the marks cluster
+     at the head of the bar — several films open with two or three lines in the
+     first seconds — so "press near the start and drag" is a completely ordinary
+     gesture. Deciding at pointerdown, as this did, meant every such drag was
+     swallowed and the bar simply did not move. So the press is left ambiguous
+     and resolved on movement: past a few pixels it becomes a scrub, takes the
+     capture, and suppresses the click the mark would otherwise fire. */
+  const drag = useRef<{ id: number; startX: number; scrubbing: boolean; fromMark: boolean } | null>(null);
+  const suppressMarkClick = useRef(false);
+
+  // Pointer events arrive faster than frames — a trackpad emits well over 100 a
+  // second. Seeking a Remotion Player on each one queues more work than a frame
+  // can drain and the drag visibly lags the thumb, so moves are collapsed into
+  // one seek per animation frame.
+  const pendingX = useRef<number | null>(null);
+  const rafId = useRef<number | null>(null);
+
+  const seekToClientX = useCallback(
+    (clientX: number) => {
+      const el = barRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      onSeek(ratio * duration);
+    },
+    [duration, onSeek],
+  );
+
+  const scrubTo = useCallback(
+    (clientX: number) => {
+      pendingX.current = clientX;
+      if (rafId.current !== null) return;
+      rafId.current = requestAnimationFrame(() => {
+        rafId.current = null;
+        const x = pendingX.current;
+        pendingX.current = null;
+        if (x !== null) seekToClientX(x);
+      });
+    },
+    [seekToClientX],
+  );
+
+  useEffect(
+    () => () => {
+      if (rafId.current !== null) cancelAnimationFrame(rafId.current);
+    },
+    [],
+  );
+
+  const endDrag = useCallback((e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    // Flush the last position, which may still be sitting in the rAF queue.
+    if (pendingX.current !== null) {
+      const x = pendingX.current;
+      pendingX.current = null;
+      seekToClientX(x);
+    }
+    if (e.currentTarget.hasPointerCapture?.(d.id)) e.currentTarget.releasePointerCapture(d.id);
+  }, [seekToClientX]);
+
   const momentMarks = useMemo(() => {
     const seen = new Set<string>();
     const out: { block: TextBlock; at: number }[] = [];
@@ -431,13 +498,6 @@ function Transport({
     }
     return out;
   }, [blocks, duration]);
-
-  const scrubTo = (clientX: number) => {
-    const el = barRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    onSeek(((clientX - r.left) / r.width) * duration);
-  };
 
   return (
     <div className="mt-4 flex w-full max-w-3xl items-center gap-4 px-1">
@@ -460,27 +520,43 @@ function Transport({
         <div
           ref={barRef}
           onPointerDown={(e) => {
-            // The line marks are children of this bar. Capturing the pointer
-            // here retargets every following event — including the click — at
-            // the bar, so a tap on a mark only ever scrubbed and never
-            // selected the line. Let those through untouched.
-            if ((e.target as HTMLElement).closest("button")) return;
+            const onMark = !!(e.target as HTMLElement).closest("button");
+            suppressMarkClick.current = false;
+            drag.current = { id: e.pointerId, startX: e.clientX, scrubbing: !onMark, fromMark: onMark };
+            if (onMark) return; // might still be a tap on that mark — see `drag`
             e.currentTarget.setPointerCapture(e.pointerId);
             scrubTo(e.clientX);
           }}
           onPointerMove={(e) => {
-            if (e.buttons === 1 && e.currentTarget.hasPointerCapture(e.pointerId)) {
-              scrubTo(e.clientX);
+            const d = drag.current;
+            if (!d || d.id !== e.pointerId) return;
+            if (!d.scrubbing) {
+              // Still ambiguous: only past the slop does this become a scrub.
+              if (Math.abs(e.clientX - d.startX) < 6) return;
+              d.scrubbing = true;
+              suppressMarkClick.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
             }
+            scrubTo(e.clientX);
           }}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
           /* 44px tall so the line marks inside it are thumb-sized; the rule
-             itself stays a hairline, centred. */
-          className="relative h-11 cursor-pointer"
+             itself stays a hairline, centred. touch-action:none because
+             otherwise the browser claims a horizontal drag as a page pan and
+             cancels the gesture — the bar simply would not follow a thumb. */
+          style={{ touchAction: "none" }}
+          className="relative h-11 cursor-pointer touch-none"
         >
           <div className="absolute top-1/2 h-[3px] w-full -translate-y-1/2 rounded-full bg-lumen-line" />
+          {/* Progress and handle are positioned with transforms rather than
+              width/left: during playback this updates every frame, and a
+              percentage width relayouts the bar and every mark inside it each
+              time, which is what made the playhead stutter. A transform stays
+              on the compositor. */}
           <div
-            className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-aurora-400 to-aurora-500"
-            style={{ width: `${pct}%` }}
+            className="absolute left-0 top-1/2 h-[3px] w-full origin-left -translate-y-1/2 rounded-full bg-gradient-to-r from-aurora-400 to-aurora-500"
+            style={{ transform: `translateY(-50%) scaleX(${pct / 100})` }}
           />
 
           {/* One mark per distinct moment. Several lines often appear together
@@ -498,6 +574,13 @@ function Transport({
                   title={b.content}
                   onClick={(e) => {
                     e.stopPropagation();
+                    // The press that started here turned into a scrub; jumping
+                    // to this line as well would undo the drag the customer
+                    // just made.
+                    if (suppressMarkClick.current) {
+                      suppressMarkClick.current = false;
+                      return;
+                    }
                     onPickBlock(b);
                   }}
                   /* The dot people see is 10px; the target around it is 36

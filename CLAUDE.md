@@ -128,9 +128,19 @@ Behaviours that look like bugs and are not:
   plate, leaving nothing to tap);
 - a seek on a paused Remotion Player emits `seeked`, not `frameupdate` — the
   stage listens for both or the playhead state never moves;
-- the transport's scrub bar skips `setPointerCapture` when the gesture starts
-  on a line mark, because capturing retargets the click at the bar and the mark
-  never fires;
+- the transport's scrub bar leaves a press that lands on a line mark ambiguous
+  and only resolves it on movement: past ~6px it takes the pointer capture and
+  becomes a scrub, and suppresses the mark's click. Capturing at pointerdown
+  retargets the click at the bar so the mark never fires, but *not* capturing
+  killed every drag that began near the head of the bar — where the marks
+  cluster, since films routinely open with two or three lines in the first
+  seconds;
+- the scrub bar sets `touch-action: none`, or the browser claims a horizontal
+  drag as a page pan and cancels the gesture mid-scrub;
+- scrub moves are collapsed to one `seekTo` per animation frame, and the
+  progress fill is a `scaleX` transform rather than a percentage width — a
+  width relayouts the bar and every mark in it on each of the 30 frame updates
+  a second that playback produces;
 - the transport draws one mark per distinct start time, since lines that share
   a moment stacked on the same pixel and swallowed each other's clicks;
 - the on-frame editor's controls are pinned to the foot of the frame rather
