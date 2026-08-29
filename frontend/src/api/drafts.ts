@@ -7,6 +7,11 @@ interface DraftData {
   editor_mode?: string;
   block_overrides?: Record<string, string>;
   block_format_overrides?: Record<string, any[]>;
+  /** {latin_word: chosen_script} — the customer's own pick from the
+   *  transliteration alternatives. Stored as the chosen word rather than its
+   *  index, because the candidate list is regenerated on each visit and its
+   *  order is not guaranteed. */
+  translit_choices?: Record<string, string> | null;
 }
 
 export interface DraftListItem {

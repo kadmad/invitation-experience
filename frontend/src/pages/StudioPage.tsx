@@ -82,6 +82,8 @@ export default function StudioPage() {
     setMusic,
     setMusicStartSeconds,
     setSharedMusic,
+    translitChoices,
+    setTranslitChoices,
     clearMusic,
     reset,
   } = useEditorStore();
@@ -113,6 +115,7 @@ export default function StudioPage() {
     Record<string, WordCandidates[]>
   >({});
   const [selectedCandidateIndices, setSelectedCandidateIndices] = useState<Record<string, number[]>>({});
+
   const [blockTransliterationCandidates, setBlockTransliterationCandidates] = useState<
     Record<string, WordCandidates[]>
   >({});
@@ -149,12 +152,17 @@ export default function StudioPage() {
       editor_mode?: string;
       block_overrides?: Record<string, string>;
       block_format_overrides?: Record<string, any[]>;
+      translit_choices?: Record<string, string> | null;
     } = {
       field_values: state.fieldValues,
       font_id: state.font?.id ?? null,
       text_color_override:
         Object.keys(state.textColorOverrides).length > 0 ? state.textColorOverrides : null,
     };
+
+    if (Object.keys(state.translitChoices).length > 0) {
+      draftData.translit_choices = state.translitChoices;
+    }
 
     if (state.editorMode === "advanced") {
       draftData.editor_mode = state.editorMode;
@@ -203,9 +211,13 @@ export default function StudioPage() {
       savedEditorMode?: string,
       savedBlockOverrides?: Record<string, string>,
       savedBlockFormatOverrides?: Record<string, any[]>,
+      savedTranslitChoices?: Record<string, string> | null,
     ) => {
       const current = useEditorStore.getState().template;
       if (!current) return;
+      // Spelling picks are restored before transliteration runs, so the first
+      // conversion after a reload already uses them (see applyTranslitChoices).
+      setTranslitChoices(savedTranslitChoices ?? {});
       const restored: Record<string, string> = {};
       for (const tag of extractTags(current)) restored[tag] = values[tag] ?? "";
       setFieldValues(restored);
@@ -314,6 +326,7 @@ export default function StudioPage() {
             draft.editor_mode,
             draft.block_overrides,
             draft.block_format_overrides,
+            draft.translit_choices,
           );
         }
       });
@@ -327,6 +340,7 @@ export default function StudioPage() {
           draft.editor_mode,
           draft.block_overrides,
           draft.block_format_overrides,
+          draft.translit_choices,
         );
       }
     }
@@ -371,6 +385,14 @@ export default function StudioPage() {
           const rebuilt = buildFromCandidates(candidates, tagIndices);
           const current = useEditorStore.getState().transliteratedValues;
           setTransliteratedValues({ ...current, [tag]: rebuilt });
+          const word = candidates[wordIdx];
+          const chosen = word?.candidates[candidateIdx];
+          if (word && chosen) {
+            setTranslitChoices({
+              ...useEditorStore.getState().translitChoices,
+              [word.word]: chosen,
+            });
+          }
         }
         return { ...prev, [tag]: tagIndices };
       });
@@ -412,7 +434,20 @@ export default function StudioPage() {
             const wordIndices: number[] = [];
             transliterated[key] = words
               .map((wc, i) => {
-                // An admin-picked spelling for this word wins the default.
+                // The customer's own pick wins over everything: it is the one
+                // choice they made by hand, and losing it on a reload was the
+                // whole bug. Matched on the Latin word rather than on a saved
+                // position, because this candidate list is freshly fetched and
+                // its order is not guaranteed to be the same as last time.
+                const ownChoice = useEditorStore.getState().translitChoices[wc.word];
+                if (ownChoice) {
+                  const idx = wc.candidates.indexOf(ownChoice);
+                  if (idx >= 0) {
+                    wordIndices[i] = idx;
+                    return ownChoice;
+                  }
+                }
+                // Then an admin-picked spelling for this word.
                 const adminChoice = adminTranslitOverrides[wc.word];
                 if (adminChoice) {
                   const idx = wc.candidates.indexOf(adminChoice);

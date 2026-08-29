@@ -45,11 +45,16 @@ interface EditorState {
   /** Music that came in on a shared link — a remote URL rather than a local
    *  file, since the recipient has no file to hold. */
   sharedMusic: { url: string; startSeconds: number } | null;
+  /** {latin_word: chosen_script} — the customer's picks from the
+   *  transliteration alternatives, kept by word rather than by list position
+   *  because the candidate list is regenerated on every visit. */
+  translitChoices: Record<string, string>;
   musicDurationSeconds: number | null;
   musicStartSeconds: number;
   setMusic: (file: File, objectUrl: string, durationSeconds: number) => void;
   setMusicStartSeconds: (seconds: number) => void;
   setSharedMusic: (m: { url: string; startSeconds: number } | null) => void;
+  setTranslitChoices: (choices: Record<string, string>) => void;
   clearMusic: () => void;
   setWatermarkPreview: (enabled: boolean) => void;
   setImageUpload: (blockId: string, url: string) => void;
@@ -94,6 +99,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   musicFile: null,
   musicObjectUrl: null,
   sharedMusic: null,
+  translitChoices: {},
   musicDurationSeconds: null,
   musicStartSeconds: 0,
 
@@ -110,6 +116,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   setMusicStartSeconds: (seconds) => set({ musicStartSeconds: seconds }),
   setSharedMusic: (m) => set({ sharedMusic: m }),
+  setTranslitChoices: (c) => set({ translitChoices: c }),
 
   clearMusic: () =>
     set((state) => {

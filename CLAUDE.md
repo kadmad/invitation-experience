@@ -134,7 +134,12 @@ purpose; the canvas took its width.
   filled and the rest blank.
 - Regional films keep the Latin the customer typed in the field while the frame
   behind shows the converted script, with Google Input Tools' per-word
-  alternatives docked under it.
+  alternatives docked under it. A pick from that list is saved with the draft
+  (`translit_choices`, migration 035) **as the chosen word, never as its index
+  in the list** — the candidates are refetched on every visit and their order is
+  not guaranteed, so a stored index quietly restores a different spelling. On
+  reload the saved pick outranks both the default and the admin's
+  `transliteration_overrides`: it is the one choice the customer made by hand.
 - `StudioActions.tsx` sits directly under the video: `MusicPicker.tsx` and a
   WhatsApp button (icon-only under `sm` — with its label it wrapped to a second
   row that collided with the pinned order bar).

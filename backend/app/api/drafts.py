@@ -19,6 +19,7 @@ class DraftBody(BaseModel):
     block_overrides: dict | None = None
     block_format_overrides: dict | None = None
     editor_mode: str | None = None
+    translit_choices: dict[str, str] | None = None
 
 
 class DraftResponse(BaseModel):
@@ -29,6 +30,7 @@ class DraftResponse(BaseModel):
     block_overrides: dict | None = None
     block_format_overrides: dict | None = None
     editor_mode: str | None = None
+    translit_choices: dict | None = None
 
     model_config = {"from_attributes": True}
 
@@ -119,6 +121,7 @@ async def save_draft(
         draft.block_overrides = body.block_overrides
         draft.block_format_overrides = body.block_format_overrides
         draft.editor_mode = body.editor_mode
+        draft.translit_choices = body.translit_choices
     else:
         draft = UserDraft(
             user_id=user.id,
@@ -129,6 +132,7 @@ async def save_draft(
             block_overrides=body.block_overrides,
             block_format_overrides=body.block_format_overrides,
             editor_mode=body.editor_mode,
+            translit_choices=body.translit_choices,
         )
         db.add(draft)
 

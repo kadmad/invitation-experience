@@ -27,6 +27,12 @@ class UserDraft(UUIDMixin, TimestampMixin, Base):
     block_overrides: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     block_format_overrides: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     editor_mode: Mapped[str | None] = mapped_column(String, nullable=True)
+    # {latin_word: chosen_script} — the customer's own pick from Google Input
+    # Tools' alternatives. Stored as the chosen *word*, not its index in the
+    # candidate list: that list is regenerated on every visit and its order is
+    # not guaranteed, so an index would silently come back as a different
+    # spelling. Same shape as TextBlock.transliteration_overrides.
+    translit_choices: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     user = relationship("User")
     template = relationship("Template")
