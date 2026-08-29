@@ -131,11 +131,20 @@ purpose; the canvas took its width.
   a select-all: the first keystroke must not wipe a name the customer only
   wanted to fix a letter of. Its font size floors at 16px because iOS zooms the
   page in on a smaller field and throws the frame off-screen mid-edit.
-- Three shapes: a block that is only one tag edits inline; a block mixing
-  static text with tags gets one labelled on-frame field per tag; a tagless
-  block writes a whole-line override — which enters advanced mode and therefore
-  **must seed every other block first**, or the render arrives with one line
-  filled and the rest blank.
+- **Two customisation modes, and the customer chooses** (`ModeToggle.tsx`).
+  *Express* ("Just the blanks") is the default: only `{tag}` content is
+  editable, and a line with no tags gets no hit target at all — it belongs to
+  the design. *Advanced* ("Every word") makes every line a single whole-line
+  field, tags included. Switching to advanced **must seed every block with the
+  words it currently shows**, or the render arrives with the one line the
+  customer touched filled in and the rest blank; switching back drops the
+  whole-line overrides and keeps the tag values. Tab-stepping walks only what
+  the current mode allows.
+- Two shapes within express: a block that is only one tag edits inline; a block
+  mixing static text with tags gets one labelled on-frame field per tag.
+- The **admin** preview substitutes a tag with `{tag}` — braces and all — so a
+  placeholder is distinguishable from finished copy on the frame. Substituting
+  the bare name drew `bride_name` as if it were the words themselves.
 - Regional films keep the Latin the customer typed in the field while the frame
   behind shows the converted script, with Google Input Tools' per-word
   alternatives docked under it. A pick from that list is saved with the draft

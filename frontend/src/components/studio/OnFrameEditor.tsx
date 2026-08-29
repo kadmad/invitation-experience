@@ -27,6 +27,8 @@ interface Props {
    *  script — the field has to show what they typed, not the conversion. */
   rawValues: Record<string, string>;
   override?: string;
+  /** Express fills the blanks; advanced rewrites whole lines. */
+  mode: "express" | "advanced";
   isRegionalFont: boolean;
   candidates: Record<string, WordCandidates[]>;
   candidateIndices: Record<string, number[]>;
@@ -68,6 +70,7 @@ export default function OnFrameEditor({
   tagValues,
   rawValues,
   override,
+  mode,
   isRegionalFont,
   candidates,
   candidateIndices,
@@ -138,7 +141,13 @@ export default function OnFrameEditor({
     textShadow: light ? "0 1px 2px rgba(0,0,0,0.45)" : "none",
   };
 
-  const single = tags.length === 1 && isPureTagBlock(block) && override === undefined;
+  /* Which of the three shapes this block edits as.
+     In express mode only the tags are the customer's to change, so a block with
+     no tags is not editable at all — it is the designer's line. In advanced the
+     whole line is a single field, tags included, because that is what advanced
+     means. */
+  const wholeLine = mode === "advanced";
+  const single = !wholeLine && tags.length === 1 && isPureTagBlock(block) && override === undefined;
   const activeTag = focusedTag ?? tags[0] ?? null;
   const activeCandidates = activeTag ? candidates[activeTag] : undefined;
 
@@ -152,7 +161,7 @@ export default function OnFrameEditor({
         width: `${rect.width * 100}%`,
       }}
     >
-      {tags.length > 0 ? (
+      {!wholeLine ? (
         <div className={single ? "" : "space-y-1"}>
           {tags.map((tag, i) => (
             <div key={tag} className="relative">

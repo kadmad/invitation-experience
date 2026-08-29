@@ -119,7 +119,10 @@ export default function VideoPreviewCanvas({
       let m: RegExpExecArray | null;
       while ((m = re.exec(block.content)) !== null) {
         const tag = m[1].trim();
-        if (!values[tag]) values[tag] = tag;
+        /* Braces and all, so a tag reads as a tag on the frame. Substituting
+           the bare name drew "bride_name" as if it were the finished words,
+           and there was no way to tell a placeholder from real copy. */
+        if (!values[tag]) values[tag] = `{${tag}}`;
       }
     }
     return values;

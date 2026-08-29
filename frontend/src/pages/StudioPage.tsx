@@ -17,6 +17,8 @@ import StudioStage from "@/components/studio/StudioStage";
 import Filmstrip from "@/components/studio/Filmstrip";
 import CheckoutSheet from "@/components/studio/CheckoutSheet";
 import ExtrasPanel from "@/components/studio/ExtrasPanel";
+import { resolveBlockText } from "@/components/studio/blockGeometry";
+import ModeToggle from "@/components/studio/ModeToggle";
 import StudioActions from "@/components/studio/StudioActions";
 import {
   createShare,
@@ -72,6 +74,8 @@ export default function StudioPage() {
     setBlockFormatOverrides,
     setTransliteratedBlockOverrides,
     initAdvancedMode,
+    exitAdvancedMode,
+    setBlockOverrides,
     watermarkPreview: watermarkOptIn,
     setWatermarkPreview: setWatermarkOptIn,
     musicFile,
@@ -606,6 +610,31 @@ export default function StudioPage() {
     return merged;
   }, [fieldValues, transliteratedValues]);
 
+  /* Switching between filling the blanks and rewriting every line.
+     Going advanced has to seed every block with the words it currently shows,
+     or the render arrives with the one line the customer touched filled in and
+     the rest blank. Coming back drops those whole-line overrides and leaves
+     the tag values, which is what "the design as the designer set it, with my
+     names in it" means. */
+  const handleModeChange = useCallback(
+    (next: "express" | "advanced") => {
+      if (!template || next === editorMode) return;
+      if (next === "advanced") {
+        const expanded: Record<string, string> = {};
+        for (const b of template.text_blocks ?? []) {
+          if (!b.content) continue;
+          expanded[b.id] = resolveBlockText(b, effectiveValues);
+        }
+        initAdvancedMode(expanded);
+      } else {
+        setBlockOverrides({});
+        exitAdvancedMode();
+      }
+      setSelectedBlockId(null);
+    },
+    [template, editorMode, effectiveValues, initAdvancedMode, exitAdvancedMode, setBlockOverrides],
+  );
+
   // ── music ─────────────────────────────────────────────────────────────────
   const videoDurationSeconds = template ? template.duration_frames / template.fps : 0;
   const musicMaxStartSeconds = musicDurationSeconds
@@ -1031,6 +1060,10 @@ export default function StudioPage() {
           rather than tabs inside a panel. The venue link stays behind "More",
           which only exists for templates that ask for one. */}
       <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-6">
+        <div className="mb-4 flex justify-center">
+          <ModeToggle mode={editorMode} onChange={handleModeChange} tagCount={tags.length} />
+        </div>
+
         <StudioActions
           musicFile={musicFile}
           musicObjectUrl={musicObjectUrl}

@@ -3,7 +3,7 @@ import { Player, type PlayerRef } from "@remotion/player";
 import GenericTemplate from "@/remotion/compositions/GenericTemplate";
 import { useEditorStore } from "@/store/editorStore";
 import { useFilmPreview } from "./useFilmPreview";
-import { blockRect, orderedBlocks, resolveBlockText, settledBlocksAtTime } from "./blockGeometry";
+import { blockRect, blockTags, orderedBlocks, resolveBlockText, settledBlocksAtTime } from "./blockGeometry";
 import OnFrameEditor, { type FrameTypography } from "./OnFrameEditor";
 import PreviewWatermark from "./PreviewWatermark";
 import type { WordCandidates } from "@/components/common/TranslitWord";
@@ -201,13 +201,17 @@ export default function StudioStage({
   // Tab and the Prev/Next buttons walk the film's lines in playing order.
   const stepBlock = useCallback(
     (delta: number) => {
-      if (lines.length === 0) return;
-      const at = lines.findIndex((b) => b.id === selectedBlockId);
+      // Tab walks what the customer may actually edit, so in express mode it
+      // skips the designer's own lines rather than stopping on a dead one.
+      const walkable =
+        editorMode === "advanced" ? lines : lines.filter((b) => blockTags(b).length > 0);
+      if (walkable.length === 0) return;
+      const at = walkable.findIndex((b) => b.id === selectedBlockId);
       const from = at < 0 ? 0 : at;
-      const next = lines[(((from + delta) % lines.length) + lines.length) % lines.length];
+      const next = walkable[(((from + delta) % walkable.length) + walkable.length) % walkable.length];
       selectBlock(next);
     },
-    [lines, selectedBlockId, selectBlock],
+    [lines, selectedBlockId, selectBlock, editorMode],
   );
 
   /* No parking seek. The studio used to jump to the first line on arrival so
@@ -337,6 +341,10 @@ export default function StudioStage({
           <div className="pointer-events-none absolute inset-0">
             {visible.map((block) => {
               if (block.id === selectedBlockId) return null;
+              /* Express mode is the blanks only: a line with no tags belongs to
+                 the design, so it gets no target and cannot be tapped. It comes
+                 back the moment the customer switches to rewriting every word. */
+              if (editorMode !== "advanced" && blockTags(block).length === 0) return null;
               const text = resolveBlockText(block, effectiveValues, blockOverrides[block.id]);
               const rect = blockRect(block, text);
               return (
@@ -396,6 +404,7 @@ export default function StudioStage({
             tagValues={effectiveValues}
             rawValues={fieldValues}
             override={blockOverrides[selected.id]}
+            mode={editorMode}
             isRegionalFont={isRegionalFont}
             candidates={candidates}
             candidateIndices={candidateIndices}
