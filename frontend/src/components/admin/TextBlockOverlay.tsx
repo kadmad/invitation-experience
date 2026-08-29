@@ -5,6 +5,7 @@ import { useAdminTemplateStore, beginTemporalGesture, endTemporalGesture } from 
 import { updateTextBlock } from "@/api/admin";
 import { toast } from "@/store/toastStore";
 import BlockToolbar from "./BlockToolbar";
+import { useInkRect } from "./useInkRect";
 import type { Font, TextBlock } from "@/types";
 
 interface Props {
@@ -16,6 +17,8 @@ interface Props {
   fontFamily?: string;
   /** Every font the template can use, for the toolbar's font picker. */
   fonts?: Font[];
+  /** The frame the composition is drawn in — the box is measured inside it. */
+  canvasRef?: React.RefObject<HTMLElement | null>;
   tagValues?: Record<string, string>;
 }
 
@@ -27,6 +30,7 @@ export default function TextBlockOverlay({
   containerHeight,
   fontFamily,
   fonts = [],
+  canvasRef,
   tagValues = {},
 }: Props) {
   const { id: templateId } = useParams<{ id: string }>();
@@ -59,6 +63,10 @@ export default function TextBlockOverlay({
   const [mounted, setMounted] = useState(false);
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  /* While a gesture is running Moveable owns the element's inline position, so
+     the measured rect is held still until it ends — otherwise the two write to
+     the same box on alternate frames and it judders. */
+  const [gesturing, setGesturing] = useState(false);
   const [lineCount, setLineCount] = useState(1);
 
   // Force re-render after ref mounts so Moveable can find target
@@ -152,18 +160,32 @@ export default function TextBlockOverlay({
      wrapperLeft + (maxW − textW)/2 = x − textW/2 — the same formula with the
      text's own width. Right and left work out the same way, so swapping the
      width in keeps every position calculation correct. */
-  const boxWidth = Math.min(measuredWidth ?? maxWidthPx, maxWidthPx);
+  /* Measured from the text the composition actually drew. `derived*` below is
+     the fallback for the moment before the Player has painted the block. */
+  const ink = useInkRect(block.id, canvasRef ?? { current: null }, gesturing);
+  const derivedWidth = Math.min(measuredWidth ?? maxWidthPx, maxWidthPx);
   const lineBoxHeight = measuredHeight ?? Math.max(24, fontSize * lineHeight);
-  // Trim the leading off both ends so the outline sits on the letters.
-  const boxHeight = Math.max(8, lineBoxHeight - halfLeading * 2);
+  const derivedHeight = Math.max(8, lineBoxHeight - halfLeading * 2);
   const rawLeft = block.position_x * containerWidth;
-  const boxLeft =
+  const derivedLeft =
     block.text_align === "center"
-      ? rawLeft - boxWidth / 2
+      ? rawLeft - derivedWidth / 2
       : block.text_align === "right"
-        ? rawLeft - boxWidth
+        ? rawLeft - derivedWidth
         : rawLeft;
-  const boxTop = block.position_y * containerHeight + inkOffsetY;
+  const derivedTop = block.position_y * containerHeight + inkOffsetY;
+
+  const boxLeft = ink ? ink.left : derivedLeft;
+  const boxTop = ink ? ink.top : derivedTop;
+  const boxWidth = ink ? ink.width : derivedWidth;
+  const boxHeight = ink ? ink.height : derivedHeight;
+
+  /* Where the measured box sits relative to what the block stores. Gestures
+     report the box's new corner, and this converts it back to position_x/y
+     without having to model the composition's layout — the offset is simply
+     whatever the measurement says it currently is. */
+  const offsetX = boxLeft - derivedLeft;
+  const offsetY = boxTop - derivedTop;
 
   const label = block.content.replace(/\{([^{}]+)\}/g, (_, t) => t.trim()).slice(0, 40);
 
@@ -438,6 +460,7 @@ export default function TextBlockOverlay({
             bottom: containerHeight,
           }}
           onDragStart={() => {
+            setGesturing(true);
             beginTemporalGesture();
             const store = useAdminTemplateStore.getState();
             const origins: Record<string, { posX: number; posY: number }> = {};
@@ -452,16 +475,19 @@ export default function TextBlockOverlay({
             target.style.left = `${left}px`;
             target.style.top = `${top}px`;
             const w = (target as HTMLElement).offsetWidth || 0;
+            const lx = left - offsetX;
             const posX =
               block.text_align === "center"
-                ? (left + w / 2) / containerWidth
+                ? (lx + w / 2) / containerWidth
                 : block.text_align === "right"
-                  ? (left + w) / containerWidth
-                  : left / containerWidth;
+                  ? (lx + w) / containerWidth
+                  : lx / containerWidth;
             const newPosX = Math.max(0, Math.min(1, posX));
             // Inverse of boxTop above. Without the offset a block crept by
             // `extraPad` on every drag, further the larger the font.
-            const newPosY = Math.max(0, Math.min(1, (top - inkOffsetY) / containerHeight));
+            // `top` is the measured box's corner; offsetY is how far that sits
+            // from where position_y is stored, as measured this frame.
+            const newPosY = Math.max(0, Math.min(1, (top - offsetY) / containerHeight));
             updateBlock(block.id, { position_x: newPosX, position_y: newPosY });
 
             // Move other selected blocks by same delta
@@ -480,11 +506,13 @@ export default function TextBlockOverlay({
             }
           }}
           onDragEnd={() => {
+            setGesturing(false);
             endTemporalGesture();
             dragOriginsRef.current = {};
             persist();
           }}
           onResizeStart={() => {
+            setGesturing(true);
             beginTemporalGesture();
           }}
           onResize={({ target, width, height, drag }) => {
@@ -492,34 +520,34 @@ export default function TextBlockOverlay({
             target.style.height = `${height}px`;
             target.style.left = `${drag.left}px`;
             target.style.top = `${drag.top}px`;
+            const rx = drag.left - offsetX;
             const posX =
               block.text_align === "center"
-                ? (drag.left + width / 2) / containerWidth
+                ? (rx + width / 2) / containerWidth
                 : block.text_align === "right"
-                  ? (drag.left + width) / containerWidth
-                  : drag.left / containerWidth;
+                  ? (rx + width) / containerWidth
+                  : rx / containerWidth;
             updateBlock(block.id, {
               position_x: Math.max(0, Math.min(1, posX)),
-              position_y: Math.max(0, Math.min(1, (drag.top - inkOffsetY) / containerHeight)),
+              position_y: Math.max(0, Math.min(1, (drag.top - offsetY) / containerHeight)),
               max_width: Math.max(0.05, Math.min(1, width / containerWidth)),
               /* The box is fontSize × lineHeight × lines tall, so mapping its
                  height straight onto font_size_ratio inflated the type by the
                  line height on the first pixel of a drag — and by several times
                  that on a wrapped block. Divide it back out. */
-              /* `height` is the ink box: rows of line boxes with one whole
-                 line-height of leading trimmed away. Solve that back for the
-                 font size rather than treating the box as if it were one line
-                 tall, which inflated the type on the first pixel of a drag. */
+              /* Scale the type by however much the box grew. Deriving a font
+                 size from the box's height needs a model of the line box, the
+                 leading and the wrap; multiplying the current size by the ratio
+                 of new height to old needs none of that, and the box was
+                 measured from the drawn text a frame ago. */
               font_size_ratio: Math.max(
                 0.005,
-                Math.min(
-                  0.5,
-                  height / (lineHeight * Math.max(1, lineCount) - (lineHeight - 1)) / containerHeight,
-                ),
+                Math.min(0.5, block.font_size_ratio * (height / Math.max(1, boxHeight))),
               ),
             });
           }}
           onResizeEnd={() => {
+            setGesturing(false);
             endTemporalGesture();
             persist();
           }}

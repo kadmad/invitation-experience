@@ -1088,6 +1088,10 @@ function AnimatedTextBlock({
 
   return (
     <div
+      /* Lets the admin overlay find this exact element and measure it, so the
+         selection box is the drawn text rather than a reconstruction of it.
+         Attribute only — it changes no pixel of the output. */
+      data-rt-block={block.id}
       style={{
         position: "absolute",
         left: alignedLeft,

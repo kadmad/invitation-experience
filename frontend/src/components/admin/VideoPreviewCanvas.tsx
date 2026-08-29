@@ -493,6 +493,7 @@ export default function VideoPreviewCanvas({
                     containerHeight={containerSize.height}
                     fontFamily={fontFamilies[block.font_id ?? template?.default_font_id ?? ""] ?? defaultFontFamily}
                     fonts={fontList}
+                    canvasRef={containerRef}
                     tagValues={sampleTagValues}
                   />
                 );
