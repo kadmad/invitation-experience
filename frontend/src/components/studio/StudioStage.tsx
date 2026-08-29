@@ -235,12 +235,12 @@ export default function StudioStage({
      expired before there was anything to outline. */
   const hintArmed = useRef(false);
   useEffect(() => {
-    if (!previewReady || !interactive) return;
+    if (!previewReady || !interactive || playing) return;
     if (hintArmed.current || visible.length === 0) return;
     hintArmed.current = true;
     const t = setTimeout(() => setHinting(false), 2600);
     return () => clearTimeout(t);
-  }, [previewReady, interactive, visible.length]);
+  }, [previewReady, interactive, playing, visible.length]);
 
   if (!template) return null;
 
@@ -318,8 +318,14 @@ export default function StudioStage({
                      under @media (hover: hover) in index.css. A tap on a phone
                      otherwise leaves the emulated pointer on the line, so the
                      box stayed drawn after Done — exactly what it must not do. */
+                  /* The hint only ever shows on a still frame. It used to be
+                     timed from load, when the studio parked on a line and was
+                     paused; now that the film opens at frame 0 the first line
+                     appears *during playback*, and drawing the outline there
+                     put boxes back on the video mid-play — the thing the
+                     resting state exists to avoid. */
                   className={`studio-hit group pointer-events-auto absolute cursor-text rounded-lg transition-all duration-300 ${
-                    hinting
+                    hinting && !playing
                       ? "ring-2 ring-aurora-500/70 shadow-[0_0_0_4px_rgba(255,255,255,0.35)]"
                       : "ring-0 shadow-none"
                   }`}
