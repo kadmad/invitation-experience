@@ -258,7 +258,10 @@ function Hero({ featured }: { featured: Template | null }) {
               Your names,
             </span>
             <span
-              className="inv-gradient-text block animate-curtain-up italic"
+              /* No italic: Marcellus ships only a roman, so `italic` here was
+                 a browser-synthesised skew — the one thing on the page that
+                 did not look drawn. The gradient carries the emphasis. */
+              className="inv-gradient-text block animate-curtain-up"
               style={{ animationDelay: "160ms" }}
             >
               on an invitation worth sharing.
@@ -289,7 +292,7 @@ function Hero({ featured }: { featured: Template | null }) {
           </div>
 
           <div
-            className="order-5 mt-8 flex animate-curtain-up flex-wrap items-center gap-x-6 gap-y-2 text-[11px] uppercase tracking-micro text-lumen-muted sm:mt-10 sm:gap-x-8 lg:order-none"
+            className="order-5 mt-8 flex animate-curtain-up flex-wrap items-center gap-x-6 gap-y-2 text-[11px] tracking-[0.01em] text-lumen-muted sm:mt-10 sm:gap-x-8 lg:order-none"
             style={{ animationDelay: "400ms" }}
           >
             <span>Full-HD video</span>
@@ -329,7 +332,7 @@ function Hero({ featured }: { featured: Template | null }) {
               )}
             </div>
             {featured && (
-              <p className="py-3 text-center text-[11px] uppercase tracking-micro text-lumen-muted">
+              <p className="py-3 text-center text-[11px] tracking-[0.01em] text-lumen-muted">
                 {featured.name}
               </p>
             )}

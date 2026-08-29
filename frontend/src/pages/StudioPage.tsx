@@ -865,7 +865,7 @@ export default function StudioPage() {
         <button onClick={() => navigate(`/editor/${slug}`)} className="btn-aurora mt-10">
           Make this one mine
         </button>
-        <p className="mt-3 text-center text-[11px] uppercase tracking-micro text-lumen-muted">
+        <p className="mt-3 text-center text-[11px] tracking-[0.01em] text-lumen-muted">
           No account needed to watch
         </p>
       </div>
@@ -939,7 +939,7 @@ export default function StudioPage() {
           />
         </div>
 
-        <p className="mt-3 hidden text-center text-[11px] uppercase tracking-micro text-lumen-muted lg:block">
+        <p className="mt-3 hidden text-center text-[11px] tracking-[0.01em] text-lumen-muted lg:block">
           {watched ? (
             <span className="text-aurora-600">✦ You've watched it through — ready when you are</span>
           ) : (
@@ -984,7 +984,7 @@ export default function StudioPage() {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-lumen-line bg-lumen-page/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl lg:hidden">
         {/* The watch hint rides in the bar on a phone rather than taking a row
             of its own above it — that row was height the film wanted. */}
-        <p className="mb-2 text-center text-[11px] uppercase tracking-micro text-lumen-muted">
+        <p className="mb-2 text-center text-[11px] tracking-[0.01em] text-lumen-muted">
           {watched ? (
             <span className="text-aurora-600">✦ Watched through — ready when you are</span>
           ) : (

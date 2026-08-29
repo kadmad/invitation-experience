@@ -41,7 +41,7 @@ The storefront has been rebuilt and no longer resembles invitation-video's.
 **Look** — warm ivory lit from behind by a slow-drifting colour field, in the
 register Indian invitations actually use: marigold into kumkum rose into wine,
 with gold kept as a hairline rather than a fill, and a modern high-contrast
-serif (Fraunces) for display. Scoped entirely to one class, `.theme-invite`,
+serif for display. Scoped entirely to one class, `.theme-invite`,
 which `PageLayout` puts on the customer tree and nothing else. It works by
 re-pointing the same semantic CSS variables the components already use
 (`--c-page`, `--c-surface`, `--c-ink`, `--c-edge`…), so pages that were already
@@ -68,6 +68,18 @@ hover states that lift and tint their shadow with the accent instead of going
 grey. All of it collapses under `prefers-reduced-motion`. There is no grain
 layer — a multiply noise texture is what made an earlier version of this theme
 read as old paper.
+
+**Type** — Marcellus for display, Jost for everything else, both scoped to the
+storefront. `font-sans` resolves through `--font-ui`, which is Inter at `:root`
+and Jost on `.theme-invite`, so the admin console keeps invitation-video's Inter
+without a second set of utilities; the family is also *applied* on
+`.theme-invite`, because `<body>` is that class's ancestor and inherited text
+would otherwise resolve the `:root` value. Marcellus ships a single roman: never
+ask it for a weight (`.inv-display` is `font-normal`) or an italic — the browser
+synthesises both, and the fake oblique was the one thing on the landing page
+that did not look drawn. Labels and buttons are sentence case; the letterspaced
+caps they used to be shouted every minor label and made short Gujarati and
+Devanagari strings harder to read, neither script having a case to shift into.
 
 **Words** — the customer surface uses the vocabulary this market searches in:
 *video invitation*, *design*, *customise*, *save the date*, *share on WhatsApp*.
@@ -172,6 +184,15 @@ Behaviours that look like bugs and are not:
   than under the field, where they covered the next line's hit target;
 - `--stage-h` (index.css) caps the film's height per breakpoint so the
   transport and the render button stay above the fold.
+- the shared preview (`?preview=1`, `interactive={false}`) starts at frame 0 and
+  draws no hit targets, hint or underline. Only the studio parks on the first
+  line — a link someone was *sent to watch* that opens a few seconds in reads as
+  a half-loaded video;
+- the spelling alternatives open **upward** (`TranslitWord placement="up"`) and
+  their row is `z-50` against the controls' `z-40`. The chips sit at the foot of
+  the frame, so a downward list lands on Prev/Done/Next — and, being an earlier
+  sibling in the same stacking context, was painted behind them. The default
+  stays "down" because the admin panel is the other caller.
 
 The customer surface is designed phone-first and every change to it should be
 checked at 390px before 1440px. What that costs elsewhere, so it is not

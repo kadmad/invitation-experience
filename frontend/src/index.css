@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 :root {
+  /* UI text face. The storefront overrides this on .theme-invite; the admin
+     console keeps Inter, which is what invitation-video ships. */
+  --font-ui: 'Inter', system-ui, sans-serif;
+
   --c-page: 250 251 252;       /* bg-[#FAFBFC] page background */
   --c-surface: 255 255 255;    /* bg-white — cards/panels */
   --c-surface-alt: 248 250 252; /* bg-slate-50 — subtle alt surfaces */
@@ -352,6 +356,12 @@
    ========================================================================== */
 
 .theme-invite {
+  --font-ui: 'Jost', 'Inter', system-ui, sans-serif;
+  /* Applied here as well as declared: <body> is an ancestor of this class, not
+     a descendant, so Tailwind's preflight font on <body> resolves --font-ui at
+     :root and everything that merely inherits would stay on Inter. */
+  font-family: var(--font-ui);
+
   --c-page: 253 250 246;        /* lumen.page */
   --c-surface: 255 255 255;     /* lumen.surface */
   --c-surface-alt: 248 241 233; /* lumen.veil */
@@ -432,13 +442,19 @@ html.invite-root body {
   }
 
   /* --- type ------------------------------------------------------------ */
+  /* Marcellus ships one weight. `font-medium` here made the browser synthesise
+     a bold, which thickens the strokes unevenly and loses the inscriptional
+     shapes the face is chosen for. */
   .theme-invite .inv-display {
-    @apply font-display font-medium leading-[1.05] tracking-[0.005em] text-lumen-ink;
+    @apply font-display font-normal leading-[1.08] tracking-[0.005em] text-lumen-ink;
   }
 
-  /* Small letterspaced caps: section eyebrows, nav, button text. */
+  /* Section eyebrows, nav and small print. Sentence case: the letterspaced
+     caps this used to be shouted every minor label on the page and made short
+     Gujarati and Devanagari strings hard to read, since neither script has a
+     case to shift into. */
   .theme-invite .inv-label {
-    @apply font-sans text-[11px] uppercase tracking-micro text-lumen-muted;
+    @apply font-sans text-[12.5px] font-medium tracking-[0.01em] text-lumen-muted;
   }
 
   /* Centred label with a gold rule running out either side. */
@@ -458,8 +474,8 @@ html.invite-root body {
   /* btn-brand is the customer CTA across the existing pages, so re-skinning
      it here converts all of them at once. */
   .theme-invite .btn-brand {
-    @apply rounded-full bg-lumen-ink px-7 py-3 text-[12px] font-semibold uppercase
-           tracking-micro text-lumen-page shadow-sm
+    @apply rounded-full bg-lumen-ink px-7 py-3 text-[14px] font-medium
+           tracking-[0.01em] text-lumen-page shadow-sm
            hover:bg-[#3A322B] hover:shadow-md
            active:bg-[#4A3B26]
            disabled:opacity-40 disabled:hover:shadow-sm
@@ -468,7 +484,7 @@ html.invite-root body {
 
   .theme-invite .btn-brand-outline {
     @apply rounded-full border border-lumen-ink/25 bg-transparent px-7 py-3
-           text-[12px] font-semibold uppercase tracking-micro text-lumen-ink ring-0
+           text-[14px] font-medium tracking-[0.01em] text-lumen-ink ring-0
            hover:border-lumen-ink hover:bg-lumen-ink hover:text-lumen-page
            transition-all duration-300;
   }
@@ -479,8 +495,8 @@ html.invite-root body {
   .theme-invite .btn-aurora {
     background: var(--grad-accent);
     background-size: 200% 100%;
-    @apply relative overflow-hidden rounded-full px-7 py-3 text-[12px] font-semibold
-           uppercase tracking-micro text-white
+    @apply relative overflow-hidden rounded-full px-7 py-3 text-[14px] font-medium
+           tracking-[0.01em] text-white
            shadow-[0_6px_22px_-8px_rgba(201,58,94,0.70)]
            animate-gradient-pan
            hover:shadow-[0_12px_34px_-8px_rgba(201,58,94,0.85)] hover:-translate-y-0.5
@@ -504,14 +520,14 @@ html.invite-root body {
   .theme-invite .btn-primary,
   .theme-invite .btn-accent {
     @apply rounded-full bg-lumen-ink bg-none text-lumen-page shadow-sm
-           text-[12px] font-semibold uppercase tracking-micro
+           text-[14px] font-medium tracking-[0.01em]
            hover:bg-[#3A322B] hover:bg-none hover:shadow-md
            transition-all duration-300;
   }
 
   .theme-invite .btn-secondary {
     @apply rounded-full border border-lumen-line bg-lumen-surface text-lumen-ink ring-0
-           text-[12px] font-semibold uppercase tracking-micro
+           text-[14px] font-medium tracking-[0.01em]
            hover:bg-lumen-veil hover:ring-0
            transition-all duration-300;
   }
@@ -519,7 +535,7 @@ html.invite-root body {
   /* Low-priority action sitting on top of video. */
   .theme-invite .btn-ghost {
     @apply rounded-full border border-white/70 bg-white/80 px-4 py-2
-           font-sans text-[11px] uppercase tracking-micro text-lumen-ink backdrop-blur
+           font-sans text-[13px] font-medium tracking-[0.01em] text-lumen-ink backdrop-blur
            hover:bg-white transition-all duration-200;
   }
 

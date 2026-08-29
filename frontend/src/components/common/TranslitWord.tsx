@@ -7,10 +7,16 @@ export default function TranslitWord({
   word,
   selectedIndex,
   onSelect,
+  placement = "down",
 }: {
   word: WordCandidates;
   selectedIndex: number;
   onSelect: (index: number) => void;
+  /** Which way the list opens. "up" is for chips that already sit at the foot
+   *  of their container, where opening downwards puts the list underneath
+   *  whatever is below them. Defaults to "down" so the admin panel, the other
+   *  caller, is unchanged. */
+  placement?: "down" | "up";
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -39,7 +45,11 @@ export default function TranslitWord({
         {current} ▾
       </button>
       {open && (
-        <div className="absolute z-20 mt-1 min-w-[96px] rounded-lg border border-lumen-line bg-lumen-surface p-1 shadow-lg">
+        <div
+          className={`absolute z-50 min-w-[96px] rounded-lg border border-lumen-line bg-lumen-surface p-1 shadow-lg ${
+            placement === "up" ? "bottom-full mb-1" : "mt-1"
+          }`}
+        >
           {word.candidates.map((c, i) => (
             <button
               key={i}

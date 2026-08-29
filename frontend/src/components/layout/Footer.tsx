@@ -75,7 +75,7 @@ export default function Footer() {
           </FooterColumn>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-lumen-line pt-6 text-[11px] uppercase tracking-micro text-lumen-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-lumen-line pt-6 text-[11px] tracking-[0.01em] text-lumen-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {SITE_NAME}
           </p>

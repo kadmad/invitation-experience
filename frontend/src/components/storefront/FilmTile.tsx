@@ -107,7 +107,7 @@ export default function FilmTile({ template: t, index = 0, className = "", showP
           )}
 
           <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <span className="rounded-full bg-lumen-ink/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-micro text-white shadow-lg backdrop-blur">
+            <span className="rounded-full bg-lumen-ink/90 px-3 py-1.5 text-[11px] font-semibold tracking-[0.01em] text-white shadow-lg backdrop-blur">
               Personalise
             </span>
           </span>
@@ -116,9 +116,9 @@ export default function FilmTile({ template: t, index = 0, className = "", showP
         <div className="flex flex-1 flex-col justify-center px-2 pb-1 pt-3 text-center">
           <h3 className="inv-display text-[18px] leading-tight sm:text-[21px]">{t.name}</h3>
           {showPrice && (
-            <p className="mt-1 text-[11px] uppercase tracking-[0.10em] text-lumen-muted sm:tracking-micro">
+            <p className="mt-1 text-[12px] tracking-[0.01em] text-lumen-muted">
               ₹{((t.price ?? 9900) / 100).toFixed(0)}
-              {t.discount_amount_paise ? " · offer inside" : ""}
+              {t.discount_amount_paise ? " · Offer inside" : ""}
             </p>
           )}
         </div>

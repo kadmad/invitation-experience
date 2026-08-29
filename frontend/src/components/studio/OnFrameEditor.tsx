@@ -157,7 +157,7 @@ export default function OnFrameEditor({
           {tags.map((tag, i) => (
             <div key={tag} className="relative">
               {!single && (
-                <span className="pointer-events-none absolute -top-3.5 left-0 rounded-sm bg-lumen-ink/90 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-micro text-white">
+                <span className="pointer-events-none absolute -top-3.5 left-0 rounded-sm bg-lumen-ink/90 px-2 py-0.5 text-[10px] font-semibold tracking-[0.01em] text-white">
                   {block.tag_config?.[tag]?.label ?? tag.replace(/_/g, " ")}
                 </span>
               )}
@@ -200,39 +200,45 @@ export default function OnFrameEditor({
           words rather than in a side panel, so the choice is made where the
           word is read. */}
       {isRegionalFont && activeTag && activeCandidates && activeCandidates.length > 0 && (
-        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full bg-white/95 px-3 py-1.5 shadow-md backdrop-blur">
-          <span className="text-[9px] uppercase tracking-micro text-lumen-muted">Spelling</span>
+        /* Above the Prev/Done/Next row below it: that row is a later sibling
+           in the same stacking context, so without this the open spelling list
+           was painted behind it. */
+        <div className="pointer-events-auto relative z-50 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full bg-white/95 px-3 py-1.5 shadow-md backdrop-blur">
+          <span className="text-[11px] tracking-[0.01em] text-lumen-muted">Spelling</span>
           {activeCandidates.map((wc, wordIdx) => (
             <TranslitWord
               key={wordIdx}
               word={wc}
               selectedIndex={candidateIndices[activeTag]?.[wordIdx] ?? 0}
               onSelect={(idx) => onCandidateSelect(activeTag, wordIdx, idx)}
+              // The chips sit at the foot of the frame; the list has to open
+              // upward or it lands on the controls under them.
+              placement="up"
             />
           ))}
         </div>
       )}
 
       {/* Move through the film's lines without leaving the frame. */}
-      <div className="pointer-events-auto flex items-center justify-center gap-1">
+      <div className="pointer-events-auto relative z-40 flex items-center justify-center gap-1">
         <button
           type="button"
           onClick={() => onStep(-1)}
-          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold uppercase tracking-micro text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
+          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold tracking-[0.01em] text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
         >
           Prev
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="flex min-h-10 items-center rounded-full bg-lumen-ink/90 px-5 text-[11px] font-semibold uppercase tracking-micro text-white shadow-sm backdrop-blur hover:bg-lumen-ink"
+          className="flex min-h-10 items-center rounded-full bg-lumen-ink/90 px-5 text-[11px] font-semibold tracking-[0.01em] text-white shadow-sm backdrop-blur hover:bg-lumen-ink"
         >
           Done
         </button>
         <button
           type="button"
           onClick={() => onStep(1)}
-          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold uppercase tracking-micro text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
+          className="flex min-h-10 items-center rounded-full bg-white/90 px-4 text-[11px] font-semibold tracking-[0.01em] text-lumen-ink shadow-sm backdrop-blur hover:bg-white"
         >
           Next
         </button>

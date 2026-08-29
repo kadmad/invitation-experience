@@ -157,7 +157,7 @@ export default function ExtrasPanel(p: Props) {
                       alt={block.label}
                       className="h-28 w-full border border-lumen-line object-cover"
                     />
-                    <label className="absolute bottom-2 right-2 cursor-pointer rounded-full border border-white/70 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-micro text-lumen-ink shadow-sm backdrop-blur">
+                    <label className="absolute bottom-2 right-2 cursor-pointer rounded-full border border-white/70 bg-white/90 px-3 py-1 text-[10px] font-semibold tracking-[0.01em] text-lumen-ink shadow-sm backdrop-blur">
                       Replace
                       <input
                         type="file"

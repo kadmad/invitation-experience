@@ -122,11 +122,16 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        // Display face for storefront headlines. A modern high-contrast
-        // serif with optical sizing — the elegance of engraved stationery
-        // without the antique-print feel of a garamond.
-        display: ['Fraunces', '"Cormorant Garamond"', 'Georgia', 'serif'],
+        // Resolved through a variable so the storefront can use its own text
+        // face without the admin console following it: --font-ui is Inter at
+        // :root and Jost inside .theme-invite (see index.css). Every existing
+        // `font-sans` utility picks the right one automatically.
+        sans: ['var(--font-ui)', 'Inter', 'system-ui', 'sans-serif'],
+        // Display face for storefront headlines. Roman inscriptional capitals —
+        // the register Indian wedding stationery is actually set in. Single
+        // weight by design: `.inv-display` must not ask for a bold, or the
+        // browser synthesises one and the letterforms smear.
+        display: ['Marcellus', 'Georgia', 'serif'],
       },
       letterSpacing: {
         'micro': '0.16em',

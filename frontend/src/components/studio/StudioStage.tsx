@@ -187,6 +187,10 @@ export default function StudioStage({
   const parked = useRef<string | null>(null);
   useEffect(() => {
     if (!template || lines.length === 0) return;
+    // Only the studio parks on the first line. A shared preview is something
+    // someone was sent to *watch*, so it has to begin at the beginning —
+    // opening it already a few seconds in looked like a half-loaded video.
+    if (!interactive) return;
     if (parked.current === template.id) return;
     const first = lines[0];
     const start = first.start_time ?? 0;
@@ -206,7 +210,7 @@ export default function StudioStage({
       }
     }, 50);
     return () => clearInterval(id);
-  }, [template?.id, lines, seekSeconds, template]);
+  }, [template?.id, lines, seekSeconds, template, interactive]);
 
   useEffect(() => {
     if (!selected) return;
@@ -253,6 +257,10 @@ export default function StudioStage({
     const t = setTimeout(() => setHinting(false), 2600);
     return () => clearTimeout(t);
   }, [previewReady]);
+
+  // Nothing on a watch-only preview is editable, so nothing on it should be
+  // marked up as if it were.
+  const showAffordances = interactive;
 
   if (!template) return null;
 
@@ -325,7 +333,7 @@ export default function StudioStage({
                     hinting
                       ? "ring-2 ring-aurora-500/70 shadow-[0_0_0_4px_rgba(255,255,255,0.35)]"
                       : "ring-0 shadow-none"
-                  } ${playing ? "studio-hit--live" : ""}`}
+                  } ${playing && showAffordances ? "studio-hit--live" : ""}`}
                   style={{
                     left: `${rect.left * 100}%`,
                     top: `${rect.top * 100}%`,
@@ -334,7 +342,7 @@ export default function StudioStage({
                   }}
                 >
                   {!playing && (
-                    <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lumen-ink/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-micro text-white opacity-0 shadow-sm backdrop-blur transition-opacity duration-200 group-hover:opacity-100">
+                    <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lumen-ink/90 px-2.5 py-1 text-[11px] font-semibold tracking-[0.01em] text-white opacity-0 shadow-sm backdrop-blur transition-opacity duration-200 group-hover:opacity-100">
                       Tap to edit
                     </span>
                   )}
@@ -382,7 +390,7 @@ export default function StudioStage({
           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-lumen-ink/45 backdrop-blur-[2px]">
             <div className="text-center">
               <div className="mx-auto mb-2 h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              <p className="text-[11px] uppercase tracking-micro text-white/80">Setting the type</p>
+              <p className="text-[12px] tracking-[0.01em] text-white/80">Setting the type</p>
             </div>
           </div>
         )}
@@ -624,7 +632,7 @@ function Transport({
         </div>
       </div>
 
-      <span className="shrink-0 text-[11px] uppercase tracking-micro tabular-nums text-lumen-muted">
+      <span className="shrink-0 text-[11px] tracking-[0.01em] tabular-nums text-lumen-muted">
         {formatClock(time)} / {formatClock(duration)}
       </span>
     </div>
