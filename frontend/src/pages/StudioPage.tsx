@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { getTemplate, listTemplates, uploadUserImage, uploadUserMusic } from "@/api/templates";
+import { getTemplate, listTemplates, uploadUserMusic } from "@/api/templates";
 import { API_URL } from "@/api/client";
 import { listFonts, getFontFileUrl } from "@/api/fonts";
 import { createOrder, verifyPayment, adminRender } from "@/api/payments";
@@ -69,8 +69,6 @@ export default function StudioPage() {
     setTextColorOverride,
     consumePrefill,
     setPrefill,
-    imageUploads,
-    setImageUpload,
     setBlockFormatOverrides,
     setTransliteratedBlockOverrides,
     initAdvancedMode,
@@ -123,7 +121,7 @@ export default function StudioPage() {
   const [selectedBlockCandidateIndices, setSelectedBlockCandidateIndices] = useState<
     Record<string, number[]>
   >({});
-  // Extras (music/photos/venue/share) are closed by default so the film keeps
+  // Extras (now just the venue link) are closed by default so the film keeps
   // the page; `watched` flips once the customer has seen it play through.
   const [extrasOpen, setExtrasOpen] = useState(false);
   const [watched, setWatched] = useState(false);
@@ -851,21 +849,6 @@ export default function StudioPage() {
     [tags],
   );
 
-  const uploadableImageBlocks = useMemo(
-    () => (template?.image_blocks ?? []).filter((b) => b.is_user_uploadable),
-    [template],
-  );
-
-  const handleImageUpload = async (blockId: string, file: File) => {
-    if (!template) return;
-    try {
-      const result = await uploadUserImage(template.id, blockId, file);
-      setImageUpload(blockId, result.url);
-    } catch (err) {
-      toast.error(errorMessage(err, "Couldn't upload that image. Please try another."));
-    }
-  };
-
   // ── SEO ───────────────────────────────────────────────────────────────────
   // These /editor/{slug} URLs are what the sitemap submits as the indexable
   // page per template, and what link-preview bots hit (Caddy routes them to
@@ -1045,8 +1028,8 @@ export default function StudioPage() {
 
       {/* The two things a customer reaches for while looking at their
           invitation — swap the track, share it with family — are buttons here
-          rather than tabs inside a panel. Photos and venue stay behind "More",
-          which only exists for templates that have either. */}
+          rather than tabs inside a panel. The venue link stays behind "More",
+          which only exists for templates that ask for one. */}
       <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-6">
         <StudioActions
           musicFile={musicFile}
@@ -1060,7 +1043,7 @@ export default function StudioPage() {
           onClearMusic={clearMusic}
           onShare={handleShare}
           sharing={sharePublishing}
-          hasMoreOptions={uploadableImageBlocks.length > 0 || hasLocationTag}
+          hasMoreOptions={hasLocationTag}
           moreOpen={extrasOpen}
           onToggleMore={() => setExtrasOpen((v) => !v)}
         />
@@ -1094,10 +1077,6 @@ export default function StudioPage() {
               hasLocationTag={hasLocationTag}
               locationUrl={locationUrl}
               onLocationUrlChange={setLocationUrl}
-              imageBlocks={uploadableImageBlocks}
-              imageUploads={imageUploads}
-              onImageUpload={handleImageUpload}
-              videoDurationSeconds={videoDurationSeconds}
             />
           </div>
         </div>

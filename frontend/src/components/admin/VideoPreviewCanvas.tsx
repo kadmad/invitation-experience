@@ -7,7 +7,6 @@ import { uploadTemplateVideo, getTemplateVideoUrl, getAdminTemplate } from "@/ap
 import { listFonts, getFontFileUrl } from "@/api/fonts";
 import { transliterateBatch } from "@/api/transliterate";
 import TextBlockOverlay from "./TextBlockOverlay";
-import ImageBlockOverlay from "./ImageBlockOverlay";
 import WatermarkPlacementOverlay from "./WatermarkPlacementOverlay";
 import type { Font, TextBlock, FormatRange } from "@/types";
 
@@ -381,7 +380,11 @@ export default function VideoPreviewCanvas({
   };
 
   const blocks = template?.text_blocks ?? [];
-  const imageBlocks = template?.image_blocks ?? [];
+  /* Not drawn in the preview. Nothing in the worker reads image_blocks, so an
+     image placed here never reaches the MP4 — showing it in the admin preview
+     promised the author a frame the delivered video would not have. The
+     customer-side preview has always omitted them for the same reason. */
+  const imageBlocks: never[] = [];
   const currentTime = currentFrame / fps;
 
   const defaultFontFamily = useMemo(() => {
@@ -410,7 +413,18 @@ export default function VideoPreviewCanvas({
           className={`relative bg-black rounded-lg overflow-hidden shrink-0 ${
             placingText ? "cursor-crosshair" : ""
           }`}
-          style={{ aspectRatio: "9/16", height: "100%", maxWidth: "100%", transform: `scale(${zoom})`, transformOrigin: "top left" }}
+          /* The template's own shape, not a hardcoded portrait: a landscape
+             template was being authored inside a 9:16 box with the composition
+             letterboxed inside it, so every block was placed against the wrong
+             frame. Height-bound with a width cap, which is what keeps a
+             portrait frame from overflowing a short viewport. */
+          style={{
+            aspectRatio: `${template?.width || 1080} / ${template?.height || 1920}`,
+            height: "100%",
+            maxWidth: "100%",
+            transform: `scale(${zoom})`,
+            transformOrigin: "top left",
+          }}
           onMouseDown={(e) => {
             /* Placing mode: the click *is* the position. Coordinates are taken
                from the container's own box and normalised, so they stay right
@@ -483,18 +497,10 @@ export default function VideoPreviewCanvas({
                   />
                 );
               })}
-          {containerSize.width > 0 &&
-            imageBlocks
-              .filter((b) => currentTime >= b.start_time && currentTime <= b.end_time)
-              .map((block) => (
-                <ImageBlockOverlay
-                  key={block.id}
-                  block={block}
-                  selected={block.id === selectedImageBlockId}
-                  containerWidth={containerSize.width}
-                  containerHeight={containerSize.height}
-                />
-              ))}
+          {/* Image blocks are not rendered here any more: nothing in the worker
+              reads image_blocks, so a placed image never reaches the MP4 and
+              showing one promised a frame the delivered video would not have.
+              The model and API are left alone — see CLAUDE.md. */}
 
           {/* Always drawn so the configured mark is visible on load — the
               toggle only controls whether it's draggable. Previously it only

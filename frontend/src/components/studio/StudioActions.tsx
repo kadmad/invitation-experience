@@ -16,7 +16,7 @@ interface Props {
   /** Publishes the current invitation and resolves to its link. */
   onShare: () => Promise<string | null>;
   sharing: boolean;
-  /** Photos / venue, which only some templates have. */
+  /** The venue link, which only some templates ask for. */
   hasMoreOptions: boolean;
   moreOpen: boolean;
   onToggleMore: () => void;
@@ -29,8 +29,8 @@ interface Props {
  * toggle. They are the two things a customer actually reaches for while
  * looking at their invitation — swapping the track, and sending it to whoever
  * has to approve it — so they are buttons here rather than tabs inside a
- * panel. Photos and venue stay behind "More", and that button only exists for
- * templates that have either.
+ * panel. The venue link stays behind "More", and that button only exists for
+ * templates that ask for one.
  */
 export default function StudioActions(p: Props) {
   /* Publish first, then hand the link to WhatsApp.

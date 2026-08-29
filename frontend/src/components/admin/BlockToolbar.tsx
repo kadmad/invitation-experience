@@ -87,6 +87,7 @@ export default function BlockToolbar({ block, fonts, anchorRef, onChange, onAlig
   return createPortal(
     <div
       ref={ref}
+      data-block-toolbar
       className="fixed z-[70]"
       style={{
         left,

@@ -13,10 +13,9 @@ import {
 } from "@/api/admin";
 import { useAdminTemplateStore } from "@/store/adminTemplateStore";
 import { createTextBlock } from "@/api/admin";
+import TextBlockPanel from "@/components/admin/TextBlockPanel";
 import VideoPreviewCanvas from "@/components/admin/VideoPreviewCanvas";
 import TimelineFooter from "@/components/admin/TimelineFooter";
-import TextBlockPanel from "@/components/admin/TextBlockPanel";
-import ImageBlockPanel from "@/components/admin/ImageBlockPanel";
 import AEImportModal from "@/components/admin/AEImportModal";
 import Toggle from "@/components/common/Toggle";
 import FontPicker from "@/components/editor/FontPicker";
@@ -39,10 +38,16 @@ export default function AdminTemplateEditorPage() {
     addBlock,
     reset,
     currentTime,
+    placingText,
     setPlacingText,
     setEditingBlockId,
     selectBlock,
   } = useAdminTemplateStore();
+
+  /* Everything set once per template, and the long tail for a selected block,
+     live behind this. Closed by default and overlaid, so the frame keeps the
+     full width whether it is open or not. */
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const playerRef = useRef<PlayerRef | null>(null);
 
@@ -82,15 +87,37 @@ export default function AdminTemplateEditorPage() {
     }
   };
 
+  /* Clicking away from a block deselects it, wherever the click lands — the
+     canvas already handled its own empty space, but a click on the header, the
+     timeline or the page around them left the block selected with its toolbar
+     still up. The toolbar is portalled to <body>, so it has to be excluded by
+     element rather than by being inside the canvas. */
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (!t) return;
+      if (t.closest("[data-block-id]") || t.closest("[data-block-toolbar]")) return;
+      const store = useAdminTemplateStore.getState();
+      if (store.selectedBlockId || store.selectedBlockIds.length || store.selectedImageBlockId) {
+        store.selectBlock(null);
+        store.selectImageBlock(null);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
   // Esc leaves placing mode — the cursor is a crosshair until it does.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPlacingText(false);
+      if (e.key === "Escape") {
+        setPlacingText(false);
+        setSettingsOpen(false);
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [setPlacingText]);
-  const panelRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,7 +128,6 @@ export default function AdminTemplateEditorPage() {
   const [defaultTextColor, setDefaultTextColor] = useState("#FFFFFF");
   const [defaultFontId, setDefaultFontId] = useState<string | null>(null);
   const [fonts, setFonts] = useState<Font[]>([]);
-  const [activePanel, setActivePanel] = useState<"text" | "image">("text");
   const [renderNotes, setRenderNotes] = useState("");
   const [seoDescription, setSeoDescription] = useState("");
   const [price, setPrice] = useState<number | null>(null);
@@ -114,7 +140,6 @@ export default function AdminTemplateEditorPage() {
   const [editingWatermark, setEditingWatermark] = useState(false);
   const [draftRecovered, setDraftRecovered] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(true);
   const [renderPreview, setRenderPreview] = useState(false);
   const [pdfSnapshotTimestamps, setPdfSnapshotTimestamps] = useState<number[]>([]);
   const [newTimestamp, setNewTimestamp] = useState("");
@@ -210,7 +235,6 @@ export default function AdminTemplateEditorPage() {
     const handler = (e: MouseEvent) => {
       const target = e.target as Node;
       // Keep selection when clicking inside panel or canvas (overlays handle own selection)
-      if (panelRef.current?.contains(target)) return;
       if (canvasRef.current?.contains(target)) return;
       const state = useAdminTemplateStore.getState();
       if (state.selectedBlockId || state.selectedBlockIds.length > 0) state.selectBlock(null);
@@ -394,11 +418,15 @@ export default function AdminTemplateEditorPage() {
           compressing inputs (and Save) to unusable widths on smaller screens.
           Fields wrap onto additional lines; the action group is pinned right
           via ml-auto and never shrinks, so Save is always reachable. */}
-      <div className="card flex-shrink-0 border border-edge overflow-visible relative z-20 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div
+        /* Essentials only. Everything set once per template moved into the
+           settings drawer, so there is nothing left here worth collapsing. */
+        className="card flex-shrink-0 border border-edge overflow-visible relative z-20 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-2"
+      >
         {/* Back */}
         <Link
           to="/admin/templates"
-          className="text-ink-muted hover:text-ink-muted transition p-1 -ml-1"
+          className="header-always text-ink-muted hover:text-ink-muted transition p-1 -ml-1"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
@@ -412,142 +440,34 @@ export default function AdminTemplateEditorPage() {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="input-field text-sm font-medium w-40 flex-shrink-0"
+          className="header-always input-field text-sm font-medium w-40 flex-shrink-0"
           title="Template name"
         />
 
-        {/* Category */}
-        <select
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
-          className="input-field text-xs w-28"
-        >
-          <option value="">Category</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-
-        <div className="w-px h-6 bg-slate-200" />
-
-        {/* Default color */}
-        <input
-          type="color"
-          value={defaultTextColor}
-          onChange={(e) => {
-            setDefaultTextColor(e.target.value);
-            if (template) setTemplate({ ...template, default_text_color: e.target.value });
-          }}
-          className="w-6 h-6 rounded border border-edge cursor-pointer p-0.5"
-          title="Default text color"
-        />
-
-        {/* Default font */}
-        <div className="w-44">
-          <FontPicker
-            fonts={fonts}
-            selectedId={defaultFontId}
-            onSelect={(id) => {
-              setDefaultFontId(id);
-              if (template) setTemplate({ ...template, default_font_id: id });
-            }}
-            compact
-          />
-        </div>
-
-        {/* Price */}
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <span className="text-[10px] text-ink-muted">₹</span>
-          <input
-            type="number"
-            value={price === null ? "" : price / 100}
-            onChange={(e) => {
-              const v = e.target.value;
-              setPrice(v === "" ? null : Math.max(0, Math.round(parseFloat(v) * 100)) || 0);
-            }}
-            placeholder="Price"
-            title="Price (required before publishing)"
-            className={`input-field text-xs w-16 text-center ${price === null ? "border-red-300" : ""}`}
-            min="0"
-            step="1"
-          />
-        </div>
-
-        {/* Watermark discount */}
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <span className="text-[10px] text-ink-muted">−₹</span>
-          <input
-            type="number"
-            value={discountAmount === null ? "" : discountAmount / 100}
-            onChange={(e) => {
-              const v = e.target.value;
-              setDiscountAmount(v === "" ? null : Math.max(0, Math.round(parseFloat(v) * 100)) || 0);
-            }}
-            placeholder="Discount"
-            title="Watermarked-render discount (required before publishing)"
-            className={`input-field text-xs w-16 text-center ${discountAmount === null ? "border-red-300" : ""}`}
-            min="0"
-            step="1"
-          />
-        </div>
-
-        {/* Watermark placement */}
-        <button
-          onClick={() => setEditingWatermark((v) => !v)}
-          className={`text-[10px] font-medium px-2 py-1.5 rounded-lg transition flex-shrink-0 ${
-            editingWatermark ? "bg-amber-100 text-amber-700" : "text-ink-muted hover:text-ink-muted hover:bg-surface-alt"
-          }`}
-          title="Only ONE small watermark, placed in a corner — drag/resize/rotate to place it. Keep it small: it's a discreet brand mark on the discounted render, not a full-frame overlay."
-        >
-          Watermark
-        </button>
-        {editingWatermark && (
-          <>
-            <label className="flex items-center gap-1.5 flex-shrink-0" title="Watermark opacity on the rendered video">
-              <span className="text-[10px] text-ink-muted">Opacity</span>
-              <input
-                type="range"
-                min={0.1}
-                max={1}
-                step={0.05}
-                value={watermarkOpacity}
-                onChange={(e) => setWatermarkOpacity(parseFloat(e.target.value))}
-                className="w-20 accent-amber-500 cursor-pointer"
-              />
-              <span className="text-[10px] text-ink-muted tabular-nums w-7">
-                {Math.round(watermarkOpacity * 100)}%
-              </span>
-            </label>
-            <span className="text-[10px] text-amber-600 flex-shrink-0">
-              One small watermark only — place it in a corner
-            </span>
-          </>
-        )}
-
-        {/* Render notes */}
-        <input
-          type="text"
-          value={renderNotes}
-          onChange={(e) => setRenderNotes(e.target.value)}
-          placeholder="Render notes..."
-          className="input-field text-xs flex-1 min-w-[10rem]"
-        />
-
-        {/* SEO meta description for this template's public /editor/{slug}
-            page. Left blank, the page falls back to a generated sentence —
-            hand-written copy mentioning occasion/style/language ranks better. */}
-        <input
-          type="text"
-          value={seoDescription}
-          onChange={(e) => setSeoDescription(e.target.value)}
-          placeholder="SEO description..."
-          title="Meta description for this template's public page (~150-160 chars). Blank = auto-generated."
-          maxLength={300}
-          className="input-field text-xs flex-1 min-w-[12rem]"
-        />
-
         {/* Actions — pinned right, never shrink. */}
-        <div className="flex items-center gap-3 ml-auto flex-shrink-0">
+        <div className="header-always flex items-center gap-3 ml-auto flex-shrink-0">
+          {/* Add text: the entry point used to live in the side panel, which is
+              gone. Double-clicking the frame does the same thing. */}
+          <button
+            onClick={() => setPlacingText(!placingText)}
+            className={`text-xs px-3 py-1.5 rounded-lg font-medium transition ${
+              placingText ? "bg-primary-600 text-white" : "bg-primary-50 text-primary-700 hover:bg-primary-100"
+            }`}
+            title="Click the frame to place text — or just double-click it"
+          >
+            {placingText ? "Click the frame…" : "+ Text"}
+          </button>
+
+          <button
+            onClick={() => setSettingsOpen(true)}
+            className="p-1.5 rounded text-ink-muted hover:text-ink hover:bg-surface-alt transition"
+            title="Template settings and text block options"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.559.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.398.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.78-.93-.398-.164-.855-.142-1.205.108l-.737.527a1.125 1.125 0 01-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.528-.738a1.125 1.125 0 01.12-1.45l.774-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
         <div className="w-px h-6 bg-edge" />
 
         {/* Undo/Redo */}
@@ -614,6 +534,252 @@ export default function AdminTemplateEditorPage() {
       </div>
 
 
+      {/* Settings drawer.
+          Everything that is set once per template, plus the long tail for the
+          selected block, behind one control. It is closed by default and
+          overlays rather than displaces, so the frame keeps the full width
+          whether it is open or not — which was the point of removing the
+          permanent panel. */}
+      {settingsOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/20"
+            onMouseDown={() => setSettingsOpen(false)}
+          />
+          <aside className="fixed right-0 top-0 bottom-0 z-50 w-[400px] max-w-[92vw] bg-surface border-l border-edge shadow-2xl flex flex-col animate-slide-left">
+            <div className="flex items-center justify-between border-b border-edge px-4 py-3 flex-shrink-0">
+              <h2 className="text-sm font-semibold text-ink">Settings</h2>
+              <button
+                onClick={() => setSettingsOpen(false)}
+                className="p-1 rounded text-ink-muted hover:text-ink hover:bg-surface-alt transition"
+                title="Close (Esc)"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto">
+              <section className="px-4 py-3 border-b border-edge">
+                <h3 className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-3">
+                  This template
+                </h3>
+                {/* The controls that used to fill the top bar. Stacked rather
+                    than wrapped, so each one has room for its label. */}
+                <div className="flex flex-col gap-3 [&_.input-field]:w-full [&>*]:flex-shrink">
+          {/* Category */}
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            className="input-field text-xs w-28"
+          >
+            <option value="">Category</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+
+          <div className="w-px h-6 bg-slate-200" />
+
+          {/* Default color */}
+          <input
+            type="color"
+            value={defaultTextColor}
+            onChange={(e) => {
+              setDefaultTextColor(e.target.value);
+              if (template) setTemplate({ ...template, default_text_color: e.target.value });
+            }}
+            className="w-6 h-6 rounded border border-edge cursor-pointer p-0.5"
+            title="Default text color"
+          />
+
+          {/* Default font */}
+          <div className="w-44">
+            <FontPicker
+              fonts={fonts}
+              selectedId={defaultFontId}
+              onSelect={(id) => {
+                setDefaultFontId(id);
+                if (template) setTemplate({ ...template, default_font_id: id });
+              }}
+              compact
+            />
+          </div>
+
+          {/* Price */}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <span className="text-[10px] text-ink-muted">₹</span>
+            <input
+              type="number"
+              value={price === null ? "" : price / 100}
+              onChange={(e) => {
+                const v = e.target.value;
+                setPrice(v === "" ? null : Math.max(0, Math.round(parseFloat(v) * 100)) || 0);
+              }}
+              placeholder="Price"
+              title="Price (required before publishing)"
+              className={`input-field text-xs w-16 text-center ${price === null ? "border-red-300" : ""}`}
+              min="0"
+              step="1"
+            />
+          </div>
+
+          {/* Watermark discount */}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <span className="text-[10px] text-ink-muted">−₹</span>
+            <input
+              type="number"
+              value={discountAmount === null ? "" : discountAmount / 100}
+              onChange={(e) => {
+                const v = e.target.value;
+                setDiscountAmount(v === "" ? null : Math.max(0, Math.round(parseFloat(v) * 100)) || 0);
+              }}
+              placeholder="Discount"
+              title="Watermarked-render discount (required before publishing)"
+              className={`input-field text-xs w-16 text-center ${discountAmount === null ? "border-red-300" : ""}`}
+              min="0"
+              step="1"
+            />
+          </div>
+
+          {/* Watermark placement */}
+          <button
+            onClick={() => setEditingWatermark((v) => !v)}
+            className={`text-[10px] font-medium px-2 py-1.5 rounded-lg transition flex-shrink-0 ${
+              editingWatermark ? "bg-amber-100 text-amber-700" : "text-ink-muted hover:text-ink-muted hover:bg-surface-alt"
+            }`}
+            title="Only ONE small watermark, placed in a corner — drag/resize/rotate to place it. Keep it small: it's a discreet brand mark on the discounted render, not a full-frame overlay."
+          >
+            Watermark
+          </button>
+          {editingWatermark && (
+            <>
+              <label className="flex items-center gap-1.5 flex-shrink-0" title="Watermark opacity on the rendered video">
+                <span className="text-[10px] text-ink-muted">Opacity</span>
+                <input
+                  type="range"
+                  min={0.1}
+                  max={1}
+                  step={0.05}
+                  value={watermarkOpacity}
+                  onChange={(e) => setWatermarkOpacity(parseFloat(e.target.value))}
+                  className="w-20 accent-amber-500 cursor-pointer"
+                />
+                <span className="text-[10px] text-ink-muted tabular-nums w-7">
+                  {Math.round(watermarkOpacity * 100)}%
+                </span>
+              </label>
+              <span className="text-[10px] text-amber-600 flex-shrink-0">
+                One small watermark only — place it in a corner
+              </span>
+            </>
+          )}
+
+          {/* Render notes */}
+          <input
+            type="text"
+            value={renderNotes}
+            onChange={(e) => setRenderNotes(e.target.value)}
+            placeholder="Render notes..."
+            className="input-field text-xs flex-1 min-w-[10rem]"
+          />
+
+          {/* SEO meta description for this template's public /editor/{slug}
+              page. Left blank, the page falls back to a generated sentence —
+              hand-written copy mentioning occasion/style/language ranks better. */}
+          <input
+            type="text"
+            value={seoDescription}
+            onChange={(e) => setSeoDescription(e.target.value)}
+            placeholder="SEO description..."
+            title="Meta description for this template's public page (~150-160 chars). Blank = auto-generated."
+            maxLength={300}
+            className="input-field text-xs flex-1 min-w-[12rem]"
+          />
+                </div>
+
+                {/* PDF snapshots — another per-template setting, and it used to
+                    hold a row of height on its own outside the bar. */}
+                <div className="mt-4 [&>div]:!p-0 [&>div]:!border-0 [&>div]:!mt-0 [&>div]:!bg-transparent [&>div]:flex-wrap">
+          <div className="card flex-shrink-0 border border-edge px-3 py-1.5 mt-1 flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-medium text-ink-muted uppercase tracking-wider flex-shrink-0">PDF Snapshots</span>
+            <div className="w-px h-5 bg-slate-200" />
+            {pdfSnapshotTimestamps.map((ts, idx) => (
+              <span key={idx} className="inline-flex items-center gap-1 bg-primary-50 text-primary-700 text-xs font-medium px-2 py-0.5 rounded-full">
+                {ts}s
+                <button
+                  onClick={() => setPdfSnapshotTimestamps((prev) => prev.filter((_, i) => i !== idx))}
+                  className="text-primary-400 hover:text-red-500 transition"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            ))}
+            <button
+              onClick={() => {
+                const player = playerRef.current;
+                if (!player || !template) return;
+                const frame = player.getCurrentFrame();
+                const sec = Math.round((frame / template.fps) * 10) / 10;
+                if (!pdfSnapshotTimestamps.includes(sec)) {
+                  setPdfSnapshotTimestamps((prev) => [...prev, sec].sort((a, b) => a - b));
+                }
+              }}
+              className="btn-secondary text-xs px-2 py-1 flex items-center gap-1"
+              title="Add current video time as PDF page"
+            >
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Capture
+            </button>
+            <div className="flex items-center gap-1">
+              <input
+                type="number"
+                value={newTimestamp}
+                onChange={(e) => setNewTimestamp(e.target.value)}
+                placeholder="0.0"
+                step="0.1"
+                min="0"
+                className="input-field text-xs w-16 text-center"
+              />
+              <button
+                onClick={() => {
+                  const val = parseFloat(newTimestamp);
+                  if (!isNaN(val) && val >= 0) {
+                    setPdfSnapshotTimestamps((prev) => [...prev, val].sort((a, b) => a - b));
+                    setNewTimestamp("");
+                  }
+                }}
+                className="btn-secondary text-xs px-2 py-1"
+              >
+                Add
+              </button>
+            </div>
+            {pdfSnapshotTimestamps.length === 0 && (
+              <span className="text-[10px] text-ink-muted">No timestamps — PDF generation disabled</span>
+            )}
+          </div>
+                </div>
+              </section>
+
+              <section className="px-4 py-3">
+                <h3 className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-3">
+                  Text blocks
+                </h3>
+                {/* The long tail for a block — per-tag labels, placeholders,
+                    limits, timing, rich text. Everything you reach for while
+                    looking at the frame is on the block itself instead. */}
+                <TextBlockPanel />
+              </section>
+            </div>
+          </aside>
+        </>
+      )}
+
       {showAeImport && id && (
         <AEImportModal
           templateId={id}
@@ -624,72 +790,9 @@ export default function AdminTemplateEditorPage() {
         />
       )}
 
-      {/* PDF Snapshot Timestamps */}
-      <div className="card flex-shrink-0 border border-edge px-3 py-1.5 mt-1 flex items-center gap-2 flex-wrap">
-        <span className="text-[10px] font-medium text-ink-muted uppercase tracking-wider flex-shrink-0">PDF Snapshots</span>
-        <div className="w-px h-5 bg-slate-200" />
-        {pdfSnapshotTimestamps.map((ts, idx) => (
-          <span key={idx} className="inline-flex items-center gap-1 bg-primary-50 text-primary-700 text-xs font-medium px-2 py-0.5 rounded-full">
-            {ts}s
-            <button
-              onClick={() => setPdfSnapshotTimestamps((prev) => prev.filter((_, i) => i !== idx))}
-              className="text-primary-400 hover:text-red-500 transition"
-            >
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </span>
-        ))}
-        <button
-          onClick={() => {
-            const player = playerRef.current;
-            if (!player || !template) return;
-            const frame = player.getCurrentFrame();
-            const sec = Math.round((frame / template.fps) * 10) / 10;
-            if (!pdfSnapshotTimestamps.includes(sec)) {
-              setPdfSnapshotTimestamps((prev) => [...prev, sec].sort((a, b) => a - b));
-            }
-          }}
-          className="btn-secondary text-xs px-2 py-1 flex items-center gap-1"
-          title="Add current video time as PDF page"
-        >
-          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          Capture
-        </button>
-        <div className="flex items-center gap-1">
-          <input
-            type="number"
-            value={newTimestamp}
-            onChange={(e) => setNewTimestamp(e.target.value)}
-            placeholder="0.0"
-            step="0.1"
-            min="0"
-            className="input-field text-xs w-16 text-center"
-          />
-          <button
-            onClick={() => {
-              const val = parseFloat(newTimestamp);
-              if (!isNaN(val) && val >= 0) {
-                setPdfSnapshotTimestamps((prev) => [...prev, val].sort((a, b) => a - b));
-                setNewTimestamp("");
-              }
-            }}
-            className="btn-secondary text-xs px-2 py-1"
-          >
-            Add
-          </button>
-        </div>
-        {pdfSnapshotTimestamps.length === 0 && (
-          <span className="text-[10px] text-ink-muted">No timestamps — PDF generation disabled</span>
-        )}
-      </div>
-
       {/* Editor area */}
       <div className="flex flex-1 min-h-0 overflow-hidden mt-1 relative">
-        {/* Left: Video preview */}
+        {/* The frame now has the whole width. */}
         <div ref={canvasRef} className="flex-1 flex flex-col min-h-0">
           <VideoPreviewCanvas
             playerRef={playerRef}
@@ -709,55 +812,13 @@ export default function AdminTemplateEditorPage() {
           />
         </div>
 
-        {/* Panel toggle button */}
-        <button
-          onClick={() => setPanelOpen(!panelOpen)}
-          className="absolute right-0 top-2 z-30 bg-surface border border-edge rounded-l-lg px-1.5 py-3 text-ink-muted hover:text-ink-muted hover:bg-surface-alt transition shadow-sm"
-          style={{ right: panelOpen ? "420px" : 0 }}
-          title={panelOpen ? "Hide panel" : "Show panel"}
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            {panelOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-            )}
-          </svg>
-        </button>
-
-        {/* Right: Block panel with tabs */}
-        <div
-          ref={panelRef}
-          className={`w-[420px] card flex flex-col flex-shrink-0 min-h-0 border border-edge transition-all duration-300 ${
-            panelOpen ? "ml-4" : "ml-0 translate-x-full absolute right-0 top-0 bottom-0 opacity-0 pointer-events-none"
-          }`}
-        >
-          <div className="flex border-b border-edge px-4 pt-3">
-            <button
-              onClick={() => setActivePanel("text")}
-              className={`px-4 py-2.5 text-xs font-medium border-b-2 transition-colors ${
-                activePanel === "text"
-                  ? "border-primary-500 text-primary-600"
-                  : "border-transparent text-ink-muted hover:text-ink-muted"
-              }`}
-            >
-              Text Blocks
-            </button>
-            <button
-              onClick={() => setActivePanel("image")}
-              className={`px-4 py-2.5 text-xs font-medium border-b-2 transition-colors ${
-                activePanel === "image"
-                  ? "border-amber-500 text-amber-600"
-                  : "border-transparent text-ink-muted hover:text-ink-muted"
-              }`}
-            >
-              Image Blocks
-            </button>
-          </div>
-          <div className="p-4 overflow-y-auto flex-1 min-h-0">
-            {activePanel === "text" ? <TextBlockPanel /> : <ImageBlockPanel />}
-          </div>
-        </div>
+        {/* The side panel is gone: the frame is the editing surface now, and a
+            420px column of controls beside it was taking width the canvas
+            wanted. Everything for a selected block is on the block
+            (BlockToolbar); template-wide settings are in the bar above, which
+            collapses. TextBlockPanel.tsx is kept in the tree unrendered — the
+            long tail it holds (per-tag labels, placeholders, limits, timing)
+            still needs a home and will come back as a drawer. */}
       </div>
 
       {/* Full-width timeline footer */}

@@ -68,7 +68,7 @@ export default function TimelineFooter({ playerRef, pdfSnapshotTimestamps, onPdf
   const progressPct = totalFrames > 1 ? (currentFrame / (totalFrames - 1)) * 100 : 0;
 
   const blocks = template?.text_blocks ?? [];
-  const imageBlocks = template?.image_blocks ?? [];
+
 
   // Listen to player events
   useEffect(() => {
@@ -341,12 +341,13 @@ export default function TimelineFooter({ playerRef, pdfSnapshotTimestamps, onPdf
     window.addEventListener("mouseup", handleMouseUp);
   };
 
-  // Lanes
-  const allTimelineBlocks = useMemo(() => {
-    const textItems = blocks.map((b) => ({ ...b, type: "text" as const }));
-    const imgItems = imageBlocks.map((b) => ({ ...b, type: "image" as const, content: b.label }));
-    return [...textItems, ...imgItems].sort((a, b) => a.start_time - b.start_time);
-  }, [blocks, imageBlocks]);
+  /* Lanes. Text only: image blocks are not part of the product — nothing in
+     the worker reads image_blocks, so one placed here would never reach the
+     MP4, and a lane for it on the timeline implied otherwise. */
+  const allTimelineBlocks = useMemo(
+    () => blocks.map((b) => ({ ...b, type: "text" as const })).sort((a, b) => a.start_time - b.start_time),
+    [blocks],
+  );
 
   const blockLanes = useMemo(() => assignLanes(allTimelineBlocks), [allTimelineBlocks]);
   const laneCount = useMemo(() => {
@@ -464,7 +465,7 @@ export default function TimelineFooter({ playerRef, pdfSnapshotTimestamps, onPdf
             const widthPct = ((b.end_time - b.start_time) / totalSeconds) * 100;
             const isSelected = selectedBlockIds?.includes(b.id) ?? b.id === selectedBlockId;
             const isText = b.type === "text";
-            const label = ("content" in b ? b.content : "").replace(/\{([^{}]+)\}/g, (_, t) => t.trim()).slice(0, 30);
+            const label = ("content" in b ? b.content : "").replace(/\{([^{}]+)\}/g, (_: string, t: string) => t.trim()).slice(0, 30);
 
             return (
               <div

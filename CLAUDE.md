@@ -241,10 +241,15 @@ the pinned order bar rather than taking a row above it; the scrub bar is 44px
 tall so the line marks inside it are thumb-sized, with a 10px dot inside a
 36×44 target; and the pinned bar pads with `env(safe-area-inset-bottom)`.
 
-**Image blocks are not rendered.** Nothing in `backend/app/workers` reads
-`image_blocks`, so a customer's uploaded photo never reaches the MP4. The
-upload UI is kept for parity, and the preview deliberately does NOT draw those
-blocks — showing them would promise a frame the delivered video won't have.
+**Image blocks are gone from the product.** Nothing in `backend/app/workers`
+reads `image_blocks`, so a customer's uploaded photo never reached the MP4 —
+the feature was always dead. The UI has been removed on both sides: the
+customer's Photos tab and its upload path, and the admin's panel, canvas
+overlay, timeline lane and preview rendering (the admin preview still *drew*
+them, which is the same false promise pointed at the author). The model, API
+and migrations are deliberately left in place: dropping the table is an
+irreversible migration against something the render contract still declares,
+and the misleading part was the UI.
 
 ### Authoring on the canvas (admin, diverging on purpose)
 
@@ -270,6 +275,20 @@ text tools work. Landed so far:
   block in the block's own size, family, colour and alignment — the same idea
   as the customer studio's `OnFrameEditor`, so what is typed looks like what
   the frame will show. Enter commits, Shift+Enter is a newline, Esc abandons.
+- **There is no permanent side panel.** The frame is the editing surface; a
+  420px column beside it was width the canvas wanted. Everything set once per
+  template (category, colour, font, price, watermark, SEO, PDF snapshots) and
+  the per-block long tail (`TextBlockPanel`) live in a **settings drawer** behind
+  the gear in the top bar — closed by default, overlaid rather than displacing,
+  so the frame is the same size open or closed. The bar keeps only back, name,
+  + Text, Import AE, Save, undo/redo, published.
+- **A 9:16 frame is height-bound, not width-bound.** Removing the panel gave the
+  canvas no extra pixels — a portrait frame cannot use the freed width without
+  exceeding the available height, so it became gutter. Anything meant to enlarge
+  the frame has to reclaim *vertical* space (which is what moving the settings
+  and the PDF row out of the header does). The frame's aspect ratio comes from
+  `template.width/height`; it was hardcoded `9/16`, so landscape templates were
+  authored inside a portrait box with the composition letterboxed inside it.
 - **The selected block's controls are on the block** (`BlockToolbar.tsx`):
   colour, size, font, weight, alignment, and the entry and exit animations.
   These are what you reach for while looking at the frame, so the loop is "see

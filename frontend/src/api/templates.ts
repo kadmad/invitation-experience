@@ -33,21 +33,6 @@ export function getTemplateVideoUrl(templateId: string) {
   return `${baseUrl}/templates/${templateId}/video`;
 }
 
-export async function uploadUserImage(
-  templateId: string,
-  blockId: string,
-  file: File,
-): Promise<{ image_key: string; url: string }> {
-  const form = new FormData();
-  form.append("file", file);
-  const { data } = await client.post(
-    `/templates/${templateId}/image-blocks/${blockId}/upload`,
-    form,
-    { headers: { "Content-Type": "multipart/form-data" } },
-  );
-  return data;
-}
-
 export async function uploadUserMusic(
   templateId: string,
   file: File,
