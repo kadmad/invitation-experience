@@ -12,8 +12,9 @@ interface Props {
   onMusicStartChange: (seconds: number) => void;
   onClearMusic: () => void;
 
-  /** Link that opens this invitation, with the typed words in it. */
-  shareLink: string;
+  /** Publishes the current invitation and resolves to its link. */
+  onShare: () => Promise<string | null>;
+  sharing: boolean;
   /** Photos / venue, which only some templates have. */
   hasMoreOptions: boolean;
   moreOpen: boolean;
@@ -31,9 +32,21 @@ interface Props {
  * templates that have either.
  */
 export default function StudioActions(p: Props) {
-  const waHref = `https://wa.me/?text=${encodeURIComponent(
-    `Have a look at our invitation and tell me if it looks right:\n${p.shareLink}`,
-  )}`;
+  /* Publish first, then hand the link to WhatsApp.
+   *
+   * The window is opened *before* the await and pointed afterwards: a popup
+   * opened in a promise callback is no longer part of the user's gesture and
+   * gets blocked. */
+  const share = async () => {
+    const w = window.open("", "_blank");
+    const url = await p.onShare();
+    const text = encodeURIComponent(
+      `Have a look at our invitation and tell me if it looks right:\n${url ?? window.location.href}`,
+    );
+    const wa = `https://wa.me/?text=${text}`;
+    if (w) w.location.href = wa;
+    else window.open(wa, "_blank", "noopener");
+  };
 
   return (
     <div className="w-full">
@@ -56,19 +69,19 @@ export default function StudioActions(p: Props) {
         <div className={p.musicFile ? "mt-3 flex flex-wrap items-center justify-center gap-2.5" : "contents"}>
           {/* WhatsApp is where these actually get sent, so it is the icon and
               not a generic share sheet. wa.me works on phone and desktop web. */}
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={share}
+            disabled={p.sharing}
             aria-label="Share on WhatsApp"
             title="Share on WhatsApp for approval"
             /* Icon-only on a phone: with the label it wrapped onto its own
                line, and that second row collided with the pinned order bar. */
-            className="inline-flex min-h-11 w-11 items-center justify-center gap-2 rounded-full border border-[#25D366]/35 bg-[#25D366]/10 text-[14px] font-medium text-[#128C4A] transition-all duration-200 hover:bg-[#25D366] hover:text-white hover:shadow-[0_8px_20px_-8px_rgba(37,211,102,0.9)] sm:w-auto sm:px-4"
+            className="inline-flex min-h-11 w-11 items-center justify-center gap-2 rounded-full border border-[#25D366]/35 bg-[#25D366]/10 text-[14px] font-medium text-[#128C4A] transition-all duration-200 hover:bg-[#25D366] hover:text-white hover:shadow-[0_8px_20px_-8px_rgba(37,211,102,0.9)] disabled:opacity-50 sm:w-auto sm:px-4"
           >
             <WhatsAppIcon />
-            <span className="hidden sm:inline">Send for approval</span>
-          </a>
+            <span className="hidden sm:inline">{p.sharing ? "Preparing…" : "Send for approval"}</span>
+          </button>
 
           {p.hasMoreOptions && (
             <button

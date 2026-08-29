@@ -18,7 +18,16 @@ import Filmstrip from "@/components/studio/Filmstrip";
 import CheckoutSheet from "@/components/studio/CheckoutSheet";
 import ExtrasPanel from "@/components/studio/ExtrasPanel";
 import StudioActions from "@/components/studio/StudioActions";
-import { decodeSharePayload, encodeSharePayload } from "@/lib/shareLink";
+import {
+  createShare,
+  clearShareMusic,
+  getShare,
+  recallShare,
+  rememberShare,
+  updateShare,
+  uploadShareMusic,
+  type ShareHandle,
+} from "@/api/shares";
 import type { Font, RenderJob, Template } from "@/types";
 
 /**
@@ -72,6 +81,7 @@ export default function StudioPage() {
     musicStartSeconds,
     setMusic,
     setMusicStartSeconds,
+    setSharedMusic,
     clearMusic,
     reset,
   } = useEditorStore();
@@ -91,6 +101,14 @@ export default function StudioPage() {
   const [editingRender, setEditingRender] = useState<RenderJob | null>(null);
   const [editRenderError, setEditRenderError] = useState("");
   const [musicError, setMusicError] = useState("");
+  // The published copy of this invitation, if one has been shared. Held so
+  // every later edit rewrites the same link instead of minting a new one.
+  const shareHandle = useRef<ShareHandle | null>(null);
+  const [sharePublishing, setSharePublishing] = useState(false);
+  // Which File has already been pushed to the share, so re-publishing does not
+  // re-upload the same track on every keystroke.
+  const sharedMusicFile = useRef<File | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [transliterationCandidates, setTransliterationCandidates] = useState<
     Record<string, WordCandidates[]>
   >({});
@@ -247,16 +265,28 @@ export default function StudioPage() {
     // win over any local draft: the recipient is here to see what *they* were
     // sent, and on their own device a stale draft of their own would otherwise
     // silently replace it.
-    const shared = decodeSharePayload(searchParams.get("v"));
-    if (shared && (shared.v || shared.o)) {
-      applyDraftData(
-        shared.v ?? {},
-        null,
-        null,
-        shared.o ? "advanced" : undefined,
-        shared.o ?? undefined,
-        undefined,
-      );
+    const shareId = searchParams.get("s");
+    if (shareId) {
+      getShare(shareId)
+        .then((share) => {
+          applyDraftData(
+            share.field_values ?? {},
+            null,
+            null,
+            share.editor_mode ?? (share.block_overrides ? "advanced" : undefined),
+            share.block_overrides ?? undefined,
+            undefined,
+          );
+          // The sender's own track, so the recipient hears what the sender
+          // hears rather than the template's stock audio.
+          if (share.music_url) {
+            setSharedMusic({ url: share.music_url, startSeconds: share.music_start_seconds });
+          }
+        })
+        .catch(() => {
+          // A deleted or mistyped link falls back to the plain template rather
+          // than an error page — there is still something worth watching.
+        });
       return;
     }
 
@@ -821,17 +851,70 @@ export default function StudioPage() {
       : undefined,
   });
 
-  // Shared preview link: family can watch the invitation without an account,
-  // and — because the values ride in the URL — they see the words the sender
-  // typed rather than the stock template. Nothing the studio stores locally
-  // (guest draft, server draft) is reachable from someone else's device.
-  const previewLink = useMemo(() => {
-    const payload = encodeSharePayload({
-      v: fieldValues,
-      o: editorMode === "advanced" ? blockOverrides : undefined,
-    });
-    return `${window.location.origin}/editor/${slug}?preview=1&v=${payload}`;
-  }, [slug, fieldValues, editorMode, blockOverrides]);
+  /* Publishing the preview.
+   *
+   * The link has to keep up with the customer: someone sends it, carries on
+   * typing, and the person who opens it should see the current invitation, not
+   * a snapshot of the moment Share was tapped. So the words live in a row on
+   * the server that every later edit rewrites, and the link is just its id.
+   *
+   * It is published on demand rather than as you type — nothing is put on a
+   * public URL until the customer actually asks to share — and once published,
+   * edits are pushed to that same row. */
+  const publishShare = useCallback(async (): Promise<string | null> => {
+    if (!template) return null;
+    const payload = {
+      field_values: fieldValues,
+      block_overrides: editorMode === "advanced" ? blockOverrides : null,
+      editor_mode: editorMode === "advanced" ? "advanced" : null,
+      music_start_seconds: musicStartSeconds,
+    };
+    try {
+      let handle = shareHandle.current ?? recallShare(template.id);
+      if (handle) {
+        await updateShare(handle, payload);
+      } else {
+        handle = await createShare({ template_id: template.id, ...payload });
+        rememberShare(template.id, handle);
+      }
+      shareHandle.current = handle;
+      // The track is a separate upload and only needs sending once per file.
+      if (musicFile && sharedMusicFile.current !== musicFile) {
+        await uploadShareMusic(handle, musicFile);
+        sharedMusicFile.current = musicFile;
+      } else if (!musicFile && sharedMusicFile.current) {
+        await clearShareMusic(handle);
+        sharedMusicFile.current = null;
+      }
+      return `${window.location.origin}/editor/${slug}?preview=1&s=${handle.id}`;
+    } catch {
+      return null;
+    }
+  }, [template, slug, fieldValues, editorMode, blockOverrides, musicStartSeconds, musicFile]);
+
+  /* Keep an already-published link current. Debounced, and only ever after the
+   * customer has shared once — before that there is nothing published to keep
+   * up to date. */
+  useEffect(() => {
+    if (!shareHandle.current || !template) return;
+    const t = setTimeout(() => {
+      void publishShare();
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [fieldValues, blockOverrides, editorMode, musicStartSeconds, musicFile, template, publishShare]);
+
+  const handleShare = useCallback(async () => {
+    setSharePublishing(true);
+    const url = await publishShare();
+    setSharePublishing(false);
+    if (!url) return null;
+    setShareUrl(url);
+    return url;
+  }, [publishShare]);
+
+  // Falls back to the plain template link until the first publish lands, so the
+  // button always has somewhere to point.
+  const previewLink = shareUrl ?? `${window.location.origin}/editor/${slug}?preview=1`;
 
   if (!template) {
     return (
@@ -913,7 +996,8 @@ export default function StudioPage() {
           onMusicFileSelect={handleMusicFileSelect}
           onMusicStartChange={handleMusicStartChange}
           onClearMusic={clearMusic}
-          shareLink={previewLink}
+          onShare={handleShare}
+          sharing={sharePublishing}
           hasMoreOptions={uploadableImageBlocks.length > 0 || hasLocationTag}
           moreOpen={extrasOpen}
           onToggleMore={() => setExtrasOpen((v) => !v)}

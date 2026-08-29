@@ -154,16 +154,27 @@ purpose; the canvas took its width.
   at their invitation, so they are buttons and not tabs. `ExtrasPanel.tsx` keeps
   only photos and venue and is reached through "More", which is rendered only
   for templates that have either.
-- **The share link carries the typed words** (`lib/shareLink.ts`, URL-safe
-  base64 of UTF-8 JSON — names are routinely Gujarati or Devanagari, which
-  `btoa` alone cannot encode). It has to: the recipient is on another device
+- **The share link is a published row, not a snapshot** (`api/shares.ts` +
+  `backend/app/api/shares.py`). It has to be: the recipient is on another device
   with no account, so neither the guest draft in localStorage nor the per-user
-  server draft reaches them, and without the values in the URL they would be
-  shown the stock template while the sender believed they had shared their
-  invitation. `/editor/:slug` is deliberately outside `ProtectedRoute` so the
-  link opens with no login, and `?preview=1` renders the watch-only view. A
-  shared payload wins over any local draft, and decoding is size-capped and
-  fails soft to the plain template.
+  server draft reaches them; and the sender keeps editing after sending, so a
+  link encoding the words at the moment Share was tapped goes stale in their
+  hand. `?preview=1&s=<id>` is read publicly — the id *is* the read capability,
+  as with render previews — while every write needs the `edit_token` returned
+  once at creation and kept in the sender's `localStorage`, or anyone the link
+  was forwarded to could rewrite the invitation under the sender's URL. The row
+  is created on the first share, never as you type (nothing reaches a public URL
+  until the customer asks), and later edits rewrite it debounced.
+  `/editor/:slug` is deliberately outside `ProtectedRoute` so the link opens with
+  no login. A share id wins over any local draft, and a dead id falls back to
+  the plain template rather than an error page.
+- The customer's own track is uploaded **against the share**, not the account:
+  the customer who most needs to send a preview for approval is precisely the
+  one who has not signed up yet, so `/api/shares/{id}/music` takes a guest
+  upload gated on the edit token, size- and duration-checked, one track per
+  share. `useFilmPreview` prefers a local pick and otherwise plays
+  `sharedMusic`, so the recipient hears the sender's music rather than the
+  template's stock audio.
 - `ExtrasPanel.tsx` (photos/venue) is collapsed by default,
   `CheckoutSheet.tsx` replaces the confirm dialog, `Filmstrip.tsx` switches
   films and carries the typed words across via the store's prefill.
@@ -222,6 +233,14 @@ upload UI is kept for parity, and the preview deliberately does NOT draw those
 blocks — showing them would promise a frame the delivered video won't have.
 
 ### Divergences from `invitation-video` (deliberate, keep them)
+
+- **`preview_shares` (migration 034) and `backend/app/api/shares.py` are new
+  here.** Everything else in `backend/` is meant to stay a port; this one table
+  and router are the exception, because the customer flow this product is built
+  around — send the invitation for family approval before paying — cannot work
+  client-side. Keep them isolated: nothing else reads the table, and the render
+  path is untouched, so porting a backend fix from `invitation-video` still
+  means copying the file across.
 
 - Compose project names are pinned (`invitation-experience`,
   `prod-worker-experience`) and every published host port is shifted, so both

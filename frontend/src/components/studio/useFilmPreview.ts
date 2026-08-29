@@ -30,6 +30,7 @@ export function useFilmPreview() {
     blockFormatOverrides,
     transliteratedBlockOverrides,
     musicObjectUrl,
+    sharedMusic,
     musicStartSeconds,
   } = useEditorStore();
 
@@ -323,8 +324,10 @@ export function useFilmPreview() {
   const inputProps = useMemo(
     () => ({
       videoUrl,
-      musicUrl: musicObjectUrl,
-      musicStartSeconds,
+      // A local pick wins; otherwise the track that arrived on a shared link,
+      // so a recipient hears the sender's music and not the stock audio.
+      musicUrl: musicObjectUrl ?? sharedMusic?.url ?? null,
+      musicStartSeconds: musicObjectUrl ? musicStartSeconds : (sharedMusic?.startSeconds ?? 0),
       textBlocks: previewBlocks,
       tagValues: effectiveValues,
       fontFamilies,
@@ -349,6 +352,7 @@ export function useFilmPreview() {
     [
       videoUrl,
       musicObjectUrl,
+      sharedMusic,
       musicStartSeconds,
       previewBlocks,
       effectiveValues,
